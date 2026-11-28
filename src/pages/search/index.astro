@@ -105,7 +105,7 @@ const groups = [
 
   type Item = {
     id: string; t: string; a: string[]; p: string; ty: string[]; vl: string | null; st: string[]; sn: string | null; pt: boolean; up: boolean; v: (string | null)[]; n: number; tr: string[]; pu: string | null;
-    dev: string | null; g: string[]; y: number | null; d: string; c: string | null; cf: boolean;
+    dev: string | null; g: string[]; y: number | null; d: string; c: string | null; cf: boolean; ar: number;
   };
   type Doc = Item & { fields: { text: string; tri: Set<string>; w: number }[]; acr: string };
 
@@ -158,7 +158,7 @@ const groups = [
     const upd = it.up ? `<span class="status status--upd">${icon('ui', 'refresh')}Обновляется</span>` : '';
     const more = it.n > 1 ? `<span class="gcard__more" title="Переводов у игры">+${it.n - 1}</span>` : '';
     return `<article class="gcard"><a class="gcard__link" href="${base}/games/${it.id}/">
-      <div class="gcard__cover">${cover}<span class="tag tag--plat gcard__plat">${icon('platforms', it.p)}${esc(PLAT[it.p] ?? it.p)}</span></div>
+      <div class="gcard__cover" style="aspect-ratio:${it.ar || 1}">${cover}<span class="tag tag--plat gcard__plat">${icon('platforms', it.p)}${esc(PLAT[it.p] ?? it.p)}</span></div>
       <div class="gcard__body"><h3 class="gcard__title">${esc(it.t)}</h3>${meta ? `<p class="gcard__meta">${esc(String(meta))}</p>` : ''}
       <div class="gcard__foot">${it.pt ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${ty}">${skull}${TYPES[ty]}</span>${meter}${stat}${upd}${more}</div></div></a></article>`;
   }

@@ -161,6 +161,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           sessionStorage.setItem('rp_modbar_hidden', '1');
         });
       } catch {}
+      // «Кирпичная» раскладка карточек: каждая занимает столько строк по 1px, какой она высоты
+      const layoutGrid = (g: HTMLElement) => {
+        const gap = parseFloat(getComputedStyle(g).columnGap) || 20;
+        g.classList.add('is-masonry');
+        for (const card of g.children as HTMLCollectionOf<HTMLElement>) {
+          const inner = (card.firstElementChild as HTMLElement) ?? card;
+          card.style.gridRowEnd = `span ${Math.ceil(inner.getBoundingClientRect().height + gap)}`;
+        }
+      };
+      const grids = document.querySelectorAll<HTMLElement>('.grid-cards');
+      const ro = new ResizeObserver((entries) => entries.forEach((e) => layoutGrid(e.target as HTMLElement)));
+      grids.forEach((g) => {
+        layoutGrid(g);
+        ro.observe(g);
+        // каталог перерисовывает карточки при поиске и фильтрах
+        new MutationObserver(() => layoutGrid(g)).observe(g, { childList: true });
+      });
+      document.fonts?.ready.then(() => grids.forEach(layoutGrid));
       // «/» — фокус в поиск
       document.addEventListener('keydown', (e) => {
         const t = e.target as HTMLElement;

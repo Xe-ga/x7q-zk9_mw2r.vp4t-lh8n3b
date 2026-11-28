@@ -3,9 +3,10 @@ import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { PLATFORM_BY_SLUG } from '../data/platforms';
 import Icon from './Icon.astro';
-import { isNearSquare } from '../lib/cover';
-interface Props { cover?: ImageMetadata | null; title: string; platform: string; widths?: number[]; sizes?: string; eager?: boolean }
-const { cover, title, platform, widths = [240, 360, 480], sizes = '(max-width: 600px) 50vw, 260px', eager = false } = Astro.props;
+import { isNearSquare, fitsFrame } from '../lib/cover';
+// natural — рамка вокруг обложки повторяет её пропорции (карточки, страница игры); иначе рамка квадратная
+interface Props { cover?: ImageMetadata | null; title: string; platform: string; widths?: number[]; sizes?: string; eager?: boolean; natural?: boolean }
+const { cover, title, platform, widths = [240, 360, 480], sizes = '(max-width: 600px) 50vw, 260px', eager = false, natural = false } = Astro.props;
 const FALLBACK = ['var(--teal)', 'var(--yellow)', 'var(--magenta)', 'var(--orange)', 'var(--sky)', 'var(--green)'];
 const idx = [...platform].reduce((a, c) => a + c.charCodeAt(0), 0) % FALLBACK.length;
 const p = PLATFORM_BY_SLUG[platform];
@@ -13,7 +14,7 @@ const p = PLATFORM_BY_SLUG[platform];
 const blur = cover ? (await getImage({ src: cover, width: 32, format: 'webp' })).src : null;
 ---
 {cover ? (
-  <div class:list={['cover-box', { 'cover-box--fill': isNearSquare(cover.width, cover.height) }]} style={`--bg:url('${blur}')`}>
+  <div class:list={['cover-box', { 'cover-box--fill': natural ? fitsFrame(cover.width, cover.height) : isNearSquare(cover.width, cover.height) }]} style={`--bg:url('${blur}')`}>
     <Image src={cover} alt={`Обложка: ${title}`} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} class="cover-img" />
   </div>
 ) : (

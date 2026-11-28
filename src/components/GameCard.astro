@@ -7,17 +7,19 @@ import TypeTag from './TypeTag.astro';
 import VerdictTag from './VerdictTag.astro';
 import StatusTag from './StatusTag.astro';
 import Icon from './Icon.astro';
+import { frameRatio } from '../lib/cover';
 interface Props { game: Game; publisherName?: string; eager?: boolean }
 const { game, publisherName, eager } = Astro.props;
 const d = game.data;
 const p = PLATFORM_BY_SLUG[d.platform];
 const meta = [d.year, publisherName].filter(Boolean).join(' · ');
 const best = rankedTranslations(d.translations)[0];
+const ar = d.cover ? frameRatio(d.cover.width, d.cover.height) : 1;
 ---
 <article class="gcard">
   <a class="gcard__link" href={u(`/games/${game.id}/`)}>
-    <div class="gcard__cover">
-      <Cover cover={d.cover} title={d.title} platform={d.platform} eager={eager} />
+    <div class="gcard__cover" style={`aspect-ratio:${ar.toFixed(3)}`}>
+      <Cover cover={d.cover} title={d.title} platform={d.platform} eager={eager} natural />
       <span class="tag tag--plat gcard__plat"><Icon name={d.platform} platform />{p.short}</span>
     </div>
     <div class="gcard__body">

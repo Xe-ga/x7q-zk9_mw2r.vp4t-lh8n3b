@@ -9,6 +9,7 @@ import StatusTag from '../../components/StatusTag.astro';
 import Icon from '../../components/Icon.astro';
 import Rating from '../../components/Rating.astro';
 import Comments from '../../components/Comments.astro';
+import { frameRatio } from '../../lib/cover';
 import { PLATFORM_BY_SLUG } from '../../data/platforms';
 import { TRANSLATION_TYPES, VERDICTS } from '../../data/taxonomy';
 import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural } from '../../lib/util';
@@ -59,8 +60,8 @@ const one = trs[0];
     </nav>
 
     <div class="game__grid">
-      <div class="game__cover">
-        <Cover cover={d.cover} title={d.title} platform={d.platform} widths={[320, 480, 640]} sizes="(max-width: 760px) 60vw, 300px" eager />
+      <div class="game__cover" style={`aspect-ratio:${(d.cover ? frameRatio(d.cover.width, d.cover.height) : 1).toFixed(3)}`}>
+        <Cover cover={d.cover} title={d.title} platform={d.platform} widths={[320, 480, 640]} sizes="(max-width: 760px) 60vw, 300px" eager natural />
       </div>
 
       <div class="game__main">

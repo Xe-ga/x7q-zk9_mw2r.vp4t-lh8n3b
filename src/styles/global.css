@@ -617,6 +617,16 @@ textarea.field {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   gap: clamp(18px, 2.4vw, 28px);
 }
+/* «Кирпичная» раскладка: карточки разной высоты (по форме обложки) стоят плотно, без дыр.
+   Включает скрипт в Base.astro — он считает, сколько строк по 1px занимает каждая карточка. */
+.grid-cards.is-masonry {
+  grid-auto-rows: 1px;
+  row-gap: 0;
+  align-items: start;
+}
+.grid-cards.is-masonry .gcard__link {
+  height: auto;
+}
 
 /* Заголовок секции: слева текст, справа ссылка, под ними жирная линия */
 .sec-head {
