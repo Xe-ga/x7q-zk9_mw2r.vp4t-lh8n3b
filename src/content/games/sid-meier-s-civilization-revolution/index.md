@@ -12,7 +12,6 @@ translations:
     verdict: untested
     statusNote: Исправление перевода Diamondel от Durachok. С использованием Нейросети.
     translators:
-      - diamondel
       - durachok
     download: https://t.me/T_T_PuchDruch/2/457
     moderator: puchevachi
