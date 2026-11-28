@@ -4,6 +4,8 @@ platform: 3ds
 publisher: nintendo
 developer: HAL Laboratory
 year: 2017
+genres:
+  - Экшен
 cover: ./cover.jpg
 translations:
   - type: manual
@@ -16,6 +18,6 @@ translations:
       - crayden
     sourceUrl: https://disk.yandex.by/d/MQHdP8_hioS3ug
     moderator: pamfit
-date: 2026-11-28T22:34:39.995Z
+date: 2026-11-28T22:34:54.413Z
 ---
 Кирби проходит 3D-уровни, всасывает врагов и выплёвывает их в виде снарядов. Без копирования способностей, только скорость, счёт и битвы с боссами.
