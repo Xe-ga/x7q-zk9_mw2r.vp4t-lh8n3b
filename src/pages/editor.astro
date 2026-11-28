@@ -1086,8 +1086,27 @@ name: ${JSON.stringify(out.newModerator.name)}
   // ───────── Старт ─────────
   (async () => {
     await renderAuth();
+    // открыто кнопкой «Принять» в заявках — заполняем анкету данными из заявки
+    let sub: any = null;
+    if (!editingId && new URLSearchParams(location.search).get('from') === 'submission') {
+      try { sub = JSON.parse(localStorage.getItem('rp_from_submission') || 'null'); localStorage.removeItem('rp_from_submission'); } catch {}
+    }
     if (editingId) await loadGame(editingId);
-    else {
+    else if (sub) {
+      const names = splitNames(String(sub.translators || '').replace(/\s+и\s+/g, ', '));
+      const known: string[] = [], unknown: string[] = [];
+      for (const n of names) {
+        const t = D.translators.find((x: any) => x.name.toLowerCase() === n.replace(/^@/, '').toLowerCase());
+        t ? known.push(t.id) : unknown.push(n.replace(/^@/, ''));
+      }
+      const tr: Tr = { translators: known, translatorsNew: unknown.join(', '), sourceUrl: sub.link || '' };
+      if (sub.kind === 'port') tr.port = true;
+      else if (sub.kind) tr.type = sub.kind;
+      fillForm({ title: sub.game, platform: sub.platform || '', translations: [tr] }, '');
+      history.replaceState(null, '', location.pathname);
+      say(`Анкета заполнена из заявки. Проверьте данные, добавьте обложку и описание.${sub.contact ? `<br><b>Связь с отправителем:</b> ${esc(sub.contact)}` : ''}${sub.comment ? `<br><b>Комментарий:</b> ${esc(sub.comment)}` : ''}`);
+      changed();
+    } else {
       let draft: any = null;
       try { draft = JSON.parse(localStorage.getItem('rp_editor_draft') || 'null'); } catch {}
       if (draft?.title || draft?.translations?.some((t: Tr) => t.sourceUrl || t.download || t.moderatorNote)) {

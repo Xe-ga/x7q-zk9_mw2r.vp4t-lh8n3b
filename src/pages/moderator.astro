@@ -69,7 +69,7 @@ const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug
           ${r.contact ? `<p><span class="muted">Связь:</span> ${esc(r.contact)}</p>` : ''}
           ${r.comment ? `<p class="sreq__comment">${esc(r.comment)}</p>` : ''}
           <div class="sreq__btns">
-            <button type="button" class="btn btn--sm btn--primary" data-s="accepted">Принят</button>
+            <button type="button" class="btn btn--sm btn--primary" data-s="accepted" title="Отметить заявку принятой и открыть редактор с её данными">Принять</button>
             <button type="button" class="btn btn--sm" data-s="rejected">Отклонить</button>
             ${r.state !== 'new' ? '<button type="button" class="btn btn--sm" data-s="new">Вернуть в новые</button>' : ''}
           </div>
@@ -129,6 +129,13 @@ const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug
     const id = Number(b.closest<HTMLElement>('[data-id]')!.dataset.id);
     try {
       await setSubmissionState(id, b.dataset.s as SubmissionRow['state']);
+      // «Принять» сразу открывает редактор новой карточки с данными из заявки
+      const row = rows.find((r) => r.id === id);
+      if (b.dataset.s === 'accepted' && row) {
+        try { localStorage.setItem('rp_from_submission', JSON.stringify(row)); } catch {}
+        location.href = `${(document.documentElement.dataset.base || '/').replace(/\/$/, '')}/editor/?from=submission`;
+        return;
+      }
       await loadInbox();
     } catch (err) {
       alert(errorText(err));
