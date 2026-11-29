@@ -3,7 +3,7 @@ title: Xenoblade Chronicles 3D
 platform: 3ds
 publisher: nintendo
 developer: Monolith Soft
-year: 2010
+year: 2015
 genres:
   - RPG
   - Экшен
