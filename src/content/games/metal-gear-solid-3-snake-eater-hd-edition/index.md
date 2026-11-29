@@ -15,7 +15,7 @@ translations:
     port: true
     porters:
       - risaro
-    sourceUrl: https://disk.yandex.ru/d/cbye9_C_Lm2OTw
+    sourceUrl: https://drive.google.com/file/d/1qY3MTwNQj7m_MCwods2uvKsmXG5Ap79B/view?usp=sharing
     translatorNote: |-
       Требования: 
 
