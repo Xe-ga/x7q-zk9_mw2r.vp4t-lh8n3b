@@ -3,6 +3,7 @@ title: "Danganronpa Ultra Despair Girls: Another Episode"
 platform: vita
 publisher: spike-chunsoft
 developer: Spike Chunsoft
+year: 2014
 genres:
   - Экшен
   - Шутер
