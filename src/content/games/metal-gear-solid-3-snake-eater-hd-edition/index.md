@@ -4,6 +4,9 @@ platform: vita
 publisher: konami
 developer: Armature Studio
 year: 2012
+genres:
+  - Экшен
+  - Стелс
 cover: ./cover.jpg
 translations:
   - type: manual
