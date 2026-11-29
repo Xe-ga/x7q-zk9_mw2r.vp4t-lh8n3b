@@ -97,7 +97,6 @@ const one = trs[0];
     <section class="trs" id="translations" aria-labelledby="trs-h">
       <div class="sec-head">
         <h2 id="trs-h">{many ? <>Переводы <span class="trs__n mono">{trs.length}</span></> : 'Перевод'}</h2>
-        {many && <span class="label muted">от лучшего к худшему</span>}
       </div>
       {trs.map((t) => (
         <article class="tcard" id={`t-${t.idx}`}>
