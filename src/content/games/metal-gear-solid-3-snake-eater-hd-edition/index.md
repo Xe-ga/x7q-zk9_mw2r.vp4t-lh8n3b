@@ -1,0 +1,17 @@
+---
+title: "Metal Gear Solid 3: Snake Eater HD Edition"
+platform: vita
+year: 2012
+cover: ./cover.jpg
+translations:
+  - type: manual
+    translators:
+      - mr-president
+    port: true
+    porters:
+      - risaro
+    sourceUrl: https://disk.yandex.ru/d/cbye9_C_Lm2OTw
+    translatorNote: "▎ Требования: ▎ • PS Vita с HENkaku / Enso ▎ • плагин rePatch ▎ • игра Metal Gear Solid 3 HD: это отдельная игра со своим pkg, а не HD Collection. Нужна европейская версия PCSB00176 ▎ ▎ Установка: ▎ 1. Отсюда disk.yandex.ru/d/cbye9_C_...https://disk.yandex.ru/d/cbye9_C_Lm2OTw папку rePatch скопировать в корень ux0: ▎ 2. Отсюда https://disk.yandex.ru/d/7FUdfqpMKZ11QA файл mgs3ru.suprx скопировать в ur0:tai/ ▎ 3. В ur0:tai/config.txt добавить в конец две строки: ▎ @PCSB00176 ▎ ur0:tai/mgs3ru.suprx ▎ 4. Полностью перезагрузить консоль ▎ ▎ ⚠ Плагин обязателен: без него вместо русского текста будут пустые полосы. ▎ Работает только с европейской версией PCSB00176 ."
+date: 2026-11-29T11:56:59.746Z
+---
+
