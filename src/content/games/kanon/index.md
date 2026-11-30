@@ -4,6 +4,8 @@ platform: psp
 publisher: prototype
 developer: Visual Art’s/Key
 year: 2007
+genres:
+  - Визуальная новелла
 cover: ./cover.jpg
 translations:
   - type: manual
