@@ -6,8 +6,8 @@ developer: Quest Corporation
 year: 2000
 genres:
   - RPG
+  - Тактика
   - RTS
-  - TRPG
 cover: ./cover.jpg
 translations:
   - type: ai-edited
