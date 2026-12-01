@@ -17,12 +17,13 @@ translations:
     download: https://t.me/T_T_PuchDruch/116/608
     moderator: puchevachi
   - type: ai-edited
+    verdict: untested
     translators:
       - millenniumthief
     sourceUrl: https://romhackplaza.org/database?authors[0]=1393
     download: https://t.me/T_T_PuchDruch/116/608
     moderator: puchevachi
-date: 2026-12-01T23:20:19.389Z
+date: 2026-12-01T23:20:45.777Z
 ---
 Охота за городскими легендами зашла слишком далеко. Теперь пришло время выяснить, что скрывается за этим кошмаром.
 
