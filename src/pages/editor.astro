@@ -676,8 +676,8 @@ const DATA = {
           ${t.port && t.originalUrl ? `<p class="pv-tr__port"><u>Оригинальный перевод</u> ↗</p>` : ''}
           <p class="pv-tr__who"><span class="label muted">${t.port ? 'Перевод оригинала' : 'Переводчик'}</span> ${people.length ? people.map(chip).join(' ') : '<span class="muted">не указан</span>'}</p>
           ${t.port ? `<p class="pv-tr__who"><span class="label muted">Портировщик</span> ${porters.map(chip).join(' ') || '<span class="muted">не указан</span>'}</p>` : ''}
-          ${t.moderatorNote ? `<section class="note note--mod"><span class="note__tab label">Модератор${mod ? ': ' + esc(mod) : ''}</span><p>${esc(t.moderatorNote)}</p></section>` : ''}
-          ${t.translatorNote ? `<section class="note note--tr"><span class="note__tab label">${t.port && porters[0] ? 'От портировщика: ' + esc(porters[0]) : 'От переводчика' + (people[0] ? ': ' + esc(people[0]) : '')}</span><p>${esc(t.translatorNote)}</p></section>` : ''}
+          ${t.moderatorNote ? `<section class="note note--mod"><span class="note__tab label">Модератор${mod ? ': ' + esc(mod) : ''}</span><p class="note__text">${esc(t.moderatorNote)}</p></section>` : ''}
+          ${t.translatorNote ? `<section class="note note--tr"><span class="note__tab label">${t.port && porters[0] ? 'От портировщика: ' + esc(porters[0]) : 'От переводчика' + (people[0] ? ': ' + esc(people[0]) : '')}</span><p class="note__text">${esc(t.translatorNote)}</p></section>` : ''}
           <div class="pv-tr__dl">
             ${t.sourceUrl ? `<span class="btn btn--primary">${icon('ui', 'download')}Скачать у переводчика</span>${sourceHost ? `<span class="mono pv-tr__host">${esc(sourceHost)}</span>` : ''}` : ''}
             ${t.download ? `<span class="btn btn--ghost">${icon('ui', 'external-link')}Скачать из Telegram-канала</span>` : ''}

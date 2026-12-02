@@ -20,6 +20,18 @@ export async function getGames(): Promise<Game[]> {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/** Комментарий модератора или переводчика: экранируем, ссылки делаем кликабельными.
+ *  Переносы строк сохраняет CSS (white-space: pre-line у .note__text). */
+export function noteHtml(text: string): string {
+  const esc = text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return esc.replace(/((?:https?:\/\/|www\.)[^\s<]+|(?:[a-z0-9-]+\.)+(?:ru|com|net|org|io|me|to|xyz|su|рф)\/[^\s<]*)/gi, (m) => {
+    const tail = m.match(/[.,;:!?)»]+$/)?.[0] ?? '';
+    const url = m.slice(0, m.length - tail.length);
+    const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    return `<a href="${href}" rel="noopener nofollow" target="_blank">${url}</a>${tail}`;
+  });
+}
+
 /** Все платформы игры: главная первой, потом дополнительные. */
 export const gamePlatforms = (g: Game) => [g.data.platform, ...(g.data.platforms ?? []).filter((p) => p !== g.data.platform)];
 

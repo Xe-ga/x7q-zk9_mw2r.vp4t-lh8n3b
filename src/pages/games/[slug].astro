@@ -12,7 +12,7 @@ import Comments from '../../components/Comments.astro';
 import { frameRatio } from '../../lib/cover';
 import { PLATFORM_BY_SLUG } from '../../data/platforms';
 import { TRANSLATION_TYPES, VERDICTS } from '../../data/taxonomy';
-import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural, gamePlatforms, ORIGINS } from '../../lib/util';
+import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural, gamePlatforms, ORIGINS, noteHtml } from '../../lib/util';
 
 export async function getStaticPaths() {
   const games = await getGames();
@@ -148,13 +148,13 @@ const one = trs[0];
                   {t.moderatorNote && (
                     <section class="note note--mod">
                       <span class="note__tab label">Модератор{t.mod && <>: <a class="note__who" href={u(`/moderators/${t.mod.id}/`)} title={`Кто такой ${t.mod.name} и как проверяет переводы`}>{t.mod.name}</a></>}</span>
-                      <p>{t.moderatorNote}</p>
+                      <p class="note__text" set:html={noteHtml(t.moderatorNote)} />
                     </section>
                   )}
                   {t.translatorNote && (
                     <section class="note note--tr">
                       <span class="note__tab label">{t.port && t.porters[0] ? `От портировщика: ${t.porters[0].name}` : `От переводчика${t.people[0] ? `: ${t.people[0].name}` : ''}`}</span>
-                      <p>{t.translatorNote}</p>
+                      <p class="note__text" set:html={noteHtml(t.translatorNote)} />
                     </section>
                   )}
                 </div>

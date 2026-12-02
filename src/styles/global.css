@@ -583,6 +583,10 @@ a.modpill:hover {
   color: inherit;
   text-decoration-thickness: 1.5px;
 }
+.note__text {
+  white-space: pre-line; /* абзацы и переносы — как их написали */
+  overflow-wrap: anywhere; /* длинные ссылки не вылезают за блок */
+}
 .note p:last-child {
   margin-bottom: 0;
 }
