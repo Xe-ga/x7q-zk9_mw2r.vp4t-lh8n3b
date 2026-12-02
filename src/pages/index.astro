@@ -7,22 +7,32 @@ import VerdictTag from '../components/VerdictTag.astro';
 import Icon from '../components/Icon.astro';
 import { PLATFORMS, PLATFORM_BY_SLUG } from '../data/platforms';
 import { TRANSLATION_TYPE_KEYS } from '../data/taxonomy';
-import { getGames, getPosts, getLookups, u, fmtDate, fmtShort, excerpt, rankedTranslations } from '../lib/util';
+import { getGames, getPosts, getLookups, u, fmtDate, fmtShort, excerpt, rankedTranslations, gamePlatforms } from '../lib/util';
+import { frameRatio } from '../lib/cover';
 
 const games = await getGames();
-const posts = (await getPosts()).slice(0, 3);
+const lastPost = (await getPosts())[0];
 const { publishers, translators } = await getLookups();
 
 const counts: Record<string, number> = {};
-for (const g of games) counts[g.data.platform] = (counts[g.data.platform] ?? 0) + 1;
+for (const g of games) for (const p of gamePlatforms(g)) counts[p] = (counts[p] ?? 0) + 1;
 const shelf = PLATFORMS; // порядок по компаниям задан в src/data/platforms.ts
 const usedPlatforms = PLATFORMS.filter((p) => counts[p.slug]).length;
 
 const [featured, ...rest] = games;
-const latest = rest.slice(0, 8);
+const latest = rest; // сначала видно 8, остальные открывает кнопка «Ещё»
+const FIRST = 8;
+// обложка «свежего перевода» — в своей форме: высота постоянная, ширина по пропорциям картинки
+const featRatio = featured?.data.cover ? frameRatio(featured.data.cover.width, featured.data.cover.height) : 1;
+const featW = Math.round(Math.min(460, Math.max(180, 320 * featRatio)));
 const updated = games[0]?.data.date;
 const featBest = featured ? rankedTranslations(featured.data.translations)[0] : null;
 const featNames = featured ? [...new Set(featured.data.translations.flatMap((t) => t.translators.map((x) => translators[x.id]?.name)))] : [];
+// для ленты активности: id → название игры и ник переводчика
+const actNames = JSON.stringify({
+  games: Object.fromEntries(games.map((g) => [g.id, g.data.title])),
+  tr: Object.fromEntries(Object.entries(translators).map(([id, t]) => [id, t.name])),
+});
 const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.data.publisher.id]?.name : undefined);
 ---
 <Base>
@@ -48,6 +58,13 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
         </span>
         <span class="send__go" aria-hidden="true">→</span>
       </a>
+      {lastPost && (
+        <a class="news" href={u(`/blog/${lastPost.id}/`)}>
+          <span class="news__tag label">Блог · {fmtShort(lastPost.data.date)}</span>
+          <span class="news__title">{lastPost.data.title}</span>
+          {lastPost.data.excerpt && <span class="news__ex">{lastPost.data.excerpt}</span>}
+        </a>
+      )}
     </div>
 
     <div class="shelf-wrap">
@@ -83,7 +100,7 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
         <a class="link-more" href={u('/search/?sort=new')}>Весь каталог · {games.length}</a>
       </div>
 
-      <article class="feat">
+      <article class="feat" style={`--cw:${featW}px;--car:${featRatio.toFixed(3)}`}>
         <a class="feat__cover" href={u(`/games/${featured.id}/`)} tabindex="-1" aria-hidden="true">
           <Cover cover={featured.data.cover} title={featured.data.title} platform={featured.data.platform} widths={[360, 560]} sizes="(max-width: 760px) 100vw, 340px" eager />
         </a>
@@ -105,29 +122,24 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
         </div>
       </article>
 
-      <div class="grid-cards latest__grid">
-        {latest.map((g) => <GameCard game={g} publisherName={pubName(g)} />)}
+      <div class="grid-cards latest__grid" id="latest-grid">
+        {latest.map((g, i) => <div class="latest__item" hidden={i >= FIRST}><GameCard game={g} publisherName={pubName(g)} /></div>)}
       </div>
+      {latest.length > FIRST && (
+        <div class="latest__more">
+          <button class="btn btn--ink" type="button" id="latest-more" data-step={FIRST}>Ещё</button>
+          <a class="link-more" href={u('/search/?sort=new')}>Весь каталог</a>
+        </div>
+      )}
     </section>
   )}
 
   <section class="wrap home-split">
-    <div class="home-blog">
+    <div class="activity" id="activity" data-names={actNames}>
       <div class="sec-head">
-        <h2>Блог</h2>
-        <a class="link-more" href={u('/blog/')}>Все записи</a>
+        <h2>Последняя активность</h2>
       </div>
-      <ol class="post-list">
-        {posts.map((p) => (
-          <li>
-            <a href={u(`/blog/${p.id}/`)} class="post-row">
-              <time class="label muted" datetime={p.data.date.toISOString()}>{fmtShort(p.data.date)}</time>
-              <span class="post-row__title">{p.data.title}</span>
-              {p.data.excerpt && <span class="post-row__ex">{p.data.excerpt}</span>}
-            </a>
-          </li>
-        ))}
-      </ol>
+      <ol class="activity__list" id="activity-list"><li class="muted">Загружаем…</li></ol>
     </div>
     <div class="dice panel">
       <p class="label">Не знаете, во что сыграть?</p>
@@ -141,6 +153,60 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
 </Base>
 
 <script>
+  // «Ещё» в свежих переводах: открывает следующие карточки
+  const more = document.getElementById('latest-more');
+  more?.addEventListener('click', () => {
+    const hidden = [...document.querySelectorAll<HTMLElement>('#latest-grid > [hidden]')];
+    hidden.slice(0, Number(more.dataset.step) || 8).forEach((el) => (el.hidden = false));
+    if (hidden.length <= (Number(more.dataset.step) || 8)) more.hidden = true;
+  });
+
+  // ───────── Лента «Последняя активность» ─────────
+  import { recentActivity, isDemo } from '../scripts/backend';
+  const act = document.getElementById('activity');
+  const actList = document.getElementById('activity-list');
+  if (act && actList) {
+    const N = JSON.parse(act.dataset.names || '{}');
+    const base = (document.documentElement.dataset.base || '/').replace(/\/$/, '');
+    const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const ago = (iso: string) => {
+      const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+      if (m < 1) return 'только что';
+      if (m < 60) return `${m} мин назад`;
+      const h = Math.round(m / 60);
+      if (h < 24) return `${h} ч назад`;
+      const d = Math.round(h / 24);
+      return d === 1 ? 'вчера' : `${d} дн назад`;
+    };
+    const target = (game: string) => {
+      if (game.startsWith('translator--')) {
+        const id = game.slice(12);
+        return N.tr?.[id] ? { name: N.tr[id], url: `${base}/translators/${id}/`, who: 'переводчика' } : null;
+      }
+      return N.games?.[game] ? { name: N.games[game], url: `${base}/games/${game}/`, who: '' } : null;
+    };
+    const RATE: Record<string, [string, string]> = { '1': ['up', 'хорошо'], '0': ['mid', 'средне'], '-1': ['down', 'плохо'] };
+    const icon = (n: string) => `<span class="ico" style="--src:url('${base}/icons/ui/${n}.svg')" aria-hidden="true"></span>`;
+    recentActivity(14)
+      .then((items) => {
+        const rows = items
+          .map((it) => {
+            const t = target(it.game);
+            if (!t) return '';
+            const link = `<a href="${t.url}">${t.who ? `${t.who} ` : ''}${esc(t.name)}</a>`;
+            if (it.kind === 'rate') {
+              const [cls, word] = RATE[String(it.value)] ?? RATE['0'];
+              const ic = cls === 'up' ? 'thumbsup' : cls === 'down' ? 'thumbsdown' : 'face-thinking';
+              return `<li class="act act--${cls}">${icon(ic)}<span>Оценка «${word}» — ${link}</span><time>${ago(it.at)}</time></li>`;
+            }
+            return `<li class="act act--c">${icon('comment')}<span><b>${esc(it.author || 'Аноним')}</b> о ${link}: <q>${esc(it.body || '')}</q></span><time>${ago(it.at)}</time></li>`;
+          })
+          .filter(Boolean);
+        actList.innerHTML = rows.length ? rows.join('') : `<li class="muted">${isDemo ? 'Лента появится, когда подключена база.' : 'Пока тихо. Оцените перевод или оставьте комментарий — и вы будете первым.'}</li>`;
+      })
+      .catch(() => (actList.innerHTML = '<li class="muted">Лента временно недоступна.</li>'));
+  }
+
   const b = document.getElementById('dice');
   b?.addEventListener('click', () => {
     const list: string[] = JSON.parse(b.dataset.games || '[]');
@@ -368,7 +434,7 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
   /* Главная новинка — крупно и горизонтально */
   .feat {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: var(--cw, 300px) minmax(0, 1fr);
     background: var(--surface);
     border: var(--bw) solid var(--line);
     border-radius: var(--r-panel);
@@ -376,11 +442,11 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
     overflow: hidden;
     margin-bottom: clamp(28px, 4vw, 44px);
   }
-  /* квадратная обложка 300×300; текст справа ужат, чтобы карточка была не выше обложки */
+  /* обложка в своей форме: высота 320px, ширина по пропорциям картинки (--cw) */
   .feat__cover {
     position: relative;
     display: block;
-    min-height: 300px; /* если текст чуть выше — обложка тянется вместе с карточкой, без пустой полосы */
+    min-height: 320px; /* если текст выше — обложка тянется вместе с карточкой, края заполняет размытая копия */
     border-right: var(--bw) solid var(--line);
     background: var(--paper-2);
   }
@@ -437,6 +503,90 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
     margin-top: auto;
   }
 
+  /* мини-блок с последней записью блога в шапке */
+  .news {
+    display: grid;
+    gap: 2px;
+    max-width: 560px;
+    margin-top: 12px;
+    padding: 10px 16px;
+    border-left: 6px solid var(--teal);
+    background: var(--surface);
+    border-top: var(--bw-thin) solid var(--line);
+    border-right: var(--bw-thin) solid var(--line);
+    border-bottom: var(--bw-thin) solid var(--line);
+    text-decoration: none;
+  }
+  .news__tag {
+    color: var(--ink-2);
+  }
+  .news__title {
+    font-family: var(--f-display);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .news__ex {
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .news:hover .news__title {
+    text-decoration: underline;
+    text-decoration-color: var(--teal);
+    text-decoration-thickness: 3px;
+  }
+  /* обёртка карточки в ленте: сама карточка внутри, раскладка «кирпичиками» считает по ней */
+  .latest__item[hidden] {
+    display: none;
+  }
+  .latest__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  /* лента активности */
+  .activity__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .activity__list :global(.act) {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: var(--bw-thin) dashed var(--ink-2);
+  }
+  .activity__list :global(.act .ico) {
+    width: 20px;
+    height: 20px;
+    align-self: center;
+  }
+  .activity__list :global(.act--up .ico) {
+    color: var(--green);
+  }
+  .activity__list :global(.act--down .ico) {
+    color: var(--red);
+  }
+  .activity__list :global(.act q) {
+    color: var(--ink-2);
+  }
+  .activity__list :global(.act a) {
+    font-weight: 700;
+  }
+  .activity__list :global(.act time) {
+    font: 600 0.75rem var(--f-mono);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
   .home-split {
     display: grid;
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
@@ -514,7 +664,7 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
       min-height: 0;
       border-right: 0;
       border-bottom: var(--bw) solid var(--line);
-      aspect-ratio: 1;
+      aspect-ratio: var(--car, 1);
     }
     .post-row {
       grid-template-columns: 1fr;

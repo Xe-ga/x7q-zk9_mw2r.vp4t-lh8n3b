@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import { PLATFORMS } from '../../data/platforms';
-import { getGames, u, plural } from '../../lib/util';
+import { getGames, u, plural, gamePlatforms } from '../../lib/util';
 const games = await getGames();
 const counts: Record<string, number> = {};
-for (const g of games) counts[g.data.platform] = (counts[g.data.platform] ?? 0) + 1;
+for (const g of games) for (const p of gamePlatforms(g)) counts[p] = (counts[p] ?? 0) + 1;
 const makers = [...new Set(PLATFORMS.map((p) => p.maker))];
 ---
 <Base title="Платформы" description="Все платформы архива: от NES и PC-98 до Nintendo 3DS.">

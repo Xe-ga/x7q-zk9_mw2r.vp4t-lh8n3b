@@ -298,3 +298,5 @@ grant execute on function public.mod_set_submission(bigint, text, text)         
 -- Посмотреть, кто что удалял:
 -- select * from public.mod_log order by created_at desc;
 -- ============================================================
+
+-- Дальше запустите update-2.sql (полные заявки, лента активности, аккаунты переводчиков).

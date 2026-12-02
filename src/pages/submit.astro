@@ -5,6 +5,10 @@ import { PLATFORMS } from '../data/platforms';
 import { TRANSLATION_TYPES, TRANSLATION_TYPE_KEYS } from '../data/taxonomy';
 import { SITE } from '../config';
 import { isDemo } from '../scripts/backend';
+import { getCollection } from 'astro:content';
+// подсказки при вводе издателя и разработчика
+const publishers = (await getCollection('publishers')).map((p) => p.data.name).sort((a, b) => a.localeCompare(b, 'ru'));
+const developers = [...new Set((await getCollection('games')).map((g) => g.data.developer?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'ru'));
 ---
 <Base title="Отправить перевод" description="Сделали русский перевод ретро-игры? Пришлите его — модераторы проверят и добавят в архив.">
   <div class="wrap sub">
@@ -16,7 +20,7 @@ import { isDemo } from '../scripts/backend';
           поставят метки и добавят на сайт.
         </p>
         <ol class="sub__steps">
-          <li><span><b>Вы присылаете</b> ссылку на перевод и пару слов о нём.</span></li>
+          <li><span><b>Вы присылаете</b> ссылку на перевод, обложку и данные об игре.</span></li>
           <li><span><b>Модератор проверяет:</b> ставит тип, рекомендацию и пишет короткий отзыв.</span></li>
           <li><span><b>Перевод появляется</b> в архиве, а вы — на странице переводчика.</span></li>
         </ol>
@@ -26,18 +30,52 @@ import { isDemo } from '../scripts/backend';
       </div>
 
       <form class="sub__form panel" id="sub-form" novalidate>
+        <p class="hint sub__req">Поля со звёздочкой обязательны.</p>
         <div class="sub__row">
           <label class="label" for="s-game">Игра *</label>
           <input class="field" id="s-game" name="game" required maxlength="120" placeholder="Например: Mother 3" />
         </div>
+        <div class="sub__row">
+          <label class="label" for="s-alt">Другие названия</label>
+          <input class="field" id="s-alt" name="alt_titles" maxlength="300" placeholder="Японское, европейское… через запятую" />
+        </div>
         <div class="sub__two">
           <div class="sub__row">
-            <label class="label" for="s-platform">Платформа</label>
-            <select class="field" id="s-platform" name="platform">
-              <option value="">— не знаю / другая —</option>
+            <label class="label" for="s-platform">Платформа *</label>
+            <select class="field" id="s-platform" name="platform" required>
+              <option value="">— выберите —</option>
               {PLATFORMS.map((p) => <option value={p.slug}>{p.name}</option>)}
             </select>
           </div>
+          <div class="sub__row">
+            <label class="label" for="s-year">Год выхода игры *</label>
+            <input class="field" id="s-year" name="year" type="number" min="1970" max="2100" inputmode="numeric" required placeholder="1995" />
+          </div>
+        </div>
+        <div class="sub__two">
+          <div class="sub__row">
+            <label class="label" for="s-pub">Издатель *</label>
+            <input class="field" id="s-pub" name="publisher" list="dl-pubs" required maxlength="120" placeholder="Nintendo, Square…" />
+            <datalist id="dl-pubs">{publishers.map((p) => <option value={p} />)}</datalist>
+          </div>
+          <div class="sub__row">
+            <label class="label" for="s-dev">Разработчик *</label>
+            <input class="field" id="s-dev" name="developer" list="dl-devs" required maxlength="120" placeholder="Кто делал игру" />
+            <datalist id="dl-devs">{developers.map((d) => <option value={d} />)}</datalist>
+          </div>
+        </div>
+        <div class="sub__row">
+          <span class="label">Обложка *</span>
+          <div class="sub__cover" id="s-cover-drop">
+            <div class="sub__cover-pv" id="s-cover-pv"><span class="muted">нет</span></div>
+            <div class="sub__cover-txt">
+              <label class="btn btn--sm" for="s-cover"><Icon name="upload" />Выбрать картинку</label>
+              <input id="s-cover" type="file" accept="image/*" class="sr-only" />
+              <p class="hint">Или перетащите её сюда, или скопируйте и нажмите <b>Ctrl+V</b>. Сайт сам уменьшит картинку.</p>
+            </div>
+          </div>
+        </div>
+        <div class="sub__two">
           <div class="sub__row">
             <label class="label" for="s-kind">Как сделан перевод</label>
             <select class="field" id="s-kind" name="kind">
@@ -46,22 +84,30 @@ import { isDemo } from '../scripts/backend';
               <option value="port">Порт чужого перевода</option>
             </select>
           </div>
+          <div class="sub__row">
+            <label class="label" for="s-genres">Жанр</label>
+            <input class="field" id="s-genres" name="genres" maxlength="300" placeholder="JRPG, платформер…" />
+          </div>
         </div>
         <div class="sub__row">
           <label class="label" for="s-tr">Кто переводил *</label>
-          <input class="field" id="s-tr" name="translators" required maxlength="200" placeholder="Ник или ники через запятую" />
+          <input class="field" id="s-tr" name="translators" required maxlength="200" placeholder="Ник или ники через запятую — в нужном порядке" />
         </div>
         <div class="sub__row">
           <label class="label" for="s-link">Ссылка на перевод *</label>
           <input class="field" id="s-link" name="link" type="url" required maxlength="500" placeholder="https://…" />
         </div>
         <div class="sub__row">
-          <label class="label" for="s-contact">Как с вами связаться</label>
-          <input class="field" id="s-contact" name="contact" maxlength="120" placeholder="Telegram, почта — если хотите узнать о результате" />
+          <label class="label" for="s-desc">Пара слов об игре</label>
+          <textarea class="field" id="s-desc" name="description" maxlength="4000" placeholder="О чём игра — пойдёт в описание на сайте"></textarea>
         </div>
         <div class="sub__row">
-          <label class="label" for="s-comment">Комментарий</label>
+          <label class="label" for="s-comment">Комментарий модераторам</label>
           <textarea class="field" id="s-comment" name="comment" maxlength="2000" placeholder="Что переведено, что нет, с какой версией игры работает…"></textarea>
+        </div>
+        <div class="sub__row">
+          <label class="label" for="s-contact">Как с вами связаться</label>
+          <input class="field" id="s-contact" name="contact" maxlength="120" placeholder="Telegram, почта — если хотите узнать о результате" />
         </div>
         <div class="cmts__hp" aria-hidden="true" style="position:absolute;left:-9999px">
           <label>Сайт <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -77,9 +123,46 @@ import { isDemo } from '../scripts/backend';
 </Base>
 
 <script>
-  import { submitTranslation, errorText } from '../scripts/backend';
+  import { submitTranslation, errorText, imageToDataUrl } from '../scripts/backend';
   const form = document.getElementById('sub-form') as HTMLFormElement;
   const msg = document.getElementById('s-msg')!;
+  const pv = document.getElementById('s-cover-pv')!;
+  const drop = document.getElementById('s-cover-drop')!;
+  let cover = '';
+
+  async function takeCover(file: File | null | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      msg.className = 'sub__msg is-err';
+      msg.textContent = 'Это не картинка. Подойдут JPG, PNG, WEBP.';
+      return;
+    }
+    cover = await imageToDataUrl(file, 700, 0.85);
+    pv.innerHTML = `<img src="${cover}" alt="Обложка">`;
+    msg.textContent = '';
+  }
+  document.getElementById('s-cover')!.addEventListener('change', (e) => takeCover((e.target as HTMLInputElement).files?.[0]));
+  document.addEventListener('paste', (e) => {
+    const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith('image/'));
+    if (f) {
+      e.preventDefault();
+      takeCover(f);
+    }
+  });
+  addEventListener('dragover', (e) => {
+    if ([...(e.dataTransfer?.types ?? [])].includes('Files')) {
+      e.preventDefault();
+      drop.classList.add('is-drop');
+    }
+  });
+  addEventListener('dragleave', () => drop.classList.remove('is-drop'));
+  addEventListener('drop', (e) => {
+    if (!e.dataTransfer?.files.length) return;
+    e.preventDefault();
+    drop.classList.remove('is-drop');
+    takeCover(e.dataTransfer.files[0]);
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(form);
@@ -90,14 +173,21 @@ import { isDemo } from '../scripts/backend';
     msg.textContent = 'Отправляем…';
     try {
       await submitTranslation(
-        { game: val('game'), platform: val('platform'), translators: val('translators'), link: val('link'), kind: val('kind'), contact: val('contact'), comment: val('comment') },
+        {
+          game: val('game'), platform: val('platform'), translators: val('translators'), link: val('link'),
+          kind: val('kind'), contact: val('contact'), comment: val('comment'),
+          publisher: val('publisher'), developer: val('developer'), year: val('year') ? Number(val('year')) : null,
+          alt_titles: val('alt_titles'), description: val('description'), genres: val('genres'), cover,
+        },
         val('website'),
       );
       form.reset();
+      cover = '';
+      pv.innerHTML = '<span class="muted">нет</span>';
       msg.textContent = 'Спасибо! Заявка у модераторов.';
       msg.classList.add('is-ok');
     } catch (err) {
-      msg.textContent = (err as Error).message === 'EMPTY' ? 'Заполните игру и переводчика.' : errorText(err);
+      msg.textContent = errorText(err);
       msg.classList.add('is-err');
     } finally {
       btn.disabled = false;
@@ -106,6 +196,53 @@ import { isDemo } from '../scripts/backend';
 </script>
 
 <style>
+  .sub__req {
+    margin: 0 0 0.4rem;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .sub__cover {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 6px;
+    margin: -6px;
+    border: var(--bw-thin) dashed transparent;
+    border-radius: var(--r-card);
+  }
+  .sub__cover.is-drop {
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--teal) 22%, transparent);
+  }
+  .sub__cover-pv {
+    flex: none;
+    width: 96px;
+    min-height: 96px;
+    display: grid;
+    place-items: center;
+    border: var(--bw-thin) dashed var(--ink-2);
+    border-radius: var(--r-tag);
+    overflow: hidden;
+    font-size: 0.8rem;
+  }
+  .sub__cover-pv :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sub__cover-txt {
+    position: relative;
+    display: grid;
+    gap: 8px;
+  }
+  .sub__cover-txt .hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .sub__cover-txt label.btn {
+    justify-self: start;
+  }
   .sub {
     padding-top: clamp(28px, 4vw, 52px);
   }

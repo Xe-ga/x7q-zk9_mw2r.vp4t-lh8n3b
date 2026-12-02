@@ -12,7 +12,7 @@ import Comments from '../../components/Comments.astro';
 import { frameRatio } from '../../lib/cover';
 import { PLATFORM_BY_SLUG } from '../../data/platforms';
 import { TRANSLATION_TYPES, VERDICTS } from '../../data/taxonomy';
-import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural } from '../../lib/util';
+import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural, gamePlatforms, ORIGINS } from '../../lib/util';
 
 export async function getStaticPaths() {
   const games = await getGames();
@@ -24,6 +24,7 @@ const d = game.data;
 const { Content } = await render(game);
 const { translators, publishers, moderators } = await getLookups();
 const platform = PLATFORM_BY_SLUG[d.platform];
+const allPlatforms = gamePlatforms(game).map((s) => PLATFORM_BY_SLUG[s]);
 const publisher = d.publisher ? publishers[d.publisher.id] : null;
 const many = d.translations.length > 1;
 
@@ -66,6 +67,7 @@ const one = trs[0];
 
       <div class="game__main">
         <div class="game__tags">
+          {d.origin && <span class="tag tag--origin tag--big" title={ORIGINS[d.origin].hint}>{ORIGINS[d.origin].label}</span>}
           {many ? (
             <a class="game__count label" href="#translations">{trs.length} {plural(trs.length, ['перевод', 'перевода', 'переводов'])} — сравнить ↓</a>
           ) : (
@@ -81,7 +83,7 @@ const one = trs[0];
         {d.altTitles.length > 0 && <p class="game__alt mono">{d.altTitles.join(' · ')}</p>}
 
         <dl class="passport">
-          <div><dt class="label">Платформа</dt><dd><a href={u(`/platforms/${platform.slug}/`)} class="passport__plat"><Icon name={platform.slug} platform />{platform.name}</a></dd></div>
+          <div><dt class="label">{allPlatforms.length > 1 ? 'Платформы' : 'Платформа'}</dt><dd class="passport__plats">{allPlatforms.map((pl) => <a href={u(`/platforms/${pl.slug}/`)} class="passport__plat"><Icon name={pl.slug} platform />{pl.name}</a>)}</dd></div>
           {publisher && <div><dt class="label">Издатель</dt><dd><a href={u(`/search/?publisher=${d.publisher!.id}`)}>{publisher.name}</a></dd></div>}
           {d.developer && <div><dt class="label">Разработчик</dt><dd>{d.developer}</dd></div>}
           {d.year && <div><dt class="label">Год выхода</dt><dd>{d.year}</dd></div>}
@@ -169,6 +171,11 @@ const one = trs[0];
                 {t.download && (
                   <a class="btn btn--ghost dl__tg" href={t.download} rel="noopener" target="_blank">
                     <Icon name="external-link" />Скачать из Telegram-канала
+                  </a>
+                )}
+                {t.archiveUrl && (
+                  <a class="btn btn--ghost dl__tg" href={t.archiveUrl} rel="noopener" target="_blank">
+                    <Icon name="download" />{t.archiveLabel?.trim() || 'Скачать с архива'}
                   </a>
                 )}
               </div>
@@ -281,6 +288,11 @@ const one = trs[0];
   .passport dd {
     margin: 0;
     font-weight: 600;
+  }
+  .passport__plats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
   }
   .passport__plat {
     display: inline-flex;

@@ -313,6 +313,11 @@ a.tag:hover {
   background: var(--t-manual);
   color: #15130f;
 }
+/* хоумбрю и неофициальные порты игр — отдельная метка */
+.tag--origin {
+  background: var(--sky);
+  color: #15130f;
+}
 .tag--port {
   background: var(--ink);
   color: var(--paper);

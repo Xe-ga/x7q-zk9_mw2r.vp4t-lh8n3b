@@ -20,6 +20,15 @@ export async function getGames(): Promise<Game[]> {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/** Все платформы игры: главная первой, потом дополнительные. */
+export const gamePlatforms = (g: Game) => [g.data.platform, ...g.data.platforms.filter((p) => p !== g.data.platform)];
+
+/** Метка происхождения игры: хоумбрю или неофициальный порт. */
+export const ORIGINS = {
+  homebrew: { label: 'Хоумбрю', hint: 'Любительская игра, сделанная энтузиастами для старой приставки' },
+  port: { label: 'Порт игры', hint: 'Неофициальный перенос игры на другую платформу' },
+} as const;
+
 export async function getPosts() {
   const all = await getCollection('blog', (p) => !p.data.draft);
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());

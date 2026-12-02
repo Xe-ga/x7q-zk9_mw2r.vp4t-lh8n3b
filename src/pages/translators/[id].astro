@@ -31,6 +31,7 @@ const works = [...tr.works].sort((a, b) => b.game.data.date.valueOf() - a.game.d
           <p class="label muted">Переводчик</p>
           <h1 class="trp__name">{tr.name}</h1>
           <p class="trp__n mono">{n} {plural(n, ['перевод', 'перевода', 'переводов'])} в архиве</p>
+          {tr.bio && <p class="trp__bio">{tr.bio}</p>}
         </div>
       </div>
       {tr.url && (
@@ -99,6 +100,11 @@ const works = [...tr.works].sort((a, b) => b.game.data.date.valueOf() - a.game.d
   </div>
 </Base>
 <style>
+  .trp__bio {
+    margin: 0.6rem 0 0;
+    max-width: 60ch;
+    white-space: pre-line;
+  }
   .trp {
     padding-top: clamp(20px, 3vw, 36px);
   }

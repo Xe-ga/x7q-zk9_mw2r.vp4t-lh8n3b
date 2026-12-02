@@ -26,6 +26,8 @@ const moderators = (await getCollection('moderators')).map((m) => ({ id: m.id, n
 const customGenres = [...new Set(games.flatMap((g) => g.data.genres))]
   .filter((g) => !(GENRES as readonly string[]).includes(g))
   .sort((a, b) => a.localeCompare(b, 'ru'));
+// разработчики, которые уже встречаются в карточках — для подсказок при вводе
+const developers = [...new Set(games.map((g) => g.data.developer?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'ru'));
 const customGaps = [...new Set(games.flatMap((g) => g.data.translations.flatMap((t) => t.gapsCustom.map((x) => x.trim()))))]
   .filter(Boolean)
   .sort((a, b) => a.localeCompare(b, 'ru'));
@@ -89,19 +91,30 @@ const DATA = {
               <input class="field" id="f-year" name="year" type="number" min="1970" max="2100" inputmode="numeric" />
             </div>
           </div>
+          <div class="f">
+            <span class="label">Ещё платформы<span class="optstar" tabindex="0" data-tip="Если игра с этим переводом есть и на других приставках">*</span></span>
+            <div class="chips chips--plats">
+              {PLATFORMS.map((p) => <label class="chip"><input type="checkbox" name="platforms" value={p.slug} />{p.short}</label>)}
+            </div>
+          </div>
+          <div class="f">
+            <span class="label">Что за игра</span>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="origin" value="" checked />Обычная</label>
+              <label class="chip"><input type="radio" name="origin" value="homebrew" />Хоумбрю</label>
+              <label class="chip"><input type="radio" name="origin" value="port" />Неофициальный порт игры</label>
+            </div>
+          </div>
           <div class="f2">
             <div class="f">
               <label class="label" for="f-pub">Издатель</label>
-              <select class="field" id="f-pub" name="publisher">
-                <option value="">— не указан —</option>
-                {publishers.map((p) => <option value={p.id}>{p.name}</option>)}
-                <option value="__new">+ Новый издатель…</option>
-              </select>
-              <input class="field f-new" id="f-pub-new" name="publisherNew" placeholder="Название нового издателя" hidden />
+              <input class="field" id="f-pub" name="publisher" list="dl-pubs" placeholder="Начните вводить — появятся подсказки" />
+              <datalist id="dl-pubs">{publishers.map((p) => <option value={p.name} />)}</datalist>
             </div>
             <div class="f">
               <label class="label" for="f-dev">Разработчик</label>
-              <input class="field" id="f-dev" name="developer" />
+              <input class="field" id="f-dev" name="developer" list="dl-devs" placeholder="Начните вводить — появятся подсказки" />
+              <datalist id="dl-devs">{developers.map((d) => <option value={d} />)}</datalist>
             </div>
           </div>
           <div class="f">
@@ -183,6 +196,9 @@ const DATA = {
       </div>
     </dialog>
 
+    <!-- Подсказки для полей «Переводчики» и «Портировщики» -->
+    <datalist id="dl-translators">{translators.map((t) => <option value={t.name} />)}</datalist>
+
     <!-- Шаблон одного перевода -->
     <template id="tr-tpl">
       <fieldset class="etr panel">
@@ -231,10 +247,6 @@ const DATA = {
             ))}
             <label class="chip"><input type="checkbox" data-f="updating" /><Icon name={UPDATING.icon} />{UPDATING.label}</label>
           </div>
-        </div>
-
-        <div class="f">
-          <span class="label">Что не переведено</span>
           <div class="chips chips--gaps" data-gaps>
             {GAP_KEYS.map((k) => (
               <label class="chip chip--gap"><input type="checkbox" data-f="gaps" value={k} />{GAPS[k]}</label>
@@ -248,32 +260,27 @@ const DATA = {
             <input class="field" data-gap-input placeholder="Например: часть интерфейса" maxlength="40" />
             <button type="button" class="btn btn--sm btn--ink" data-gap-save>Добавить</button>
           </div>
-          <p class="hint">Новая отметка после сохранения карточки появится в этом списке у всех модераторов.</p>
-        </div>
-
-        <div class="f">
-          <label class="label">Сноска к состоянию</label>
-          <input class="field" data-f="statusNote" placeholder="Что именно не так: «не переведены главы 5–7». На сайте — со звёздочкой" />
+          <input class="field" data-f="statusNote" placeholder="Сноска: что именно не так — «не переведены главы 5–7». На сайте со звёздочкой" />
+          <p class="hint">Пунктирные — что не переведено. Новая отметка после сохранения появится у всех модераторов.</p>
         </div>
 
         <div class="f">
           <span class="label">Переводчики</span>
-          <input class="field f-filter" data-people-filter placeholder="Найти в списке…" />
-          <div class="chips chips--people" data-people="translators">
-            {translators.map((t) => <label class="chip"><input type="checkbox" data-f="translators" value={t.id} />{t.name}</label>)}
+          <div class="people" data-people="translators">
+            <ol class="people__list" data-people-list></ol>
+            <input class="field" list="dl-translators" data-people-input placeholder="Начните вводить ник и выберите подсказку. Нет в списке — допишите и нажмите Enter" />
           </div>
-          <input class="field" data-f="translatorsNew" placeholder="Нет в списке? Впишите ник (несколько — через запятую)" />
-          <p class="hint">Новый переводчик после сохранения появится в списке у всех модераторов и получит свою страницу.</p>
+          <p class="hint">Порядок — как на сайте, стрелками ← → можно поменять. Новый переводчик после сохранения получит свою страницу.</p>
         </div>
 
         <label class="check"><input type="checkbox" data-f="port" />Это порт — готовый перевод перенесён на другую версию игры</label>
         <div class="etr__port" data-port-box hidden>
           <div class="f">
             <span class="label">Портировщики</span>
-            <div class="chips chips--people">
-              {translators.map((t) => <label class="chip"><input type="checkbox" data-f="porters" value={t.id} />{t.name}</label>)}
+            <div class="people" data-people="porters">
+              <ol class="people__list" data-people-list></ol>
+              <input class="field" list="dl-translators" data-people-input placeholder="Начните вводить ник и выберите подсказку или нажмите Enter" />
             </div>
-            <input class="field" data-f="portersNew" placeholder="Нет в списке? Впишите ник" />
           </div>
           <div class="f">
             <label class="label">Ссылка на оригинальный перевод</label>
@@ -282,7 +289,7 @@ const DATA = {
         </div>
 
         <div class="f">
-          <p class="hint hint--req">Нужна хотя бы одна ссылка из двух:</p>
+          <p class="hint hint--req">Нужна хотя бы одна ссылка:</p>
           <div class="f2">
             <div class="f">
               <label class="label">Ссылка на ресурс переводчика</label>
@@ -291,6 +298,16 @@ const DATA = {
             <div class="f">
               <label class="label">Ссылка на пост в Telegram</label>
               <input class="field" data-f="download" type="url" placeholder="https://t.me/…" />
+            </div>
+          </div>
+          <div class="f2">
+            <div class="f">
+              <label class="label">Ссылка на архив</label>
+              <input class="field" data-f="archiveUrl" type="url" placeholder="https://… — ещё одна кнопка скачивания" />
+            </div>
+            <div class="f">
+              <label class="label">Надпись на этой кнопке</label>
+              <input class="field" data-f="archiveLabel" placeholder="Скачать с архива" maxlength="40" />
             </div>
           </div>
         </div>
@@ -450,8 +467,42 @@ const DATA = {
       else if (inp.type === 'checkbox') inp.checked = !!v;
       else inp.value = v == null ? '' : Array.isArray(v) ? v.join(', ') : v instanceof Date ? v.toISOString() : String(v);
     }
+    for (const box of $$('[data-people]', el)) {
+      const f = box.dataset.people!;
+      // старые черновики и заявки хранили новых людей отдельной строкой через запятую
+      const extra = typeof t[f + 'New'] === 'string' ? splitNames(t[f + 'New']).map((n) => `new:${n}`) : [];
+      renderPeople(box, [...(t[f] ?? []), ...extra]);
+    }
     ($('[data-port-box]', el) as HTMLElement).hidden = !t.port;
   }
+  // ── Переводчики и портировщики: упорядоченный список ──
+  // элемент списка — id известного переводчика или «new:Ник» для нового
+  const personName = (tok: string) => (tok.startsWith('new:') ? tok.slice(4) : nameOf(D.translators, tok));
+  function renderPeople(box: HTMLElement, tokens: string[]) {
+    $('[data-people-list]', box).innerHTML = tokens
+      .map(
+        (tok, i) => `<li class="pchip${tok.startsWith('new:') ? ' pchip--new' : ''}" data-token="${esc(tok)}">
+          <button type="button" class="pchip__mv" data-mv="-1" aria-label="Левее"${i === 0 ? ' disabled' : ''}>←</button>
+          <span class="pchip__name">${esc(personName(tok))}${tok.startsWith('new:') ? ' <small>новый</small>' : ''}</span>
+          <button type="button" class="pchip__mv" data-mv="1" aria-label="Правее"${i === tokens.length - 1 ? ' disabled' : ''}>→</button>
+          <button type="button" class="pchip__x" data-rm aria-label="Убрать">×</button>
+        </li>`,
+      )
+      .join('');
+  }
+  const peopleTokens = (box: HTMLElement) => $$('[data-token]', box).map((li) => li.dataset.token!);
+  function addPersonFromInput(inp: HTMLInputElement) {
+    const name = inp.value.trim().replace(/^@/, '');
+    if (!name) return;
+    const box = inp.closest<HTMLElement>('[data-people]')!;
+    const found = D.translators.find((x: any) => x.name.toLowerCase() === name.toLowerCase());
+    const tok = found ? found.id : `new:${name}`;
+    const list = peopleTokens(box);
+    if (!list.some((t) => t.toLowerCase() === tok.toLowerCase())) renderPeople(box, [...list, tok]);
+    inp.value = '';
+    changed();
+  }
+
   function readTranslation(el: HTMLElement): Tr {
     const t: Tr = {};
     for (const inp of $$<HTMLInputElement>('[data-f]', el)) {
@@ -463,6 +514,10 @@ const DATA = {
         if (inp.checked) t[f].push(inp.value);
       } else if (inp.type === 'checkbox') t[f] = inp.checked;
       else t[f] = inp.value.trim();
+    }
+    for (const box of $$('[data-people]', el)) {
+      t[box.dataset.people!] = peopleTokens(box);
+      t[box.dataset.people + 'New'] = '';
     }
     return t;
   }
@@ -478,9 +533,10 @@ const DATA = {
       title: val('title'),
       altTitles: val('altTitles').split('\n').map((x) => x.trim()).filter(Boolean),
       platform: val('platform'),
+      platforms: fd.getAll('platforms').map(String).filter((p) => p !== val('platform')),
+      origin: val('origin'),
       year: val('year') ? Number(val('year')) : null,
-      publisher: val('publisher') === '__new' ? '' : val('publisher'),
-      publisherNew: val('publisher') === '__new' ? val('publisherNew') : '',
+      publisher: val('publisher'),
       developer: val('developer'),
       genres: fd.getAll('genres').map(String),
       body: String(fd.get('body') ?? ''),
@@ -494,7 +550,7 @@ const DATA = {
   const VORDER: Record<string, number> = Object.fromEntries(Object.entries(D.verdicts).map(([k, v]: any) => [k, v.rank]));
   const vOf = (t: Tr) => t.verdict || 'untested';
   function peopleNames(ids: string[] = [], extra = '') {
-    return [...ids.map((id) => nameOf(D.translators, id)), ...splitNames(extra)];
+    return [...ids.map(personName), ...splitNames(extra ?? '')];
   }
   function verdictHtml(t: Tr, mini = false) {
     const k = vOf(t);
@@ -530,7 +586,7 @@ const DATA = {
     const plat = D.platforms.find((p: any) => p.slug === g.platform);
     const ranked = [...g.translations].sort((a, b) => (VORDER[vOf(b)] ?? 0) - (VORDER[vOf(a)] ?? 0));
     const best = ranked[0] ?? {};
-    const pubName = g.publisherNew || (g.publisher ? nameOf(D.publishers, g.publisher) : '');
+    const pubName = g.publisher ? nameOf(D.publishers, g.publisher) : '';
     const meta = [g.year, pubName].filter(Boolean).join(' · ');
 
     $('#pv-card').innerHTML = `<article class="gcard"><div class="gcard__link">
@@ -557,7 +613,8 @@ const DATA = {
           <div class="pv-tr__dl">
             ${t.sourceUrl ? `<span class="btn btn--primary">${icon('ui', 'download')}Скачать у переводчика</span>${sourceHost ? `<span class="mono pv-tr__host">${esc(sourceHost)}</span>` : ''}` : ''}
             ${t.download ? `<span class="btn btn--ghost">${icon('ui', 'external-link')}Скачать из Telegram-канала</span>` : ''}
-            ${!t.sourceUrl && !t.download ? '<span class="pv-warn">Нет ни одной ссылки на скачивание</span>' : ''}
+            ${t.archiveUrl ? `<span class="btn btn--ghost">${icon('ui', 'download')}${esc(t.archiveLabel || 'Скачать с архива')}</span>` : ''}
+            ${!t.sourceUrl && !t.download && !t.archiveUrl ? '<span class="pv-warn">Нет ни одной ссылки на скачивание</span>' : ''}
           </div>
         </article>`;
       })
@@ -586,8 +643,10 @@ const DATA = {
     set('title', fm.title);
     set('altTitles', (fm.altTitles ?? []).join('\n'));
     set('platform', fm.platform);
+    $$<HTMLInputElement>('input[name=platforms]').forEach((i) => (i.checked = (fm.platforms ?? []).includes(i.value)));
+    $$<HTMLInputElement>('input[name=origin]').forEach((i) => (i.checked = i.value === (fm.origin ?? '')));
     set('year', fm.year);
-    set('publisher', fm.publisher ?? '');
+    set('publisher', fm.publisher ? nameOf(D.publishers, fm.publisher) : '');
     set('developer', fm.developer);
     set('body', body.trim());
     for (const g of fm.genres ?? []) ensureGenreChip(g);
@@ -822,11 +881,17 @@ const DATA = {
     const translations = g.translations.map((t, i) => {
       const n = i + 1;
       if (!t.type) errors.push(`Перевод ${n}: не выбран тип.`);
-      if (!t.sourceUrl && !t.download) errors.push(`Перевод ${n}: нужна ссылка на ресурс переводчика или на Telegram.`);
-      for (const k of ['sourceUrl', 'download', 'originalUrl']) if (t[k] && !/^https?:\/\//i.test(t[k])) errors.push(`Перевод ${n}: ссылка должна начинаться с https://`);
+      if (!t.sourceUrl && !t.download && !t.archiveUrl) errors.push(`Перевод ${n}: нужна хотя бы одна ссылка на скачивание.`);
+      for (const k of ['sourceUrl', 'download', 'archiveUrl', 'originalUrl']) if (t[k] && !/^https?:\/\//i.test(t[k])) errors.push(`Перевод ${n}: ссылка должна начинаться с https://`);
       const people = (ids: string[], extra: string) => [
-        ...ids,
-        ...splitNames(extra).map((name) => {
+        ...ids.map((tok) => {
+          if (!tok.startsWith('new:')) return tok;
+          const name = tok.slice(4);
+          const id = newId(D.translators, name);
+          if (!D.translators.some((x: any) => x.id === id)) newTranslators.set(id, name);
+          return id;
+        }),
+        ...splitNames(extra ?? '').map((name) => {
           const id = newId(D.translators, name);
           if (!D.translators.some((x: any) => x.id === id)) newTranslators.set(id, name);
           return id;
@@ -848,6 +913,8 @@ const DATA = {
         originalUrl: t.port ? t.originalUrl : '',
         sourceUrl: t.sourceUrl,
         download: t.download,
+        archiveUrl: t.archiveUrl,
+        archiveLabel: t.archiveUrl ? t.archiveLabel : '',
         moderator: t.moderator || (t.verdict && t.verdict !== 'untested' ? currentMod()?.id ?? '' : ''),
         moderatorNote: t.moderatorNote,
         translatorNote: t.translatorNote,
@@ -856,11 +923,13 @@ const DATA = {
       if (!out.translators) out.translators = [];
       return out;
     });
-    let publisher = g.publisher;
+    // издатель вписан названием: находим существующего или заводим нового
+    let publisher = '';
     let newPublisher: { id: string; name: string } | null = null;
-    if (g.publisherNew) {
-      publisher = newId(D.publishers, g.publisherNew);
-      if (!D.publishers.some((x: any) => x.id === publisher)) newPublisher = { id: publisher, name: g.publisherNew };
+    if (g.publisher) {
+      const found = D.publishers.find((x: any) => x.name.toLowerCase() === g.publisher.toLowerCase() || x.id === g.publisher);
+      publisher = found ? found.id : slugify(g.publisher);
+      if (!found) newPublisher = { id: publisher, name: g.publisher };
     }
     const cover = newCover ? `./cover.${newCover.ext}` : origFrontmatter.cover ?? '';
     const date = !editingId || g.bump || !origFrontmatter.date ? new Date().toISOString() : origFrontmatter.date instanceof Date ? origFrontmatter.date.toISOString() : String(origFrontmatter.date);
@@ -868,6 +937,8 @@ const DATA = {
       title: g.title,
       altTitles: g.altTitles,
       platform: g.platform,
+      platforms: g.platforms,
+      origin: g.origin,
       publisher,
       developer: g.developer,
       year: g.year,
@@ -1009,6 +1080,33 @@ name: ${JSON.stringify(out.newModerator.name)}
       } catch {}
     }
   }
+  // список людей: выбор подсказки, Enter, кнопки ← → ×
+  form.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.matches('[data-people-input]') && e.key === 'Enter') {
+      e.preventDefault();
+      addPersonFromInput(t);
+    }
+  });
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    // выбрали подсказку из списка — сразу добавляем
+    if (t.matches('[data-people-input]') && D.translators.some((x: any) => x.name.toLowerCase() === t.value.trim().toLowerCase())) addPersonFromInput(t);
+  }, true);
+  form.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mv], [data-rm]');
+    if (!b) return;
+    const box = b.closest<HTMLElement>('[data-people]')!;
+    const list = peopleTokens(box);
+    const i = list.indexOf(b.closest<HTMLElement>('[data-token]')!.dataset.token!);
+    if (b.dataset.rm !== undefined) list.splice(i, 1);
+    else {
+      const j = i + Number(b.dataset.mv);
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    renderPeople(box, list);
+    changed();
+  });
   form.addEventListener('input', (e) => {
     const t = e.target as HTMLElement;
     if (t.matches('[data-people-filter]')) {
@@ -1025,7 +1123,6 @@ name: ${JSON.stringify(out.newModerator.name)}
   form.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
     if (t.dataset.f === 'port') ($('[data-port-box]', t.closest('.etr')!) as HTMLElement).hidden = !t.checked;
-    if (t.name === 'publisher') ($('#f-pub-new') as HTMLElement).hidden = t.value !== '__new';
     changed();
   });
   function saveGap(etr: HTMLElement) {
@@ -1091,8 +1188,27 @@ name: ${JSON.stringify(out.newModerator.name)}
     if (!editingId && new URLSearchParams(location.search).get('from') === 'submission') {
       try { sub = JSON.parse(localStorage.getItem('rp_from_submission') || 'null'); localStorage.removeItem('rp_from_submission'); } catch {}
     }
-    if (editingId) await loadGame(editingId);
-    else if (sub) {
+    if (editingId) {
+      await loadGame(editingId);
+      // открыто кнопкой «Применить» у правки переводчика — вносим её в его перевод
+      if (new URLSearchParams(location.search).get('tredit')) {
+        let ed: any = null;
+        try { ed = JSON.parse(localStorage.getItem('rp_tr_edit') || 'null'); localStorage.removeItem('rp_tr_edit'); } catch {}
+        const el = ed && $$('.etr', trs).find((x) => {
+          const t = readTranslation(x);
+          return [...(t.translators ?? []), ...(t.porters ?? [])].includes(ed.translator);
+        });
+        if (el) {
+          const t = { ...readTranslation(el), ...ed.payload };
+          if (ed.payload.version && !ed.payload.statusNote) t.statusNote = `версия перевода ${ed.payload.version}`;
+          fillTranslation(el, t);
+          el.scrollIntoView({ block: 'start' });
+          say(`Правка от переводчика внесена в анкету — проверьте и нажмите «Сохранить».`);
+          changed();
+        } else if (ed) say('Не нашёл в карточке перевод этого переводчика — внесите правку вручную.', 'err');
+        history.replaceState(null, '', `?game=${editingId}`);
+      }
+    } else if (sub) {
       const names = splitNames(String(sub.translators || '').replace(/\s+и\s+/g, ', '));
       const known: string[] = [], unknown: string[] = [];
       for (const n of names) {
@@ -1102,7 +1218,22 @@ name: ${JSON.stringify(out.newModerator.name)}
       const tr: Tr = { translators: known, translatorsNew: unknown.join(', '), sourceUrl: sub.link || '' };
       if (sub.kind === 'port') tr.port = true;
       else if (sub.kind) tr.type = sub.kind;
-      fillForm({ title: sub.game, platform: sub.platform || '', translations: [tr] }, '');
+      fillForm(
+        {
+          title: sub.game, platform: sub.platform || '', translations: [tr],
+          altTitles: splitNames(String(sub.alt_titles || '')),
+          publisher: sub.publisher || '', developer: sub.developer || '', year: sub.year || '',
+          genres: splitNames(String(sub.genres || '')).map((g) => g.charAt(0).toUpperCase() + g.slice(1)),
+        },
+        sub.description || '',
+      );
+      // обложка из заявки — сразу в анкету, без окна обрезки
+      if (sub.cover) {
+        try {
+          const blob = await (await fetch(sub.cover)).blob();
+          setCover(blob, 'jpg');
+        } catch {}
+      }
       history.replaceState(null, '', location.pathname);
       say(`Анкета заполнена из заявки. Проверьте данные, добавьте обложку и описание.${sub.contact ? `<br><b>Связь с отправителем:</b> ${esc(sub.contact)}` : ''}${sub.comment ? `<br><b>Комментарий:</b> ${esc(sub.comment)}` : ''}`);
       changed();
@@ -1358,6 +1489,60 @@ name: ${JSON.stringify(out.newModerator.name)}
   .chip :global(.ico) {
     width: 1.1em;
     height: 1.1em;
+  }
+  /* список переводчиков с порядком */
+  .people {
+    display: grid;
+    gap: 8px;
+  }
+  .people__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .people__list:empty {
+    display: none;
+  }
+  .people :global(.pchip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    background: var(--paper);
+    border: var(--bw-thin) solid var(--line);
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .people :global(.pchip--new) {
+    border-style: dashed;
+  }
+  .people :global(.pchip__name) {
+    padding: 0 6px;
+  }
+  .people :global(.pchip__name small) {
+    font: 600 0.7rem var(--f-mono);
+    color: var(--ink-2);
+  }
+  .people :global(.pchip button) {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .people :global(.pchip button:hover:not(:disabled)) {
+    background: var(--yellow);
+    color: #15130f;
+  }
+  .people :global(.pchip button:disabled) {
+    opacity: 0.25;
+    cursor: default;
   }
   .chips--people {
     max-height: 9.5rem;

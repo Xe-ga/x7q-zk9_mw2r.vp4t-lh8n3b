@@ -26,13 +26,15 @@ const translation = z
     originalUrl: optUrl, // ссылка на оригинальный перевод
     sourceUrl: optUrl, // страница переводчика (сайт, форум, его канал)
     download: optUrl, // пост в нашем Telegram-канале
+    archiveUrl: optUrl, // ещё одна кнопка скачивания — например, с архива
+    archiveLabel: optText, // надпись на ней; пусто — «Скачать с архива»
     moderator: reference('moderators').optional().nullable(),
     moderatorNote: optText,
     translatorNote: optText,
     date: z.coerce.date().optional().nullable(),
   })
-  .refine((t) => t.sourceUrl || t.download, {
-    message: 'У перевода должна быть хотя бы одна ссылка: на ресурс переводчика или на Telegram',
+  .refine((t) => t.sourceUrl || t.download || t.archiveUrl, {
+    message: 'У перевода должна быть хотя бы одна ссылка на скачивание',
   });
 
 // Каждая игра — папка src/content/games/<slug>/ с index.md и обложкой рядом.
@@ -42,7 +44,9 @@ const games = defineCollection({
     z.object({
       title: z.string(),
       altTitles: z.array(z.string()).default([]),
-      platform: z.enum(PLATFORM_SLUGS),
+      platform: z.enum(PLATFORM_SLUGS), // главная платформа: по ней обложка-заглушка и метка на карточке
+      platforms: z.array(z.enum(PLATFORM_SLUGS)).default([]), // где ещё выходила игра с этим переводом
+      origin: z.enum(['homebrew', 'port']).optional().nullable(), // хоумбрю или неофициальный порт игры
       publisher: reference('publishers').optional().nullable(),
       developer: optText,
       year: z.number().int().min(1970).max(2100).optional().nullable(),
@@ -68,7 +72,7 @@ const blog = defineCollection({
 
 const translators = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/translators' }),
-  schema: ({ image }) => z.object({ name: z.string(), url: optUrl, avatar: image().optional().nullable() }),
+  schema: ({ image }) => z.object({ name: z.string(), url: optUrl, avatar: image().optional().nullable(), bio: optText }), // bio — пара слов о себе
 });
 
 const publishers = defineCollection({

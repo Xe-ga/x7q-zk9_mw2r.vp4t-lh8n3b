@@ -1,6 +1,6 @@
 ---
 import type { Game } from '../lib/util';
-import { u, rankedTranslations } from '../lib/util';
+import { u, rankedTranslations, gamePlatforms, ORIGINS } from '../lib/util';
 import { PLATFORM_BY_SLUG } from '../data/platforms';
 import Cover from './Cover.astro';
 import TypeTag from './TypeTag.astro';
@@ -12,6 +12,7 @@ interface Props { game: Game; publisherName?: string; eager?: boolean }
 const { game, publisherName, eager } = Astro.props;
 const d = game.data;
 const p = PLATFORM_BY_SLUG[d.platform];
+const extra = gamePlatforms(game).slice(1).map((s) => PLATFORM_BY_SLUG[s].short);
 const meta = [d.year, publisherName].filter(Boolean).join(' · ');
 const best = rankedTranslations(d.translations)[0];
 const ar = d.cover ? frameRatio(d.cover.width, d.cover.height) : 1;
@@ -20,12 +21,13 @@ const ar = d.cover ? frameRatio(d.cover.width, d.cover.height) : 1;
   <a class="gcard__link" href={u(`/games/${game.id}/`)}>
     <div class="gcard__cover" style={`aspect-ratio:${ar.toFixed(3)}`}>
       <Cover cover={d.cover} title={d.title} platform={d.platform} eager={eager} natural />
-      <span class="tag tag--plat gcard__plat"><Icon name={d.platform} platform />{p.short}</span>
+      <span class="tag tag--plat gcard__plat"><Icon name={d.platform} platform />{[p.short, ...extra].join(' · ')}</span>
     </div>
     <div class="gcard__body">
       <h3 class="gcard__title">{d.title}</h3>
       {meta && <p class="gcard__meta">{meta}</p>}
       <div class="gcard__foot">
+        {d.origin && <span class="tag tag--origin" title={ORIGINS[d.origin].hint}>{ORIGINS[d.origin].label}</span>}
         {best.port && <span class="tag tag--port">Порт</span>}
         <TypeTag type={best.type} />
         <VerdictTag verdict={best.verdict} label={best.verdictLabel} note={best.verdictNote} mini />

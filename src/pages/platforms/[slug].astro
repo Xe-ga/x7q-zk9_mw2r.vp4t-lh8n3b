@@ -3,12 +3,12 @@ import Base from '../../layouts/Base.astro';
 import GameCard from '../../components/GameCard.astro';
 import Icon from '../../components/Icon.astro';
 import { PLATFORMS } from '../../data/platforms';
-import { getGames, getLookups, u, plural } from '../../lib/util';
+import { getGames, getLookups, u, plural, gamePlatforms } from '../../lib/util';
 export async function getStaticPaths() {
   return PLATFORMS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props;
-const games = (await getGames()).filter((g) => g.data.platform === p.slug);
+const games = (await getGames()).filter((g) => gamePlatforms(g).includes(p.slug));
 const { publishers } = await getLookups();
 ---
 <Base title={`Переводы для ${p.name}`} description={`Русские переводы игр для ${p.name}: ${games.length} в архиве.`}>

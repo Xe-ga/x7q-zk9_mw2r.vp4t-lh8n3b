@@ -2,7 +2,12 @@
 import Base from '../layouts/Base.astro';
 import { u } from '../lib/util';
 import { PLATFORMS } from '../data/platforms';
+import { getCollection } from 'astro:content';
 const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug, p.name])));
+// имена переводчиков и игр — чтобы показывать правки по-человечески
+const translators = (await getCollection('translators')).map((t) => ({ id: t.id, name: t.data.name })).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+const gameTitles = Object.fromEntries((await getCollection('games')).map((g) => [g.id, g.data.title]));
+const names = JSON.stringify({ tr: Object.fromEntries(translators.map((t) => [t.id, t.name])), games: gameTitles });
 ---
 <Base title="Вход модератора" noindex>
   <div class="wrap mod">
@@ -31,16 +36,51 @@ const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug
         </div>
       </div>
       <p class="muted inbox__how">
-        Принятый перевод нужно добавить в архив вручную — кнопкой «Новая игра» на панели внизу. Отметка «Принят» здесь —
-        просто чтобы другие модераторы не взялись за него второй раз.
+        «Принять» отмечает заявку и сразу открывает редактор новой карточки, уже заполненный данными из заявки, вместе с обложкой.
       </p>
       <ol class="inbox__list" id="inbox-list"></ol>
       <p class="muted" id="inbox-empty" hidden>Новых заявок нет.</p>
     </section>
+
+    <section class="inbox" id="tredits" hidden aria-labelledby="tredits-h" data-names={names}>
+      <div class="sec-head">
+        <h2 id="tredits-h">Правки от переводчиков</h2>
+      </div>
+      <p class="muted inbox__how">
+        Переводчики со своим ключом предлагают правки своей страницы и своих переводов. Правка страницы применяется сразу
+        (нужен вход в редакторе через GitHub-токен), правка перевода открывает редактор игры с уже внесёнными изменениями.
+      </p>
+      <ol class="inbox__list" id="tredits-list"></ol>
+      <p class="muted" id="tredits-empty" hidden>Новых правок нет.</p>
+    </section>
+
+    <section class="inbox" id="trkeys" hidden aria-labelledby="trkeys-h">
+      <div class="sec-head">
+        <h2 id="trkeys-h">Ключ для переводчика</h2>
+      </div>
+      <p class="muted inbox__how">
+        Выберите переводчика и придумайте ему ключ (или нажмите «Сгенерировать»). Передайте ключ лично — переводчик войдёт
+        с ним на странице <a href={u('/translator/')}>/translator/</a>. Повторная выдача заменяет старый ключ.
+      </p>
+      <form class="trkey panel" id="trkey-form">
+        <input class="field" id="trkey-who" list="dl-trs" placeholder="Ник переводчика" required />
+        <datalist id="dl-trs">{translators.map((t) => <option value={t.name} />)}</datalist>
+        <input class="field mono" id="trkey-key" minlength="8" placeholder="Ключ, не короче 8 символов" required />
+        <div class="mod__row">
+          <button class="btn" type="button" id="trkey-gen">Сгенерировать</button>
+          <button class="btn btn--ink" type="submit">Выдать ключ</button>
+        </div>
+        <p class="mod__msg" role="status" id="trkey-msg"></p>
+      </form>
+    </section>
   </div>
 </Base>
 <script>
-  import { modAuth, checkModKey, listSubmissions, setSubmissionState, errorText, type SubmissionRow } from '../scripts/backend';
+  import {
+    modAuth, checkModKey, listSubmissions, setSubmissionState, getSubmissionCover, errorText, type SubmissionRow,
+    listTranslatorEdits, setTranslatorEditState, getTranslatorEditAvatar, setTranslatorKey, type TrEditRow,
+  } from '../scripts/backend';
+  import { ghToken, readFile, writeFile } from '../scripts/github';
   const form = document.getElementById('mod-form') as HTMLFormElement;
   const msg = document.getElementById('mod-msg')!;
   const out = document.getElementById('mod-out')!;
@@ -64,9 +104,11 @@ const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug
           <div class="sreq__head"><b class="sreq__game">${esc(r.game)}</b>
             <span class="sreq__state">${STATE[r.state]}${r.handled_by ? ' · ' + esc(r.handled_by) : ''}</span></div>
           <p class="sreq__meta mono">${dtf.format(new Date(r.created_at))}${r.platform ? ' · ' + esc(PLAT[r.platform] ?? r.platform) : ''}${r.kind ? ' · ' + (KIND[r.kind] ?? esc(r.kind)) : ''}</p>
+          ${r.publisher || r.developer || r.year ? `<p><span class="muted">Игра:</span> ${[r.year, r.publisher, r.developer].filter(Boolean).map((x) => esc(String(x))).join(' · ')}${r.has_cover ? ' · <b>есть обложка</b>' : ''}</p>` : ''}
           <p><span class="muted">Переводчики:</span> ${esc(r.translators)}</p>
           <p><a href="${esc(r.link)}" rel="noopener nofollow" target="_blank">${esc(r.link)}</a></p>
           ${r.contact ? `<p><span class="muted">Связь:</span> ${esc(r.contact)}</p>` : ''}
+          ${r.description ? `<p class="sreq__comment"><span class="muted">Об игре:</span> ${esc(r.description.slice(0, 300))}${r.description.length > 300 ? '…' : ''}</p>` : ''}
           ${r.comment ? `<p class="sreq__comment">${esc(r.comment)}</p>` : ''}
           <div class="sreq__btns">
             <button type="button" class="btn btn--sm btn--primary" data-s="accepted" title="Отметить заявку принятой и открыть редактор с её данными">Принять</button>
@@ -89,10 +131,119 @@ const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug
     }
   }
 
+  // ───────── Правки от переводчиков ─────────
+  const trBox = document.getElementById('tredits')!;
+  const trList = document.getElementById('tredits-list')!;
+  const trEmpty = document.getElementById('tredits-empty')!;
+  const NAMES = JSON.parse(trBox.dataset.names || '{}');
+  const base = (document.documentElement.dataset.base || '/').replace(/\/$/, '');
+  const FIELD: Record<string, string> = {
+    name: 'Ник', url: 'Ссылка на страницу', bio: 'О себе', sourceUrl: 'Ссылка на ресурс', download: 'Ссылка на Telegram',
+    archiveUrl: 'Ссылка на архив', archiveLabel: 'Надпись кнопки', status: 'Состояние', updating: 'Обновляется',
+    statusNote: 'Сноска', translatorNote: 'Комментарий переводчика', version: 'Версия',
+  };
+  let trRows: TrEditRow[] = [];
+  function drawTr() {
+    const shown = trRows.filter((r) => r.state === 'new');
+    trList.innerHTML = shown
+      .map((r) => {
+        const fields = Object.entries(r.payload)
+          .map(([k, v]) => `<li><span class="muted">${esc(FIELD[k] ?? k)}:</span> ${esc(typeof v === 'boolean' ? (v ? 'да' : 'нет') : String(v))}</li>`)
+          .join('');
+        const what = r.kind === 'profile' ? 'Страница переводчика' : `Перевод: ${esc(NAMES.games?.[r.game!] ?? r.game ?? '')}`;
+        return `<li class="sreq" data-tid="${r.id}">
+          <div class="sreq__head"><b class="sreq__game">${esc(NAMES.tr?.[r.translator] ?? r.translator)}</b><span class="sreq__state">${what}</span></div>
+          <ul class="tredit__fields">${fields}${r.has_avatar ? '<li><span class="muted">Аватар:</span> новая картинка</li>' : ''}</ul>
+          <div class="sreq__btns">
+            <button type="button" class="btn btn--sm btn--primary" data-ta="apply">Применить</button>
+            <button type="button" class="btn btn--sm" data-ta="reject">Отклонить</button>
+          </div>
+        </li>`;
+      })
+      .join('');
+    trEmpty.hidden = shown.length > 0;
+  }
+  async function loadTr() {
+    try {
+      trRows = await listTranslatorEdits();
+      drawTr();
+    } catch (e) {
+      trEmpty.hidden = false;
+      trEmpty.textContent = errorText(e);
+    }
+  }
+  const b64 = (dataUrl: string) => dataUrl.split(',')[1];
+  async function applyProfile(r: TrEditRow) {
+    if (!ghToken.get()) throw new Error('Сначала войдите в редакторе карточек через GitHub-токен — он нужен, чтобы сохранить страницу.');
+    const path = `src/content/translators/${r.translator}.json`;
+    const cur = await readFile(path);
+    const data = cur ? JSON.parse(cur.text) : { name: r.translator, url: '' };
+    for (const k of ['name', 'url', 'bio']) if (typeof r.payload[k] === 'string') data[k] = r.payload[k];
+    const who = modAuth.get()?.name ?? 'модератор';
+    if (r.has_avatar) {
+      const av = await getTranslatorEditAvatar(r.id);
+      if (av) {
+        await writeFile(`src/content/translators/avatars/${r.translator}.jpg`, b64(av), `Аватар переводчика: ${data.name} (${who})`, { base64: true });
+        data.avatar = `./avatars/${r.translator}.jpg`;
+      }
+    }
+    await writeFile(path, JSON.stringify(data, null, 2) + '\n', `Страница переводчика: ${data.name} (${who})`, { sha: cur?.sha ?? null });
+  }
+  trList.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-ta]');
+    if (!b) return;
+    const id = Number(b.closest<HTMLElement>('[data-tid]')!.dataset.tid);
+    const r = trRows.find((x) => x.id === id)!;
+    b.disabled = true;
+    try {
+      if (b.dataset.ta === 'reject') await setTranslatorEditState(id, 'rejected');
+      else if (r.kind === 'profile') {
+        b.textContent = 'Сохраняем…';
+        await applyProfile(r);
+        await setTranslatorEditState(id, 'accepted');
+        alert('Страница переводчика обновлена. На сайте — через 1–2 минуты.');
+      } else {
+        await setTranslatorEditState(id, 'accepted');
+        localStorage.setItem('rp_tr_edit', JSON.stringify(r));
+        location.href = `${base}/editor/?game=${encodeURIComponent(r.game!)}&tredit=1`;
+        return;
+      }
+      await loadTr();
+    } catch (err) {
+      alert((err as Error).message.length > 12 ? (err as Error).message : errorText(err));
+      b.disabled = false;
+    }
+  });
+
+  // ───────── Ключ для переводчика ─────────
+  const kForm = document.getElementById('trkey-form') as HTMLFormElement;
+  const kMsg = document.getElementById('trkey-msg')!;
+  const kKey = document.getElementById('trkey-key') as HTMLInputElement;
+  document.getElementById('trkey-gen')!.addEventListener('click', () => {
+    const a = new Uint8Array(9);
+    crypto.getRandomValues(a);
+    kKey.value = [...a].map((x) => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('').replace(/(.{3})(?=.)/g, '$1-');
+  });
+  kForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = (document.getElementById('trkey-who') as HTMLInputElement).value.trim().toLowerCase();
+    const id = Object.entries(NAMES.tr ?? {}).find(([k, v]) => k === name || String(v).toLowerCase() === name)?.[0];
+    if (!id) return void (kMsg.textContent = 'Такого переводчика нет на сайте. Сначала добавьте его перевод в архив.');
+    try {
+      await setTranslatorKey(id, kKey.value.trim());
+      kMsg.innerHTML = `Готово. Передайте переводчику ключ <b class="mono">${esc(kKey.value.trim())}</b> и ссылку на страницу входа /translator/.`;
+    } catch (err) {
+      kMsg.textContent = (err as Error).message === 'FIELDS' ? 'Ключ должен быть не короче 8 символов.' : errorText(err);
+    }
+  });
+
   const sync = () => {
     const m = modAuth.get();
     out.hidden = !m;
     inbox.hidden = !m;
+    trBox.hidden = !m;
+    (document.getElementById('trkeys') as HTMLElement).hidden = !m;
+    if (m) loadTr();
     msg.textContent = m ? `Вы вошли как ${m.name}. Откройте любую игру — у комментариев есть кнопка «Удалить».` : '';
     if (m) loadInbox();
   };
@@ -132,7 +283,9 @@ const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug
       // «Принять» сразу открывает редактор новой карточки с данными из заявки
       const row = rows.find((r) => r.id === id);
       if (b.dataset.s === 'accepted' && row) {
-        try { localStorage.setItem('rp_from_submission', JSON.stringify(row)); } catch {}
+        b.textContent = 'Открываем редактор…';
+        const cover = row.has_cover ? await getSubmissionCover(id).catch(() => null) : null;
+        try { localStorage.setItem('rp_from_submission', JSON.stringify({ ...row, cover })); } catch {}
         location.href = `${(document.documentElement.dataset.base || '/').replace(/\/$/, '')}/editor/?from=submission`;
         return;
       }
@@ -143,6 +296,18 @@ const platNames = JSON.stringify(Object.fromEntries(PLATFORMS.map((p) => [p.slug
   });
 </script>
 <style>
+  .tredit__fields {
+    margin: 0.4rem 0 0;
+    padding-left: 1.1em;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .trkey {
+    display: grid;
+    gap: 10px;
+    max-width: 520px;
+    padding: 1rem;
+  }
   .mod {
     padding-top: clamp(28px, 4vw, 52px);
     max-width: 860px;

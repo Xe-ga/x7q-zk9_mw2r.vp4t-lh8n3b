@@ -33,6 +33,8 @@ export const ERRORS: Record<string, string> = {
   LONG: 'Комментарий слишком длинный — максимум 3000 знаков.',
   DENIED: 'Неверный ключ модератора. Войдите заново на странице /moderator/.',
   LINK: 'Нужна ссылка на перевод, начинающаяся с https://',
+  FIELDS: 'Заполните все поля со звёздочкой.',
+  COVER: 'Добавьте обложку — картинку игры.',
   NETWORK: 'Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.',
 };
 export const errorText = (e: unknown) => ERRORS[(e as Error)?.message] ?? ERRORS.NETWORK;
@@ -87,7 +89,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   }
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
-    throw new Error(String(j.message || 'NETWORK').replace(/^.*?(LINKS|RATE|EMPTY|LONG|DENIED|LINK).*$/s, '$1'));
+    throw new Error(String(j.message || 'NETWORK').replace(/^.*?(LINKS|RATE|EMPTY|LONG|DENIED|LINK|FIELDS|COVER).*$/s, '$1'));
   }
   // действия вроде «принять заявку» или «удалить комментарий» успешны, но ничего не возвращают (пустой ответ)
   const text = await res.text();
@@ -203,8 +205,16 @@ export interface Submission {
   kind: string;
   contact: string;
   comment: string;
+  publisher: string;
+  developer: string;
+  year: number | null;
+  alt_titles: string;
+  description: string;
+  genres: string;
+  cover: string; // data:image/jpeg;base64,…
 }
-export interface SubmissionRow extends Submission {
+export interface SubmissionRow extends Omit<Submission, 'cover'> {
+  has_cover?: boolean;
   id: number;
   created_at: string;
   state: 'new' | 'accepted' | 'rejected';
@@ -212,17 +222,20 @@ export interface SubmissionRow extends Submission {
 }
 
 export async function submitTranslation(s: Submission, honeypot: string): Promise<void> {
-  if (s.game.trim().length < 2 || s.translators.trim().length < 1) throw new Error('EMPTY');
+  if (s.game.trim().length < 2 || !s.platform || !s.translators.trim() || !s.publisher.trim() || !s.developer.trim() || !s.year) throw new Error('FIELDS');
   if (!/^https?:\/\//i.test(s.link.trim())) throw new Error('LINK');
+  if (!s.cover) throw new Error('COVER');
   if (!isDemo) {
     await rpc('submit_translation', {
       p_game: s.game, p_platform: s.platform, p_translators: s.translators, p_link: s.link,
-      p_kind: s.kind, p_contact: s.contact, p_comment: s.comment, p_hp: honeypot,
+      p_publisher: s.publisher, p_developer: s.developer, p_year: s.year, p_cover: s.cover,
+      p_kind: s.kind, p_contact: s.contact, p_comment: s.comment,
+      p_alt_titles: s.alt_titles, p_description: s.description, p_genres: s.genres, p_hp: honeypot,
     });
     return;
   }
-  const list = store<SubmissionRow[]>('rp_demo_submissions', []);
-  list.unshift({ ...s, id: Date.now(), created_at: new Date().toISOString(), state: 'new', handled_by: null });
+  const list = store<(SubmissionRow & { cover?: string })[]>('rp_demo_submissions', []);
+  list.unshift({ ...s, has_cover: true, id: Date.now(), created_at: new Date().toISOString(), state: 'new', handled_by: null });
   save('rp_demo_submissions', list);
 }
 
@@ -243,4 +256,77 @@ export async function setSubmissionState(id: number, state: SubmissionRow['state
     row.handled_by = modAuth.get()?.name ?? null;
   }
   save('rp_demo_submissions', list);
+}
+
+/** Обложка из заявки (в списке её нет — картинки тяжёлые). */
+export async function getSubmissionCover(id: number): Promise<string | null> {
+  if (isDemo) return store<(SubmissionRow & { cover?: string })[]>('rp_demo_submissions', []).find((x) => x.id === id)?.cover ?? null;
+  return rpc('mod_submission_cover', { p_id: id, p_key: modAuth.get()?.key ?? '' });
+}
+
+// ---------- Лента активности ----------
+export interface ActivityItem {
+  kind: 'rate' | 'comment';
+  game: string; // id игры или 'translator--<id>'
+  value: -1 | 0 | 1 | null;
+  author: string | null;
+  body: string | null;
+  at: string;
+}
+export async function recentActivity(limit = 14): Promise<ActivityItem[]> {
+  if (isDemo) return [];
+  return rpc('recent_activity', { p_limit: limit });
+}
+
+// ---------- Переводчики ----------
+/** Вход переводчика: ключ и его id на сайте хранятся в этом браузере. */
+export const trAuth = {
+  get: () => store<{ key: string; id: string } | null>('rp_tr', null),
+  set: (v: { key: string; id: string } | null) => save('rp_tr', v),
+};
+export async function checkTranslatorKey(key: string): Promise<string | null> {
+  if (isDemo) return null;
+  return rpc<string | null>('tr_check', { p_key: key });
+}
+export type TrEditKind = 'profile' | 'translation';
+export async function submitTranslatorEdit(kind: TrEditKind, game: string | null, payload: Record<string, unknown>): Promise<void> {
+  await rpc('tr_submit_edit', { p_key: trAuth.get()?.key ?? '', p_kind: kind, p_game: game, p_payload: payload });
+}
+export interface TrEditRow {
+  id: number;
+  translator: string;
+  kind: TrEditKind;
+  game: string | null;
+  payload: Record<string, any>;
+  has_avatar: boolean;
+  state: 'new' | 'accepted' | 'rejected';
+  handled_by: string | null;
+  created_at: string;
+}
+export async function listTranslatorEdits(): Promise<TrEditRow[]> {
+  if (isDemo) return [];
+  return rpc('mod_list_tr_edits', { p_key: modAuth.get()?.key ?? '' });
+}
+export async function getTranslatorEditAvatar(id: number): Promise<string | null> {
+  return rpc('mod_tr_edit_avatar', { p_id: id, p_key: modAuth.get()?.key ?? '' });
+}
+export async function setTranslatorEditState(id: number, state: TrEditRow['state']): Promise<void> {
+  await rpc('mod_set_tr_edit', { p_id: id, p_state: state, p_key: modAuth.get()?.key ?? '' });
+}
+export async function setTranslatorKey(translator: string, key: string): Promise<void> {
+  await rpc('mod_set_translator_key', { p_translator: translator, p_tr_key: key, p_key: modAuth.get()?.key ?? '' });
+}
+
+// ---------- Картинки: уменьшить и превратить в строку для отправки ----------
+export async function imageToDataUrl(file: Blob, max = 700, quality = 0.85): Promise<string> {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
 }

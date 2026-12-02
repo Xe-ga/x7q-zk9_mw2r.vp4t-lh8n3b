@@ -9,7 +9,7 @@ import { getGames, getLookups, u, plural } from '../../lib/util';
 const games = await getGames();
 const { translators, publishers } = await getLookups();
 const used = <T,>(arr: T[]) => [...new Set(arr)];
-const platforms = PLATFORMS.filter((p) => games.some((g) => g.data.platform === p.slug));
+const platforms = PLATFORMS.filter((p) => games.some((g) => g.data.platform === p.slug || g.data.platforms.includes(p.slug)));
 // стандартные жанры в привычном порядке, потом свои — по алфавиту
 const usedGenres = new Set(games.flatMap((g) => g.data.genres));
 const genres = [
@@ -105,7 +105,7 @@ const groups = [
 
   type Item = {
     id: string; t: string; a: string[]; p: string; ty: string[]; vl: string | null; st: string[]; sn: string | null; pt: boolean; up: boolean; v: (string | null)[]; n: number; tr: string[]; pu: string | null;
-    dev: string | null; g: string[]; y: number | null; d: string; c: string | null; cf: boolean; ar: number;
+    dev: string | null; g: string[]; y: number | null; d: string; c: string | null; cf: boolean; ar: number; ps?: string[]; o?: string | null;
   };
   type Doc = Item & { fields: { text: string; tri: Set<string>; w: number }[]; acr: string };
 
@@ -132,7 +132,7 @@ const groups = [
   let names = { translators: {} as Record<string, string>, publishers: {} as Record<string, string> };
 
   const value = (it: Item, g: G): string[] =>
-    g === 'type' ? it.ty : g === 'status' ? it.st : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pu ? [it.pu] : [];
+    g === 'type' ? it.ty : g === 'status' ? it.st : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? it.ps ?? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pu ? [it.pu] : [];
 
   function selected(): Record<G, Set<string>> {
     const s = {} as Record<G, Set<string>>;
@@ -158,9 +158,9 @@ const groups = [
     const upd = it.up ? `<span class="status status--upd">${icon('ui', 'refresh')}Обновляется</span>` : '';
     const more = it.n > 1 ? `<span class="gcard__more" title="Переводов у игры">+${it.n - 1}</span>` : '';
     return `<article class="gcard"><a class="gcard__link" href="${base}/games/${it.id}/">
-      <div class="gcard__cover" style="aspect-ratio:${it.ar || 1}">${cover}<span class="tag tag--plat gcard__plat">${icon('platforms', it.p)}${esc(PLAT[it.p] ?? it.p)}</span></div>
+      <div class="gcard__cover" style="aspect-ratio:${it.ar || 1}">${cover}<span class="tag tag--plat gcard__plat">${icon('platforms', it.p)}${esc((it.ps ?? [it.p]).map((x) => PLAT[x] ?? x).join(' · '))}</span></div>
       <div class="gcard__body"><h3 class="gcard__title">${esc(it.t)}</h3>${meta ? `<p class="gcard__meta">${esc(String(meta))}</p>` : ''}
-      <div class="gcard__foot">${it.pt ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${ty}">${skull}${TYPES[ty]}</span>${meter}${stat}${upd}${more}</div></div></a></article>`;
+      <div class="gcard__foot">${it.o ? `<span class="tag tag--origin">${it.o === 'homebrew' ? 'Хоумбрю' : 'Порт игры'}</span>` : ''}${it.pt ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${ty}">${skull}${TYPES[ty]}</span>${meter}${stat}${upd}${more}</div></div></a></article>`;
   }
 
   function score(d: Doc, variants: { n: string; tri: Set<string> }[]) {

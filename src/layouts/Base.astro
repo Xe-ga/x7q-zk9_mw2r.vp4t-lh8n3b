@@ -107,6 +107,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <h2>Связь</h2>
           <ul>
             <li><a href={u('/submit/')}>Отправить перевод</a></li>
+            <li><a href={u('/translator/')}>Кабинет переводчика</a></li>
             <li><a href={SITE.telegram} rel="noopener">Telegram-канал</a></li>
             <li><a href={u('/about/#rights')}>Правообладателям</a></li>
             <li><a href={u('/about/#credits')}>Авторы иконок</a></li>
@@ -161,24 +162,47 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           sessionStorage.setItem('rp_modbar_hidden', '1');
         });
       } catch {}
-      // «Кирпичная» раскладка карточек: каждая занимает столько строк по 1px, какой она высоты
+      // «Кирпичная» раскладка карточек: каждая занимает столько строк по 1px, какой она высоты.
+      // Пересчитывается при любом изменении высоты карточки (догрузились шрифты, перенёсся заголовок)
+      // и при смене ширины сетки, чтобы карточки не налезали друг на друга и на подвал.
       const layoutGrid = (g: HTMLElement) => {
         const gap = parseFloat(getComputedStyle(g).columnGap) || 20;
         g.classList.add('is-masonry');
         for (const card of g.children as HTMLCollectionOf<HTMLElement>) {
           const inner = (card.firstElementChild as HTMLElement) ?? card;
-          card.style.gridRowEnd = `span ${Math.ceil(inner.getBoundingClientRect().height + gap)}`;
+          const span = `span ${Math.ceil(inner.getBoundingClientRect().height + gap)}`;
+          if (card.style.gridRowEnd !== span) card.style.gridRowEnd = span;
         }
       };
-      const grids = document.querySelectorAll<HTMLElement>('.grid-cards');
-      const ro = new ResizeObserver((entries) => entries.forEach((e) => layoutGrid(e.target as HTMLElement)));
-      grids.forEach((g) => {
-        layoutGrid(g);
+      const dirty = new Set<HTMLElement>();
+      let frame = 0;
+      const schedule = (g: HTMLElement) => {
+        dirty.add(g);
+        frame ||= requestAnimationFrame(() => {
+          frame = 0;
+          dirty.forEach(layoutGrid);
+          dirty.clear();
+        });
+      };
+      const ro = new ResizeObserver((entries) =>
+        entries.forEach((e) => {
+          // карточки, которые каталог уже убрал со страницы, пропускаем
+          const g = (e.target as HTMLElement).closest<HTMLElement>('.grid-cards');
+          if (g) schedule(g);
+          else ro.unobserve(e.target);
+        }),
+      );
+      const watch = (g: HTMLElement) => {
         ro.observe(g);
-        // каталог перерисовывает карточки при поиске и фильтрах
-        new MutationObserver(() => layoutGrid(g)).observe(g, { childList: true });
+        for (const card of g.children) ro.observe(card.firstElementChild ?? card);
+        schedule(g);
+      };
+      document.querySelectorAll<HTMLElement>('.grid-cards').forEach((g) => {
+        watch(g);
+        // каталог перерисовывает карточки при поиске и фильтрах, главная дописывает их кнопкой «Ещё»
+        new MutationObserver(() => watch(g)).observe(g, { childList: true });
       });
-      document.fonts?.ready.then(() => grids.forEach(layoutGrid));
+      document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll<HTMLElement>('.grid-cards').forEach(schedule));
       // «/» — фокус в поиск
       document.addEventListener('keydown', (e) => {
         const t = e.target as HTMLElement;

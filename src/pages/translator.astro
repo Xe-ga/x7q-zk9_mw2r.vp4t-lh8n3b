@@ -1,0 +1,321 @@
+---
+// Кабинет переводчика: вход по ключу от модератора, правка своей страницы и своих переводов.
+// Правки не публикуются сразу — уходят модераторам на странице /moderator/.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getTranslatorsWithWorks } from '../lib/translators';
+import { STATUSES, STATUS_KEYS } from '../data/taxonomy';
+import { isDemo } from '../scripts/backend';
+
+const all = await getTranslatorsWithWorks();
+const DATA = Object.fromEntries(
+  all.map((tr) => [
+    tr.id,
+    {
+      name: tr.name,
+      url: tr.url ?? '',
+      bio: tr.bio ?? '',
+      works: tr.works.map((w) => ({
+        game: w.game.id,
+        title: w.game.data.title,
+        role: w.role,
+        sourceUrl: w.t.sourceUrl ?? '',
+        download: w.t.download ?? '',
+        archiveUrl: w.t.archiveUrl ?? '',
+        archiveLabel: w.t.archiveLabel ?? '',
+        status: w.t.status,
+        updating: w.t.updating,
+        statusNote: w.t.statusNote ?? '',
+        translatorNote: w.t.translatorNote ?? '',
+      })),
+    },
+  ]),
+);
+---
+<Base title="Кабинет переводчика" noindex>
+  <div class="wrap trc">
+    <script type="application/json" id="trc-data" set:html={JSON.stringify(DATA)} />
+    <h1>Кабинет переводчика</h1>
+    <p class="trc__lead">
+      Здесь можно поправить свою страницу на сайте и данные своих переводов: ссылки, состояние, комментарий для игроков.
+      Ключ для входа выдаёт модератор. Правки сначала смотрит модератор, и через пару минут после его «Применить» они появятся на сайте.
+    </p>
+
+    <form class="panel trc__login" id="trc-login">
+      <label class="label" for="trc-key">Ключ</label>
+      <input class="field" id="trc-key" type="password" autocomplete="current-password" required />
+      <div class="trc__row">
+        <button class="btn btn--ink" type="submit">Войти</button>
+        <button class="btn" type="button" id="trc-out" hidden>Выйти</button>
+      </div>
+      <p class="trc__msg" role="status" id="trc-msg"></p>
+      {isDemo && <p class="label">Сайт работает в демо-режиме — вход переводчиков недоступен.</p>}
+    </form>
+
+    <div id="trc-app" hidden>
+      <section class="panel trc__sec">
+        <h2 class="trc__h">Моя страница</h2>
+        <form id="trc-profile" class="trc__grid">
+          <label class="f"><span class="label">Ник</span><input class="field" name="name" maxlength="60" /></label>
+          <label class="f"><span class="label">Ссылка на ваш сайт, канал или группу</span><input class="field" name="url" type="url" placeholder="https://…" /></label>
+          <label class="f"><span class="label">О себе</span><textarea class="field" name="bio" maxlength="1500" placeholder="Пара слов: что переводите, как с вами связаться"></textarea></label>
+          <div class="f">
+            <span class="label">Аватар</span>
+            <div class="trc__av">
+              <div class="trc__av-pv" id="trc-av-pv"><span class="muted">без изменений</span></div>
+              <label class="btn btn--sm" for="trc-av"><Icon name="upload" />Выбрать картинку</label>
+              <input id="trc-av" type="file" accept="image/*" class="sr-only" />
+            </div>
+          </div>
+          <div class="trc__row">
+            <button class="btn btn--primary" type="submit">Отправить модератору</button>
+            <span class="trc__msg" role="status" data-msg></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="trc__sec">
+        <h2 class="trc__h">Мои переводы</h2>
+        <p class="muted" id="trc-none" hidden>В архиве пока нет ваших переводов. Пришлите их через «Отправить перевод».</p>
+        <div id="trc-works"></div>
+      </section>
+    </div>
+
+    <template id="trc-work">
+      <form class="panel trc__work">
+        <h3 class="trc__wt" data-title></h3>
+        <div class="trc__grid2">
+          <label class="f"><span class="label">Ссылка на ресурс переводчика</span><input class="field" name="sourceUrl" type="url" /></label>
+          <label class="f"><span class="label">Ссылка на Telegram</span><input class="field" name="download" type="url" /></label>
+          <label class="f"><span class="label">Ссылка на архив</span><input class="field" name="archiveUrl" type="url" /></label>
+          <label class="f"><span class="label">Надпись на кнопке архива</span><input class="field" name="archiveLabel" maxlength="40" placeholder="Скачать с архива" /></label>
+          <label class="f"><span class="label">Состояние</span>
+            <select class="field" name="status">{STATUS_KEYS.map((k) => <option value={k}>{STATUSES[k].label}</option>)}</select>
+          </label>
+          <label class="f"><span class="label">Версия перевода</span><input class="field" name="version" maxlength="20" placeholder="Например: 1.2" /></label>
+        </div>
+        <label class="check"><input type="checkbox" name="updating" />Перевод ещё обновляется</label>
+        <label class="f"><span class="label">Сноска к состоянию</span><input class="field" name="statusNote" maxlength="200" placeholder="Что не переведено" /></label>
+        <label class="f"><span class="label">Ваш комментарий для игроков</span><textarea class="field" name="translatorNote" maxlength="1500"></textarea></label>
+        <div class="trc__row">
+          <button class="btn btn--primary" type="submit">Отправить модератору</button>
+          <span class="trc__msg" role="status" data-msg></span>
+        </div>
+      </form>
+    </template>
+  </div>
+</Base>
+
+<script>
+  import { trAuth, checkTranslatorKey, submitTranslatorEdit, errorText, imageToDataUrl } from '../scripts/backend';
+  const D = JSON.parse(document.getElementById('trc-data')!.textContent!);
+  const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+  const login = $<HTMLFormElement>('#trc-login');
+  const msg = $('#trc-msg');
+  const app = $('#trc-app');
+  let avatar = '';
+
+  function say(el: HTMLElement, text: string, ok = false) {
+    el.textContent = text;
+    el.className = `trc__msg ${ok ? 'is-ok' : text ? 'is-err' : ''}`;
+  }
+
+  function show() {
+    const me = trAuth.get();
+    const tr = me ? D[me.id] : null;
+    app.hidden = !tr;
+    $('#trc-out').hidden = !me;
+    if (!me) return;
+    if (!tr) return say(msg, 'Ваша страница ещё не появилась на сайте. Обновите страницу через пару минут.');
+    say(msg, `Вы вошли как ${tr.name}.`, true);
+    const pf = $<HTMLFormElement>('#trc-profile');
+    (pf.elements.namedItem('name') as HTMLInputElement).value = tr.name;
+    (pf.elements.namedItem('url') as HTMLInputElement).value = tr.url;
+    (pf.elements.namedItem('bio') as HTMLTextAreaElement).value = tr.bio;
+    const box = $('#trc-works');
+    box.innerHTML = '';
+    $('#trc-none').hidden = tr.works.length > 0;
+    for (const w of tr.works) {
+      const f = ($<HTMLTemplateElement>('#trc-work').content.firstElementChild as HTMLElement).cloneNode(true) as HTMLFormElement;
+      $('[data-title]', f).textContent = w.title + (w.role === 'porter' ? ' (порт)' : '');
+      for (const k of ['sourceUrl', 'download', 'archiveUrl', 'archiveLabel', 'status', 'statusNote', 'translatorNote'])
+        (f.elements.namedItem(k) as HTMLInputElement).value = w[k] ?? '';
+      (f.elements.namedItem('updating') as HTMLInputElement).checked = !!w.updating;
+      f.dataset.game = w.game;
+      f.dataset.orig = JSON.stringify(w);
+      box.appendChild(f);
+    }
+  }
+
+  login.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = $<HTMLInputElement>('#trc-key').value.trim();
+    say(msg, 'Проверяем…');
+    try {
+      const id = await checkTranslatorKey(key);
+      if (!id) return say(msg, 'Неверный ключ.');
+      trAuth.set({ key, id });
+      show();
+    } catch (err) {
+      say(msg, errorText(err));
+    }
+  });
+  $('#trc-out').addEventListener('click', () => {
+    trAuth.set(null);
+    say(msg, '');
+    show();
+  });
+
+  $<HTMLInputElement>('#trc-av').addEventListener('change', async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f || !f.type.startsWith('image/')) return;
+    avatar = await imageToDataUrl(f, 400, 0.85);
+    $('#trc-av-pv').innerHTML = `<img src="${avatar}" alt="">`;
+  });
+
+  $<HTMLFormElement>('#trc-profile').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target as HTMLFormElement;
+    const m = $('[data-msg]', f);
+    const tr = D[trAuth.get()!.id];
+    const fd = new FormData(f);
+    const payload: Record<string, unknown> = {};
+    for (const k of ['name', 'url', 'bio']) {
+      const v = String(fd.get(k) ?? '').trim();
+      if (v !== (tr[k] ?? '')) payload[k] = v;
+    }
+    if (payload.url && !/^https?:\/\//i.test(String(payload.url))) return say(m, 'Ссылка должна начинаться с https://');
+    if (avatar) payload.avatar = avatar;
+    if (!Object.keys(payload).length) return say(m, 'Вы ничего не поменяли.');
+    try {
+      await submitTranslatorEdit('profile', null, payload);
+      say(m, 'Отправлено модераторам.', true);
+    } catch (err) {
+      say(m, errorText(err));
+    }
+  });
+
+  $('#trc-works').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target as HTMLFormElement;
+    const m = $('[data-msg]', f);
+    const orig = JSON.parse(f.dataset.orig!);
+    const fd = new FormData(f);
+    const payload: Record<string, unknown> = {};
+    for (const k of ['sourceUrl', 'download', 'archiveUrl', 'archiveLabel', 'status', 'statusNote', 'translatorNote', 'version']) {
+      const v = String(fd.get(k) ?? '').trim();
+      if (v !== (orig[k] ?? '')) payload[k] = v;
+    }
+    if (fd.get('updating') === 'on' !== !!orig.updating) payload.updating = fd.get('updating') === 'on';
+    for (const k of ['sourceUrl', 'download', 'archiveUrl'])
+      if (payload[k] && !/^https?:\/\//i.test(String(payload[k]))) return say(m, 'Ссылки должны начинаться с https://');
+    if (!Object.keys(payload).length) return say(m, 'Вы ничего не поменяли.');
+    try {
+      await submitTranslatorEdit('translation', f.dataset.game!, payload);
+      say(m, 'Отправлено модераторам.', true);
+    } catch (err) {
+      say(m, errorText(err));
+    }
+  });
+
+  show();
+</script>
+
+<style>
+  .trc {
+    padding-top: clamp(28px, 4vw, 52px);
+    max-width: 860px;
+  }
+  .trc__lead {
+    margin: 1rem 0 1.6rem;
+    max-width: 62ch;
+  }
+  .trc__login {
+    display: grid;
+    gap: 10px;
+    max-width: 420px;
+    padding: 1.2rem;
+  }
+  .trc__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .trc__msg {
+    margin: 0;
+    font-weight: 600;
+  }
+  .trc__msg:global(.is-ok) {
+    color: var(--green-ink, #1d7a35);
+  }
+  .trc__msg:global(.is-err) {
+    color: var(--red);
+  }
+  .trc__sec {
+    margin-top: 28px;
+    padding: clamp(16px, 2.2vw, 24px);
+  }
+  .trc__sec:not(.panel) {
+    padding: 0;
+  }
+  .trc__h {
+    font-size: var(--s1);
+    margin-bottom: 1rem;
+  }
+  .trc__grid,
+  .trc :global(.trc__work) {
+    display: grid;
+    gap: 14px;
+  }
+  .trc :global(.trc__work) {
+    padding: clamp(16px, 2.2vw, 24px);
+    margin-bottom: 18px;
+  }
+  .trc :global(.trc__wt) {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .trc :global(.trc__grid2) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .trc :global(.f) {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .trc :global(.check) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 600;
+  }
+  .trc__av {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .trc__av-pv {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    border: var(--bw-thin) dashed var(--ink-2);
+    border-radius: 50%;
+    overflow: hidden;
+    font-size: 0.7rem;
+    text-align: center;
+  }
+  .trc__av-pv :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 600px) {
+    .trc :global(.trc__grid2) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
