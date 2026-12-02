@@ -27,7 +27,7 @@ const customGenres = [...new Set(games.flatMap((g) => g.data.genres))]
   .filter((g) => !(GENRES as readonly string[]).includes(g))
   .sort((a, b) => a.localeCompare(b, 'ru'));
 // разработчики, которые уже встречаются в карточках — для подсказок при вводе
-const developers = [...new Set(games.map((g) => g.data.developer?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'ru'));
+const developers = [...new Set(games.flatMap((g) => [g.data.developer, ...(g.data.developers ?? [])]).map((d) => d?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'ru'));
 const customGaps = [...new Set(games.flatMap((g) => g.data.translations.flatMap((t) => t.gapsCustom.map((x) => x.trim()))))]
   .filter(Boolean)
   .sort((a, b) => a.localeCompare(b, 'ru'));
@@ -108,12 +108,18 @@ const DATA = {
           </div>
           <div class="f2">
             <div class="f">
-              <label class="label" for="f-pub">Издатель</label>
-              <input class="field" id="f-pub" name="publisher" data-suggest="publishers" autocomplete="off" placeholder="Начните вводить название" />
+              <span class="label">Издатели</span>
+              <div class="people" data-people="publishers" data-src="publishers" id="f-pubs">
+                <ol class="people__list" data-people-list></ol>
+                <input class="field" data-suggest="publishers" data-people-input autocomplete="off" placeholder="Название — Enter, чтобы добавить" />
+              </div>
             </div>
             <div class="f">
-              <label class="label" for="f-dev">Разработчик</label>
-              <input class="field" id="f-dev" name="developer" data-suggest="developers" autocomplete="off" placeholder="Начните вводить название" />
+              <span class="label">Разработчики</span>
+              <div class="people" data-people="developers" data-src="developers" id="f-devs">
+                <ol class="people__list" data-people-list></ol>
+                <input class="field" data-suggest="developers" data-people-input autocomplete="off" placeholder="Название — Enter, чтобы добавить" />
+              </div>
             </div>
           </div>
           <div class="f">
@@ -251,28 +257,33 @@ const DATA = {
           <p class="hint">Пунктирные — что не переведено. Новая отметка после сохранения появится у всех модераторов.</p>
         </div>
 
-        <div class="f">
-          <span class="label">Переводчики</span>
-          <div class="people" data-people="translators">
-            <ol class="people__list" data-people-list></ol>
-            <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Начните вводить ник и выберите подсказку. Нет в списке — допишите и нажмите Enter" />
+        <div class="etr__who" data-who>
+          <div class="seg" role="radiogroup" aria-label="Чей перевод">
+            <label class="seg__opt"><input type="radio" data-port-mode value="" checked />Свой перевод</label>
+            <label class="seg__opt"><input type="radio" data-port-mode value="1" />Порт чужого перевода</label>
+            <input type="checkbox" data-f="port" hidden />
           </div>
-          <p class="hint">Порядок — как на сайте, стрелками ← → можно поменять. Новый переводчик после сохранения получит свою страницу.</p>
-        </div>
-
-        <label class="check"><input type="checkbox" data-f="port" />Это порт — готовый перевод перенесён на другую версию игры</label>
-        <div class="etr__port" data-port-box hidden>
           <div class="f">
-            <span class="label">Портировщики</span>
-            <div class="people" data-people="porters">
+            <span class="label"><span class="if-own">Переводчики</span><span class="if-port">Авторы оригинального перевода</span></span>
+            <div class="people" data-people="translators" data-src="translators">
               <ol class="people__list" data-people-list></ol>
-              <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Начните вводить ник и выберите подсказку или нажмите Enter" />
+              <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Ник — выберите подсказку или нажмите Enter" />
             </div>
           </div>
-          <div class="f">
-            <label class="label">Ссылка на оригинальный перевод</label>
-            <input class="field" data-f="originalUrl" type="url" placeholder="https://…" />
+          <div class="if-port f2">
+            <div class="f">
+              <span class="label">Кто портировал</span>
+              <div class="people" data-people="porters" data-src="translators">
+                <ol class="people__list" data-people-list></ol>
+                <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Ник — подсказка или Enter" />
+              </div>
+            </div>
+            <div class="f">
+              <label class="label">Ссылка на оригинальный перевод</label>
+              <input class="field" data-f="originalUrl" type="url" placeholder="https://…" />
+            </div>
           </div>
+          <p class="hint">Порядок — как на сайте: стрелки появляются при наведении. Новые имена после сохранения получат свои страницы.</p>
         </div>
 
         <div class="f">
@@ -373,7 +384,7 @@ const DATA = {
     const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
     const uid = `t${++trCounter}`;
     // у радиокнопок каждого перевода своя группа
-    for (const r of $$<HTMLInputElement>('input[type=radio]', node)) r.name = `${uid}-${r.dataset.f}`;
+    for (const r of $$<HTMLInputElement>('input[type=radio]', node)) r.name = `${uid}-${r.dataset.f ?? 'portmode'}`;
     trs.appendChild(node);
     fillTranslation(node, {
       type: 'manual', status: 'full',
@@ -461,7 +472,12 @@ const DATA = {
       const extra = typeof t[f + 'New'] === 'string' ? splitNames(t[f + 'New']).map((n) => `new:${n}`) : [];
       renderPeople(box, [...(t[f] ?? []), ...extra]);
     }
-    ($('[data-port-box]', el) as HTMLElement).hidden = !t.port;
+    setPortMode(el, !!t.port);
+  }
+  function setPortMode(el: HTMLElement, on: boolean) {
+    $<HTMLInputElement>('[data-f=port]', el).checked = on;
+    $$<HTMLInputElement>('[data-port-mode]', el).forEach((r) => (r.checked = (r.value === '1') === on));
+    $('[data-who]', el).classList.toggle('is-port', on);
   }
   // ── Подсказки при вводе: свой выпадающий список (браузерный выглядит чужеродно) ──
   const sugg = $('#sugg');
@@ -545,14 +561,18 @@ const DATA = {
 
   // ── Переводчики и портировщики: упорядоченный список ──
   // элемент списка — id известного переводчика или «new:Ник» для нового
-  const personName = (tok: string) => (tok.startsWith('new:') ? tok.slice(4) : nameOf(D.translators, tok));
+  const SRC = (kind: string): { id: string; name: string }[] =>
+    kind === 'publishers' ? D.publishers : kind === 'developers' ? D.developers.map((n: string) => ({ id: n, name: n })) : D.translators;
+  const personName = (tok: string, kind = 'translators') => (tok.startsWith('new:') ? tok.slice(4) : nameOf(SRC(kind), tok));
   function renderPeople(box: HTMLElement, tokens: string[]) {
+    const kind = box.dataset.src || 'translators';
+    const many = tokens.length > 1;
     $('[data-people-list]', box).innerHTML = tokens
       .map(
-        (tok, i) => `<li class="pchip${tok.startsWith('new:') ? ' pchip--new' : ''}" data-token="${esc(tok)}">
-          <button type="button" class="pchip__mv" data-mv="-1" aria-label="Левее"${i === 0 ? ' disabled' : ''}>←</button>
-          <span class="pchip__name">${esc(personName(tok))}${tok.startsWith('new:') ? ' <small>новый</small>' : ''}</span>
-          <button type="button" class="pchip__mv" data-mv="1" aria-label="Правее"${i === tokens.length - 1 ? ' disabled' : ''}>→</button>
+        (tok, i) => `<li class="pchip${tok.startsWith('new:') ? ' pchip--new' : ''}" data-token="${esc(tok)}"${tok.startsWith('new:') ? ' title="Новое имя — после сохранения появится на сайте"' : ''}>
+          ${many ? `<button type="button" class="pchip__mv" data-mv="-1" aria-label="Левее"${i === 0 ? ' disabled' : ''}>‹</button>` : ''}
+          <span class="pchip__name">${esc(personName(tok, kind))}</span>
+          ${many ? `<button type="button" class="pchip__mv" data-mv="1" aria-label="Правее"${i === tokens.length - 1 ? ' disabled' : ''}>›</button>` : ''}
           <button type="button" class="pchip__x" data-rm aria-label="Убрать">×</button>
         </li>`,
       )
@@ -563,7 +583,7 @@ const DATA = {
     const name = inp.value.trim().replace(/^@/, '');
     if (!name) return;
     const box = inp.closest<HTMLElement>('[data-people]')!;
-    const found = D.translators.find((x: any) => x.name.toLowerCase() === name.toLowerCase());
+    const found = SRC(box.dataset.src || 'translators').find((x) => x.name.toLowerCase() === name.toLowerCase());
     const tok = found ? found.id : `new:${name}`;
     const list = peopleTokens(box);
     if (!list.some((t) => t.toLowerCase() === tok.toLowerCase())) renderPeople(box, [...list, tok]);
@@ -604,8 +624,8 @@ const DATA = {
       platforms: fd.getAll('platforms').map(String).filter((p) => p !== val('platform')),
       origin: val('origin'),
       year: val('year') ? Number(val('year')) : null,
-      publisher: val('publisher'),
-      developer: val('developer'),
+      publishers: peopleTokens($('#f-pubs')),
+      developers: peopleTokens($('#f-devs')),
       genres: fd.getAll('genres').map(String),
       body: String(fd.get('body') ?? ''),
       draft: fd.get('draft') === 'on',
@@ -654,7 +674,7 @@ const DATA = {
     const plat = D.platforms.find((p: any) => p.slug === g.platform);
     const ranked = [...g.translations].sort((a, b) => (VORDER[vOf(b)] ?? 0) - (VORDER[vOf(a)] ?? 0));
     const best = ranked[0] ?? {};
-    const pubName = g.publisher ? nameOf(D.publishers, g.publisher) : '';
+    const pubName = g.publishers[0] ? personName(g.publishers[0], 'publishers') : '';
     const meta = [g.year, pubName].filter(Boolean).join(' · ');
 
     $('#pv-card').innerHTML = `<article class="gcard"><div class="gcard__link">
@@ -715,8 +735,14 @@ const DATA = {
     set('origin', fm.origin ?? '');
     if ((fm.platforms ?? []).length) openPlats();
     set('year', fm.year);
-    set('publisher', fm.publisher ? nameOf(D.publishers, fm.publisher) : '');
-    set('developer', fm.developer);
+    // издатели и разработчики: главный + остальные; в заявке они приходят строкой через запятую
+    const toks = (kind: string, first: unknown, rest: unknown) =>
+      [first, ...(Array.isArray(rest) ? rest : [])]
+        .flatMap((x) => (typeof x === 'string' ? (x.includes(',') ? splitNames(x) : [x]) : []))
+        .filter(Boolean)
+        .map((x) => (x.startsWith('new:') ? x : SRC(kind).find((p) => p.id === x || p.name.toLowerCase() === x.toLowerCase())?.id ?? `new:${x}`));
+    renderPeople($('#f-pubs'), [...new Set(toks('publishers', fm.publisher, fm.publishers))]);
+    renderPeople($('#f-devs'), [...new Set(toks('developers', fm.developer, fm.developers))]);
     set('body', body.trim());
     for (const g of fm.genres ?? []) ensureGenreChip(g);
     $$<HTMLInputElement>('input[name=genres]').forEach((i) => (i.checked = (fm.genres ?? []).includes(i.value)));
@@ -915,14 +941,16 @@ const DATA = {
       if (!out.translators) out.translators = [];
       return out;
     });
-    // издатель вписан названием: находим существующего или заводим нового
-    let publisher = '';
-    let newPublisher: { id: string; name: string } | null = null;
-    if (g.publisher) {
-      const found = D.publishers.find((x: any) => x.name.toLowerCase() === g.publisher.toLowerCase() || x.id === g.publisher);
-      publisher = found ? found.id : slugify(g.publisher);
-      if (!found) newPublisher = { id: publisher, name: g.publisher };
-    }
+    // издатели: известные — по id, новые заводим; первый — главный
+    const newPublishers: { id: string; name: string }[] = [];
+    const pubIds = [...new Set(g.publishers.map((tok) => {
+      if (!tok.startsWith('new:')) return tok;
+      const name = tok.slice(4);
+      const id = newId(D.publishers, name);
+      if (!D.publishers.some((x: any) => x.id === id) && !newPublishers.some((x) => x.id === id)) newPublishers.push({ id, name });
+      return id;
+    }))];
+    const devNames = g.developers.map((tok) => (tok.startsWith('new:') ? tok.slice(4) : tok));
     const cover = newCover ? `./cover.${newCover.ext}` : origFrontmatter.cover ?? '';
     const date = !editingId || g.bump || !origFrontmatter.date ? new Date().toISOString() : origFrontmatter.date instanceof Date ? origFrontmatter.date.toISOString() : String(origFrontmatter.date);
     const fm = clean({
@@ -931,8 +959,10 @@ const DATA = {
       platform: g.platform,
       platforms: g.platforms,
       origin: g.origin,
-      publisher,
-      developer: g.developer,
+      publisher: pubIds[0] ?? '',
+      publishers: pubIds.slice(1),
+      developer: devNames[0] ?? '',
+      developers: devNames.slice(1),
       year: g.year,
       genres: g.genres,
       cover,
@@ -943,7 +973,7 @@ const DATA = {
     const text = `---\n${toYaml(fm, { lineWidth: 0 })}---\n${g.body.trim()}\n`;
     const me = currentMod();
     const newModerator = me?.isNew && translations.some((t: any) => t.moderator === me.id) ? me : null;
-    return { errors, text, title: g.title, newTranslators, newPublisher, newModerator };
+    return { errors, text, title: g.title, newTranslators, newPublishers, newModerator };
   }
 
   // ───────── Сообщения и вход ─────────
@@ -1016,9 +1046,9 @@ const DATA = {
         say(`Добавляем переводчика «${esc(name)}»…`);
         await writeFile(`src/content/translators/${tid}.json`, JSON.stringify({ name, url: '' }, null, 2) + '\n', `Новый переводчик: ${name} (${who})`);
       }
-      if (out.newPublisher) {
-        say(`Добавляем издателя «${esc(out.newPublisher.name)}»…`);
-        await writeFile(`src/content/publishers/${out.newPublisher.id}.json`, JSON.stringify({ name: out.newPublisher.name }, null, 2) + '\n', `Новый издатель: ${out.newPublisher.name} (${who})`);
+      for (const np of out.newPublishers) {
+        say(`Добавляем издателя «${esc(np.name)}»…`);
+        await writeFile(`src/content/publishers/${np.id}.json`, JSON.stringify({ name: np.name }, null, 2) + '\n', `Новый издатель: ${np.name} (${who})`);
       }
       if (out.newModerator && !(await fileSha(`src/content/moderators/${out.newModerator.id}.md`))) {
         say(`Заводим страницу модератора «${esc(out.newModerator.name)}»…`);
@@ -1114,7 +1144,7 @@ name: ${JSON.stringify(out.newModerator.name)}
   });
   form.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
-    if (t.dataset.f === 'port') ($('[data-port-box]', t.closest('.etr')!) as HTMLElement).hidden = !t.checked;
+    if (t.matches('[data-port-mode]')) setPortMode(t.closest<HTMLElement>('.etr')!, t.value === '1');
     changed();
   });
   function saveGap(etr: HTMLElement) {
@@ -1207,15 +1237,19 @@ name: ${JSON.stringify(out.newModerator.name)}
         history.replaceState(null, '', `?game=${editingId}`);
       }
     } else if (sub) {
-      const names = splitNames(String(sub.translators || '').replace(/\s+и\s+/g, ', '));
-      const known: string[] = [], unknown: string[] = [];
-      for (const n of names) {
-        const t = D.translators.find((x: any) => x.name.toLowerCase() === n.replace(/^@/, '').toLowerCase());
-        t ? known.push(t.id) : unknown.push(n.replace(/^@/, ''));
-      }
-      const tr: Tr = { translators: known, translatorsNew: unknown.join(', '), sourceUrl: sub.link || '' };
-      if (sub.kind === 'port') tr.port = true;
-      else if (sub.kind) tr.type = sub.kind;
+      // имена из заявки: «роль — ник (ссылка)» превращаем в просто «ник»
+      const cleanNames = (raw: unknown) =>
+        String(raw || '')
+          .split(/[,;\n]|\s+и\s+/)
+          .map((n) => n.replace(/\([^)]*\)/g, '').replace(/^.*?\s[-—–:]\s+/, '').replace(/^@/, '').replace(/\s+/g, ' ').trim())
+          .filter((n) => n.length > 0 && n.length <= 60);
+      const asTokens = (raw: unknown) =>
+        [...new Set(cleanNames(raw).map((n) => D.translators.find((x: any) => x.name.toLowerCase() === n.toLowerCase())?.id ?? `new:${n}`))];
+      const port = sub.kind === 'port';
+      const tr: Tr = port
+        ? { port: true, translators: asTokens(sub.original_translators), porters: asTokens(sub.translators), originalUrl: sub.original_url || '', sourceUrl: sub.link || '' }
+        : { translators: asTokens(sub.translators), sourceUrl: sub.link || '' };
+      if (sub.kind && !port) tr.type = sub.kind;
       fillForm(
         {
           title: sub.game, platform: sub.platform || '', translations: [tr],
@@ -1545,31 +1579,51 @@ name: ${JSON.stringify(out.newModerator.name)}
   .people :global(.pchip) {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px;
-    background: var(--paper);
+    max-width: 100%;
+    padding: 3px 3px 3px 10px;
+    background: var(--surface);
     border: var(--bw-thin) solid var(--line);
     border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--shadow-c);
     font-weight: 700;
+    font-size: 0.92rem;
   }
+  /* новое имя — жёлтая точка перед ником */
   .people :global(.pchip--new) {
-    border-style: dashed;
+    background: color-mix(in srgb, var(--yellow) 22%, var(--surface));
+  }
+  .people :global(.pchip--new .pchip__name::before) {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 6px 1px 0;
+    border-radius: 50%;
+    background: var(--orange);
   }
   .people :global(.pchip__name) {
-    padding: 0 6px;
+    padding-right: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .people :global(.pchip__name small) {
-    font: 600 0.7rem var(--f-mono);
-    color: var(--ink-2);
+  .people :global(.pchip__mv) {
+    display: none;
+  }
+  .people :global(.pchip:hover .pchip__mv),
+  .people :global(.pchip:focus-within .pchip__mv) {
+    display: inline-block;
   }
   .people :global(.pchip button) {
-    width: 26px;
-    height: 26px;
+    flex: none;
+    width: 22px;
+    height: 22px;
     border: 0;
     border-radius: 50%;
     background: none;
-    color: var(--ink);
+    color: var(--ink-2);
     font-weight: 800;
+    line-height: 1;
     cursor: pointer;
   }
   .people :global(.pchip button:hover:not(:disabled)) {
@@ -1663,12 +1717,44 @@ name: ${JSON.stringify(out.newModerator.name)}
     font-weight: 700;
     font-size: var(--s1);
   }
-  :global(.etr__port) {
+  /* кто сделал перевод: переключатель «свой / порт» и поля под ним */
+  :global(.etr__who) {
     display: grid;
     gap: 14px;
     padding: 14px;
-    border-left: 4px solid var(--ink);
     background: var(--paper);
+    border: var(--bw-thin) solid var(--line);
+    border-radius: var(--r-tag);
+  }
+  :global(.etr__who:not(.is-port) .if-port),
+  :global(.etr__who.is-port .if-own) {
+    display: none !important;
+  }
+  :global(.seg) {
+    display: inline-flex;
+    justify-self: start;
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-btn);
+    overflow: hidden;
+  }
+  :global(.seg__opt) {
+    padding: 0.45em 0.9em;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: var(--surface);
+  }
+  :global(.seg__opt + .seg__opt) {
+    border-left: var(--bw) solid var(--line);
+  }
+  :global(.seg__opt:has(input:checked)) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  :global(.seg__opt input) {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
   }
   .ed__add {
     justify-self: start;

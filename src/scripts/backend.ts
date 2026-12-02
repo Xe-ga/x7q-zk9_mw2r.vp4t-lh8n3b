@@ -212,8 +212,12 @@ export interface Submission {
   description: string;
   genres: string;
   cover: string; // data:image/jpeg;base64,…
+  original_translators?: string; // для порта: чей перевод
+  original_url?: string; // для порта: ссылка на оригинальный перевод
 }
 export interface SubmissionRow extends Omit<Submission, 'cover'> {
+  original_translators?: string;
+  original_url?: string;
   has_cover?: boolean;
   id: number;
   created_at: string;
@@ -225,12 +229,15 @@ export async function submitTranslation(s: Submission, honeypot: string): Promis
   if (s.game.trim().length < 2 || !s.platform || !s.translators.trim() || !s.publisher.trim() || !s.developer.trim() || !s.year) throw new Error('FIELDS');
   if (!/^https?:\/\//i.test(s.link.trim())) throw new Error('LINK');
   if (!s.cover) throw new Error('COVER');
+  if (s.kind === 'port' && !s.original_translators?.trim()) throw new Error('FIELDS');
   if (!isDemo) {
     await rpc('submit_translation', {
       p_game: s.game, p_platform: s.platform, p_translators: s.translators, p_link: s.link,
       p_publisher: s.publisher, p_developer: s.developer, p_year: s.year, p_cover: s.cover,
       p_kind: s.kind, p_contact: s.contact, p_comment: s.comment,
       p_alt_titles: s.alt_titles, p_description: s.description, p_genres: s.genres, p_hp: honeypot,
+      // поля порта отправляем только для порта — так обычные заявки работают и до update-3.sql
+      ...(s.kind === 'port' ? { p_original_translators: s.original_translators ?? '', p_original_url: s.original_url ?? '' } : {}),
     });
     return;
   }

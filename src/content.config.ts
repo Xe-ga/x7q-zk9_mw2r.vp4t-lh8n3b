@@ -47,8 +47,10 @@ const games = defineCollection({
       platform: z.enum(PLATFORM_SLUGS), // главная платформа: по ней обложка-заглушка и метка на карточке
       platforms: z.array(z.enum(PLATFORM_SLUGS)).default([]), // где ещё выходила игра с этим переводом
       origin: z.enum(['homebrew', 'port']).optional().nullable(), // хоумбрю или неофициальный порт игры
-      publisher: reference('publishers').optional().nullable(),
-      developer: optText,
+      publisher: reference('publishers').optional().nullable(), // главный издатель
+      publishers: z.array(reference('publishers')).default([]), // остальные издатели
+      developer: optText, // главный разработчик
+      developers: z.array(z.string()).default([]), // остальные разработчики
       year: z.number().int().min(1970).max(2100).optional().nullable(),
       genres: z.array(z.string()).default([]), // стандартные из GENRES + свои, добавленные модераторами
       cover: image().optional().nullable(),

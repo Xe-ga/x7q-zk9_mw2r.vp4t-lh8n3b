@@ -12,7 +12,7 @@ import Comments from '../../components/Comments.astro';
 import { frameRatio } from '../../lib/cover';
 import { PLATFORM_BY_SLUG } from '../../data/platforms';
 import { TRANSLATION_TYPES, VERDICTS } from '../../data/taxonomy';
-import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural, gamePlatforms, ORIGINS, noteHtml } from '../../lib/util';
+import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural, gamePlatforms, ORIGINS, noteHtml, gamePublisherIds, gameDevelopers } from '../../lib/util';
 
 export async function getStaticPaths() {
   const games = await getGames();
@@ -25,7 +25,8 @@ const { Content } = await render(game);
 const { translators, publishers, moderators } = await getLookups();
 const platform = PLATFORM_BY_SLUG[d.platform];
 const allPlatforms = gamePlatforms(game).map((s) => PLATFORM_BY_SLUG[s]);
-const publisher = d.publisher ? publishers[d.publisher.id] : null;
+const pubs = gamePublisherIds(game).map((id) => ({ id, name: publishers[id]?.name ?? id }));
+const devs = gameDevelopers(game);
 const many = d.translations.length > 1;
 
 // Переводы — от лучшей рекомендации к худшей
@@ -84,8 +85,8 @@ const one = trs[0];
 
         <dl class="passport">
           <div><dt class="label">{allPlatforms.length > 1 ? 'Платформы' : 'Платформа'}</dt><dd class="passport__plats">{allPlatforms.map((pl) => <a href={u(`/platforms/${pl.slug}/`)} class="passport__plat"><Icon name={pl.slug} platform />{pl.name}</a>)}</dd></div>
-          {publisher && <div><dt class="label">Издатель</dt><dd><a href={u(`/search/?publisher=${d.publisher!.id}`)}>{publisher.name}</a></dd></div>}
-          {d.developer && <div><dt class="label">Разработчик</dt><dd>{d.developer}</dd></div>}
+          {pubs.length > 0 && <div><dt class="label">{pubs.length > 1 ? 'Издатели' : 'Издатель'}</dt><dd class="passport__list">{pubs.map((p) => <a href={u(`/search/?publisher=${p.id}`)}>{p.name}</a>)}</dd></div>}
+          {devs.length > 0 && <div><dt class="label">{devs.length > 1 ? 'Разработчики' : 'Разработчик'}</dt><dd>{devs.join(', ')}</dd></div>}
           {d.year && <div><dt class="label">Год выхода</dt><dd>{d.year}</dd></div>}
           {d.genres.length > 0 && (
             <div><dt class="label">Жанр</dt><dd class="passport__genres">{d.genres.map((g) => <a class="tag" href={u(`/search/?genre=${encodeURIComponent(g)}`)}>{g}</a>)}</dd></div>
@@ -288,6 +289,11 @@ const one = trs[0];
   .passport dd {
     margin: 0;
     font-weight: 600;
+  }
+  .passport__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
   }
   .passport__plats {
     display: flex;

@@ -1,7 +1,7 @@
 // Индекс для поиска: собирается при сборке сайта, браузер скачивает его один раз.
 import type { APIRoute } from 'astro';
 import { getImage } from 'astro:assets';
-import { getGames, getLookups, rankedTranslations, verdictOf, gamePlatforms } from '../lib/util';
+import { getGames, getLookups, rankedTranslations, verdictOf, gamePlatforms, gamePublisherIds, gameDevelopers } from '../lib/util';
 import { frameRatio, fitsFrame } from '../lib/cover';
 
 export const GET: APIRoute = async () => {
@@ -30,7 +30,8 @@ export const GET: APIRoute = async () => {
         tr: [...new Set(d.translations.flatMap((t) => [...t.translators, ...t.porters].map((x) => x.id)))],
         n: d.translations.length,
         pu: d.publisher?.id ?? null,
-        dev: d.developer ?? null,
+        pus: gamePublisherIds(g),
+        dev: gameDevelopers(g).join(', ') || null,
         g: d.genres,
         y: d.year ?? null,
         d: d.date.toISOString().slice(0, 10),

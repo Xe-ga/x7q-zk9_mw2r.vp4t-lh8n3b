@@ -17,7 +17,7 @@ const genres = [
   ...[...usedGenres].filter((x) => !(GENRES as readonly string[]).includes(x)).sort((a, b) => a.localeCompare(b, 'ru')),
 ];
 const trIds = used(games.flatMap((g) => g.data.translations.flatMap((t) => [...t.translators, ...t.porters].map((x) => x.id)))).sort((a, b) => translators[a].name.localeCompare(translators[b].name, 'ru'));
-const pubIds = used(games.flatMap((g) => (g.data.publisher ? [g.data.publisher.id] : []))).sort((a, b) => publishers[a].name.localeCompare(publishers[b].name, 'ru'));
+const pubIds = used(games.flatMap((g) => [...(g.data.publisher ? [g.data.publisher.id] : []), ...(g.data.publishers ?? []).map((p) => p.id)])).sort((a, b) => publishers[a].name.localeCompare(publishers[b].name, 'ru'));
 const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.data.publisher.id]?.name : undefined);
 
 const groups = [
@@ -105,7 +105,7 @@ const groups = [
 
   type Item = {
     id: string; t: string; a: string[]; p: string; ty: string[]; vl: string | null; st: string[]; sn: string | null; pt: boolean; up: boolean; v: (string | null)[]; n: number; tr: string[]; pu: string | null;
-    dev: string | null; g: string[]; y: number | null; d: string; c: string | null; cf: boolean; ar: number; ps?: string[]; o?: string | null;
+    dev: string | null; g: string[]; y: number | null; d: string; c: string | null; cf: boolean; ar: number; ps?: string[]; o?: string | null; pus?: string[];
   };
   type Doc = Item & { fields: { text: string; tri: Set<string>; w: number }[]; acr: string };
 
@@ -132,7 +132,7 @@ const groups = [
   let names = { translators: {} as Record<string, string>, publishers: {} as Record<string, string> };
 
   const value = (it: Item, g: G): string[] =>
-    g === 'type' ? it.ty : g === 'status' ? [...it.st, ...(it.o ? [it.o === 'port' ? 'gameport' : it.o] : [])] : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? it.ps ?? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pu ? [it.pu] : [];
+    g === 'type' ? it.ty : g === 'status' ? [...it.st, ...(it.o ? [it.o === 'port' ? 'gameport' : it.o] : [])] : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? it.ps ?? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pus ?? (it.pu ? [it.pu] : []);
 
   function selected(): Record<G, Set<string>> {
     const s = {} as Record<G, Set<string>>;
@@ -291,7 +291,7 @@ const groups = [
       const f = (text: string, w: number) => ({ text, tri: trigrams(text), w });
       const fields = [f(it.t, 1), ...it.a.map((x) => f(x, 0.95))];
       for (const id of it.tr) if (names.translators[id]) fields.push(f(names.translators[id], 0.85));
-      if (it.pu && names.publishers[it.pu]) fields.push(f(names.publishers[it.pu], 0.8));
+      for (const p of it.pus ?? (it.pu ? [it.pu] : [])) if (names.publishers[p]) fields.push(f(names.publishers[p], 0.8));
       if (it.dev) fields.push(f(it.dev, 0.75));
       const acr = normalize(it.t).split(' ').map((w) => (/^\d+$/.test(w) ? w : w[0])).join('');
       return { ...it, fields, acr };

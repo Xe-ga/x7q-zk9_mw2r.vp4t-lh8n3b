@@ -32,6 +32,13 @@ export function noteHtml(text: string): string {
   });
 }
 
+/** Все издатели игры (id): главный первым. */
+export const gamePublisherIds = (g: Game) =>
+  [...new Set([g.data.publisher?.id, ...(g.data.publishers ?? []).map((p) => p.id)].filter(Boolean) as string[])];
+/** Все разработчики игры: главный первым. */
+export const gameDevelopers = (g: Game) =>
+  [...new Set([g.data.developer, ...(g.data.developers ?? [])].map((d) => d?.trim()).filter(Boolean) as string[])];
+
 /** Все платформы игры: главная первой, потом дополнительные. */
 export const gamePlatforms = (g: Game) => [g.data.platform, ...(g.data.platforms ?? []).filter((p) => p !== g.data.platform)];
 

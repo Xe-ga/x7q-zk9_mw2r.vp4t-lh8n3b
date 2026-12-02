@@ -8,6 +8,7 @@ import { isDemo } from '../scripts/backend';
 import { getCollection } from 'astro:content';
 // подсказки при вводе издателя и разработчика
 const publishers = (await getCollection('publishers')).map((p) => p.data.name).sort((a, b) => a.localeCompare(b, 'ru'));
+const translatorNames = (await getCollection('translators')).map((t) => t.data.name).sort((a, b) => a.localeCompare(b, 'ru'));
 const developers = [...new Set((await getCollection('games')).map((g) => g.data.developer?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'ru'));
 ---
 <Base title="Отправить перевод" description="Сделали русский перевод ретро-игры? Пришлите его — модераторы проверят и добавят в архив.">
@@ -94,8 +95,25 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
           </div>
         </div>
         <div class="sub__row">
-          <label class="label" for="s-tr">Кто переводил *</label>
-          <input class="field" id="s-tr" name="translators" required maxlength="200" placeholder="Ник или ники через запятую — в нужном порядке" />
+          <label class="label" for="s-tr-in"><span class="if-own">Кто переводил *</span><span class="if-port">Кто портировал *</span></label>
+          <div class="names" data-names="translators">
+            <ol class="names__list"></ol>
+            <input class="field" id="s-tr-in" list="dl-trs" maxlength="60" autocomplete="off" placeholder="Только ник — Enter, чтобы добавить. Роли можно описать в комментарии" />
+          </div>
+          <datalist id="dl-trs">{translatorNames.map((n) => <option value={n} />)}</datalist>
+        </div>
+        <div class="sub__port if-port">
+          <div class="sub__row">
+            <label class="label" for="s-otr-in">Кто сделал оригинальный перевод *</label>
+            <div class="names" data-names="original_translators">
+              <ol class="names__list"></ol>
+              <input class="field" id="s-otr-in" list="dl-trs" maxlength="60" autocomplete="off" placeholder="Ник автора — Enter, чтобы добавить" />
+            </div>
+          </div>
+          <div class="sub__row">
+            <label class="label" for="s-ourl">Ссылка на оригинальный перевод</label>
+            <input class="field" id="s-ourl" name="original_url" type="url" maxlength="500" placeholder="https://…" />
+          </div>
         </div>
         <div class="sub__row">
           <label class="label" for="s-link">Ссылка на перевод *</label>
@@ -133,6 +151,45 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
   const pv = document.getElementById('s-cover-pv')!;
   const drop = document.getElementById('s-cover-drop')!;
   let cover = '';
+
+  // ── Ники списком: Enter или запятая добавляют, × убирает ──
+  const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const names: Record<string, string[]> = { translators: [], original_translators: [] };
+  function drawNames(box: HTMLElement) {
+    const key = box.dataset.names!;
+    box.querySelector('.names__list')!.innerHTML = names[key]
+      .map((n, i) => `<li class="nchip">${esc(n)}<button type="button" data-rm="${i}" aria-label="Убрать">×</button></li>`)
+      .join('');
+  }
+  function addName(inp: HTMLInputElement) {
+    const box = inp.closest<HTMLElement>('[data-names]')!;
+    const list = names[box.dataset.names!];
+    for (const n of inp.value.split(',').map((x) => x.replace(/^@/, '').trim()).filter(Boolean))
+      if (!list.some((x) => x.toLowerCase() === n.toLowerCase())) list.push(n);
+    inp.value = '';
+    drawNames(box);
+  }
+  document.querySelectorAll<HTMLElement>('[data-names]').forEach((box) => {
+    const inp = box.querySelector('input')!;
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        addName(inp);
+      }
+    });
+    inp.addEventListener('change', () => addName(inp));
+    box.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-rm]');
+      if (!b) return;
+      names[box.dataset.names!].splice(Number(b.dataset.rm), 1);
+      drawNames(box);
+    });
+  });
+  // «Порт чужого перевода» — показываем поля про оригинальный перевод
+  const kindSel = document.getElementById('s-kind') as HTMLSelectElement;
+  const syncPort = () => form.classList.toggle('is-port', kindSel.value === 'port');
+  kindSel.addEventListener('change', syncPort);
+  syncPort();
 
   async function takeCover(file: File | null | undefined) {
     if (!file) return;
@@ -177,6 +234,8 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
     e.preventDefault();
     const fd = new FormData(form);
     const val = (k: string) => String(fd.get(k) || '').trim();
+    // недописанный ник в поле тоже считаем
+    document.querySelectorAll<HTMLElement>('[data-names] input').forEach((i) => i.value.trim() && addName(i as HTMLInputElement));
     const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     btn.disabled = true;
     msg.className = 'sub__msg';
@@ -184,7 +243,8 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
     try {
       await submitTranslation(
         {
-          game: val('game'), platform: val('platform'), translators: val('translators'), link: val('link'),
+          game: val('game'), platform: val('platform'), translators: names.translators.join(', '), link: val('link'),
+          original_translators: names.original_translators.join(', '), original_url: val('original_url'),
           kind: val('kind'), contact: val('contact'), comment: val('comment'),
           publisher: val('publisher'), developer: val('developer'), year: val('year') ? Number(val('year')) : null,
           alt_titles: val('alt_titles'), description: val('description'), genres: val('genres'), cover,
@@ -192,6 +252,10 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
         val('website'),
       );
       form.reset();
+      names.translators = [];
+      names.original_translators = [];
+      document.querySelectorAll<HTMLElement>('[data-names]').forEach(drawNames);
+      syncPort();
       cover = '';
       pv.innerHTML = '<span class="muted">нет</span>';
       msg.textContent = 'Спасибо! Заявка у модераторов.';
@@ -206,6 +270,58 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
 </script>
 
 <style>
+  .names {
+    display: grid;
+    gap: 8px;
+  }
+  .names__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .names__list:empty {
+    display: none;
+  }
+  .names__list :global(.nchip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 3px 3px 10px;
+    background: var(--surface);
+    border: var(--bw-thin) solid var(--line);
+    border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--shadow-c);
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .names__list :global(.nchip button) {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-2);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .names__list :global(.nchip button:hover) {
+    background: var(--yellow);
+    color: #15130f;
+  }
+  .sub__port {
+    display: grid;
+    gap: 14px;
+    padding: 14px;
+    background: var(--paper);
+    border-left: 4px solid var(--ink);
+  }
+  .sub__form:not(.is-port) .if-port,
+  .sub__form.is-port .if-own {
+    display: none !important;
+  }
   .sub__tr {
     display: block;
     max-width: 40ch;
