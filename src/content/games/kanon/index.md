@@ -16,9 +16,11 @@ translations:
     porters:
       - inspektor-gadzhet
     originalUrl: https://vk.ru/littlebustersvn
-    sourceUrl: https://t.me/gadget_chat0/2150/2169
+    sourceUrl: https://t.me/gadget_chat0/2150/2156
     moderator: puchevachi
-    translatorNote: Перенес перевод от Энтузиасты Team (https://vk.ru/littlebustersvn). Проверена на эмуляторе Eden и на Switch Lite. Меню тоже переведено (не на 100%, но такого и на пк не сделали) Внутри архива README и папка atmosphere.
+    translatorNote: |-
+      Это чисто подгон. Переводом занималась легендарные "Энтузиасты Team".
+      Порт реализован при помощи xclannad. Это не оригинальный ром, а порт с ПК!
 date: 2026-11-30T06:07:24.742Z
 ---
 Снег падает на тихий город, хранящий обещания, которые ты забыл семь лет назад.
