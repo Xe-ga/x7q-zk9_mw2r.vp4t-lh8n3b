@@ -9,7 +9,7 @@ import { getGames, getLookups, u, plural } from '../../lib/util';
 const games = await getGames();
 const { translators, publishers } = await getLookups();
 const used = <T,>(arr: T[]) => [...new Set(arr)];
-const platforms = PLATFORMS.filter((p) => games.some((g) => g.data.platform === p.slug || g.data.platforms.includes(p.slug)));
+const platforms = PLATFORMS.filter((p) => games.some((g) => g.data.platform === p.slug || (g.data.platforms ?? []).includes(p.slug)));
 // стандартные жанры в привычном порядке, потом свои — по алфавиту
 const usedGenres = new Set(games.flatMap((g) => g.data.genres));
 const genres = [
@@ -23,7 +23,7 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
 const groups = [
   { key: 'type', title: 'Перевод', opts: TRANSLATION_TYPE_KEYS.map((k) => ({ v: k, label: TRANSLATION_TYPES[k].label, cls: `tag--${k}` })) },
   { key: 'verdict', title: 'Рекомендация', opts: VERDICT_KEYS.map((k) => ({ v: k, label: VERDICTS[k].label, meter: VERDICTS[k].level })) },
-  { key: 'status', title: 'Состояние', opts: [...STATUS_KEYS.map((k) => ({ v: k, label: STATUSES[k].label, ui: STATUSES[k].icon })), { v: 'updating', label: 'Обновляется', ui: 'refresh' }, { v: 'port', label: 'Порт' }] },
+  { key: 'status', title: 'Состояние', opts: [...STATUS_KEYS.map((k) => ({ v: k, label: STATUSES[k].label, ui: STATUSES[k].icon })), { v: 'updating', label: 'Обновляется', ui: 'refresh' }, { v: 'port', label: 'Порт' }, { v: 'homebrew', label: 'Хоумбрю' }, { v: 'gameport', label: 'Порт игры' }] },
   { key: 'platform', title: 'Платформа', opts: platforms.map((p) => ({ v: p.slug, label: p.short, icon: p.slug, title: p.name })) },
   { key: 'genre', title: 'Жанр', opts: genres.map((x) => ({ v: x, label: x })) },
   { key: 'translator', title: 'Переводчик', opts: trIds.map((id) => ({ v: id, label: translators[id].name })), list: true, find: 'Найти переводчика…' },
@@ -73,7 +73,7 @@ const groups = [
       <section class="results" aria-labelledby="res-h">
         <div class="results__bar">
           <h2 id="res-h" class="results__count" aria-live="polite" data-count>
-            {games.length} {plural(games.length, ['перевод', 'перевода', 'переводов'])}
+            {games.length} {plural(games.length, ['игра', 'игры', 'игр'])}
           </h2>
           <div class="results__tools">
             <button type="button" class="btn btn--sm" data-reset hidden><Icon name="times" />Сбросить</button>
@@ -132,7 +132,7 @@ const groups = [
   let names = { translators: {} as Record<string, string>, publishers: {} as Record<string, string> };
 
   const value = (it: Item, g: G): string[] =>
-    g === 'type' ? it.ty : g === 'status' ? it.st : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? it.ps ?? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pu ? [it.pu] : [];
+    g === 'type' ? it.ty : g === 'status' ? [...it.st, ...(it.o ? [it.o === 'port' ? 'gameport' : it.o] : [])] : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? it.ps ?? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pu ? [it.pu] : [];
 
   function selected(): Record<G, Set<string>> {
     const s = {} as Record<G, Set<string>>;
@@ -256,7 +256,7 @@ const groups = [
 
     grid.innerHTML = res.map((x) => card(x.d)).join('');
     empty.hidden = res.length > 0;
-    countEl.textContent = `${res.length} ${plural(res.length, ['перевод', 'перевода', 'переводов'])}${text ? ` по запросу «${text}»` : ''}`;
+    countEl.textContent = `${res.length} ${plural(res.length, ['игра', 'игры', 'игр'])}${text ? ` по запросу «${text}»` : ''}`;
     const nSel = GROUPS.reduce((a, g) => a + sel[g].size, 0);
     fcount.textContent = nSel ? `· ${nSel}` : '';
     resets[0].hidden = !nSel && !text;
@@ -267,7 +267,7 @@ const groups = [
       if (text) p.set('q', text);
       for (const g of GROUPS) if (sel[g].size) p.set(g, [...sel[g]].join(','));
       if (sortSel.value !== 'rel') p.set('sort', sortSel.value);
-      history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+      history.replaceState(null, '', [...p].length ? `?${p}` : location.pathname);
     }
   }
 
@@ -320,7 +320,7 @@ const groups = [
     }),
   );
   init().catch(() => (countEl.textContent = 'Не удалось загрузить поиск. Обновите страницу.'));
-  if (!new URLSearchParams(location.search).size) q.focus({ preventScroll: true });
+  if (![...new URLSearchParams(location.search)].length) q.focus({ preventScroll: true });
 </script>
 
 <style>

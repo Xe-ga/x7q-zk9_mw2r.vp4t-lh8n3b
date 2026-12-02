@@ -10,7 +10,7 @@ import Avatar from '../../components/Avatar.astro';
 import { getTranslatorsWithWorks } from '../../lib/translators';
 import { PLATFORM_BY_SLUG } from '../../data/platforms';
 import { TRANSLATION_TYPE_KEYS } from '../../data/taxonomy';
-import { u, plural, host, fmtShort } from '../../lib/util';
+import { u, plural, host, fmtShort, gamePlatforms } from '../../lib/util';
 
 export async function getStaticPaths() {
   const list = await getTranslatorsWithWorks();
@@ -76,7 +76,7 @@ const works = [...tr.works].sort((a, b) => b.game.data.date.valueOf() - a.game.d
               <span class="work__cover"><Cover cover={game.data.cover} title={game.data.title} platform={game.data.platform} widths={[120, 200]} sizes="96px" /></span>
               <span class="work__body">
                 <span class="work__title">{game.data.title}</span>
-                <span class="work__meta mono">{PLATFORM_BY_SLUG[game.data.platform].short}{game.data.year && ` · ${game.data.year}`} · {fmtShort(t.date ?? game.data.date)}</span>
+                <span class="work__meta mono">{gamePlatforms(game).map((s) => PLATFORM_BY_SLUG[s].short).join(' · ')}{game.data.year && ` · ${game.data.year}`} · {fmtShort(t.date ?? game.data.date)}</span>
                 <span class="work__tags">
                   {w.role === 'porter' ? <span class="tag tag--port">Порт</span> : <TypeTag type={t.type} />}
                   <VerdictTag verdict={t.verdict} label={t.verdictLabel} note={t.verdictNote} />

@@ -137,7 +137,13 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
       msg.textContent = 'Это не картинка. Подойдут JPG, PNG, WEBP.';
       return;
     }
-    cover = await imageToDataUrl(file, 700, 0.85);
+    try {
+      cover = await imageToDataUrl(file, 700, 0.85);
+    } catch {
+      msg.className = 'sub__msg is-err';
+      msg.textContent = 'Не удалось открыть картинку. Подойдут JPG, PNG, WEBP.';
+      return;
+    }
     pv.innerHTML = `<img src="${cover}" alt="Обложка">`;
     msg.textContent = '';
   }

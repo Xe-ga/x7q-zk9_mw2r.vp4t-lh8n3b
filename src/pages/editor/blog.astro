@@ -17,7 +17,7 @@ const DATA = { base: import.meta.env.BASE_URL, repo: REPO, sources, posts };
 ---
 <Base title="Редактор блога" noindex>
   <div class="wrap ed" id="ed">
-    <script type="application/json" id="ed-data" set:html={JSON.stringify(DATA)} />
+    <script type="application/json" id="ed-data" set:html={JSON.stringify(DATA).replace(/</g, '\\u003c')} />
 
     <header class="ed__head">
       <div>

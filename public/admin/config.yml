@@ -59,6 +59,20 @@ collections:
           - { label: 'PC Engine / TurboGrafx-16', value: pce }
           - { label: 'NEC PC-98', value: pc98 }
           - { label: 'Windows 95', value: win95 }
+      - name: platforms
+        label: Ещё платформы
+        widget: select
+        multiple: true
+        required: false
+        hint: 'Где ещё выходила игра с этим переводом'
+        options: [gb, gba, nds, 3ds, nes, snes, n64, psp, vita, ps1, megadrive, segacd, dreamcast, pce, pc98, win95]
+      - name: origin
+        label: Что за игра
+        widget: select
+        required: false
+        options:
+          - { label: 'Хоумбрю', value: homebrew }
+          - { label: 'Неофициальный порт', value: port }
       - name: publisher
         label: Издатель
         widget: relation
@@ -129,7 +143,7 @@ collections:
             options:
               - { label: '■■■■ Отлично — рекомендуем', value: great }
               - { label: '■■■□ Хорошо — мелкие огрехи не мешают', value: good }
-              - { label: '■■□□ Играбельно — есть косяки, но в целом не плохо', value: ok }
+              - { label: '■■□□ Играбельно — есть косяки, но в целом неплохо', value: ok }
               - { label: '■□□□ Терпимо — играть можно, но тяжело', value: no }
               - { label: '□□□□ Не проверено', value: untested }
           - { name: verdictLabel, label: Своё название рекомендации, widget: string, required: false, hint: 'Необязательно. Например, для ■□□□: «Через боль», «На любителя», «Только для фанатов». Пусто — стандартное название. Уровень (квадратики и сортировка) остаётся тот же' }
@@ -157,7 +171,9 @@ collections:
             hint: 'Только для порта: кто переносил перевод'
           - { name: originalUrl, label: Ссылка на оригинальный перевод, widget: string, required: false, hint: 'Только для порта' }
           - { name: sourceUrl, label: Ссылка на ресурс переводчика, widget: string, required: false, hint: 'Сайт, форум или канал переводчика, где лежит перевод. Будет главной кнопкой «Скачать у переводчика»' }
-          - { name: download, label: Ссылка на пост в нашем Telegram-канале, widget: string, required: false, hint: 'Нужна хотя бы одна из двух ссылок' }
+          - { name: download, label: Ссылка на пост в нашем Telegram-канале, widget: string, required: false, hint: 'Нужна хотя бы одна из трёх ссылок: ресурс переводчика, Telegram или архив' }
+          - { name: archiveUrl, label: Ссылка на архив, widget: string, required: false, hint: 'Ещё одна кнопка скачивания' }
+          - { name: archiveLabel, label: Надпись на кнопке архива, widget: string, required: false, hint: 'Пусто — «Скачать с архива»' }
           - name: moderator
             label: Модератор
             widget: relation
@@ -210,6 +226,7 @@ collections:
       - { name: name, label: Имя или ник, widget: string }
       - { name: url, label: Ссылка (Telegram, сайт…), widget: string, required: false }
       - { name: avatar, label: Аватар, widget: image, required: false, hint: 'Квадратная картинка. Нет — будут инициалы' }
+      - { name: bio, label: О себе, widget: text, required: false }
 
   - name: moderators
     label: Модераторы

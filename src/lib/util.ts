@@ -21,7 +21,7 @@ export async function getGames(): Promise<Game[]> {
 }
 
 /** Все платформы игры: главная первой, потом дополнительные. */
-export const gamePlatforms = (g: Game) => [g.data.platform, ...g.data.platforms.filter((p) => p !== g.data.platform)];
+export const gamePlatforms = (g: Game) => [g.data.platform, ...(g.data.platforms ?? []).filter((p) => p !== g.data.platform)];
 
 /** Метка происхождения игры: хоумбрю или неофициальный порт. */
 export const ORIGINS = {

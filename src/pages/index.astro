@@ -7,7 +7,7 @@ import VerdictTag from '../components/VerdictTag.astro';
 import Icon from '../components/Icon.astro';
 import { PLATFORMS, PLATFORM_BY_SLUG } from '../data/platforms';
 import { TRANSLATION_TYPE_KEYS } from '../data/taxonomy';
-import { getGames, getPosts, getLookups, u, fmtDate, fmtShort, excerpt, rankedTranslations, gamePlatforms } from '../lib/util';
+import { getGames, getPosts, getLookups, u, fmtDate, fmtShort, excerpt, rankedTranslations, gamePlatforms, plural } from '../lib/util';
 import { frameRatio } from '../lib/cover';
 
 const games = await getGames();
@@ -106,10 +106,10 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
         </a>
         <div class="feat__body">
           <div class="feat__tags">
-            <span class="tag tag--plat"><Icon name={featured.data.platform} platform />{PLATFORM_BY_SLUG[featured.data.platform].short}</span>
+            <span class="tag tag--plat"><Icon name={featured.data.platform} platform />{gamePlatforms(featured).map((s) => PLATFORM_BY_SLUG[s].short).join(' · ')}</span>
             {featBest && <TypeTag type={featBest.type} />}
             {featBest && <VerdictTag verdict={featBest.verdict} label={featBest.verdictLabel} note={featBest.verdictNote} />}
-            {featured.data.translations.length > 1 && <span class="label muted">+{featured.data.translations.length - 1} перевод</span>}
+            {featured.data.translations.length > 1 && <span class="label muted">+{featured.data.translations.length - 1} {plural(featured.data.translations.length - 1, ['перевод', 'перевода', 'переводов'])}</span>}
             <span class="label muted">{fmtShort(featured.data.date)}</span>
           </div>
           <h3 class="feat__title"><a href={u(`/games/${featured.id}/`)}>{featured.data.title}</a></h3>
@@ -176,14 +176,14 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
       const h = Math.round(m / 60);
       if (h < 24) return `${h} ч назад`;
       const d = Math.round(h / 24);
-      return d === 1 ? 'вчера' : `${d} дн назад`;
+      return d === 1 ? 'вчера' : `${d} дн. назад`;
     };
     const target = (game: string) => {
       if (game.startsWith('translator--')) {
         const id = game.slice(12);
-        return N.tr?.[id] ? { name: N.tr[id], url: `${base}/translators/${id}/`, who: 'переводчика' } : null;
+        return N.tr?.[id] ? { name: N.tr[id], url: `${base}/translators/${id}/`, tr: true } : null;
       }
-      return N.games?.[game] ? { name: N.games[game], url: `${base}/games/${game}/`, who: '' } : null;
+      return N.games?.[game] ? { name: N.games[game], url: `${base}/games/${game}/`, tr: false } : null;
     };
     const RATE: Record<string, [string, string]> = { '1': ['up', 'хорошо'], '0': ['mid', 'средне'], '-1': ['down', 'плохо'] };
     const icon = (n: string) => `<span class="ico" style="--src:url('${base}/icons/ui/${n}.svg')" aria-hidden="true"></span>`;
@@ -193,16 +193,17 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
           .map((it) => {
             const t = target(it.game);
             if (!t) return '';
-            const link = `<a href="${t.url}">${t.who ? `${t.who} ` : ''}${esc(t.name)}</a>`;
+            // «оценка переводчику X» / «комментарий о переводчике X»; у игр — просто название
+            const link = (who: string) => `<a href="${t.url}">${t.tr ? `${who} ` : ''}${esc(t.name)}</a>`;
             if (it.kind === 'rate') {
               const [cls, word] = RATE[String(it.value)] ?? RATE['0'];
               const ic = cls === 'up' ? 'thumbsup' : cls === 'down' ? 'thumbsdown' : 'face-thinking';
-              return `<li class="act act--${cls}">${icon(ic)}<span>Оценка «${word}» — ${link}</span><time>${ago(it.at)}</time></li>`;
+              return `<li class="act act--${cls}">${icon(ic)}<span>Оценка «${word}» — ${link('переводчику')}</span><time>${ago(it.at)}</time></li>`;
             }
-            return `<li class="act act--c">${icon('comment')}<span><b>${esc(it.author || 'Аноним')}</b> о ${link}: <q>${esc(it.body || '')}</q></span><time>${ago(it.at)}</time></li>`;
+            return `<li class="act act--c">${icon('comment')}<span><b>${esc(it.author || 'Аноним')}</b> о ${link('переводчике')}: <q>${esc(it.body || '')}</q></span><time>${ago(it.at)}</time></li>`;
           })
           .filter(Boolean);
-        actList.innerHTML = rows.length ? rows.join('') : `<li class="muted">${isDemo ? 'Лента появится, когда подключена база.' : 'Пока тихо. Оцените перевод или оставьте комментарий — и вы будете первым.'}</li>`;
+        actList.innerHTML = rows.length ? rows.join('') : `<li class="muted">${isDemo ? 'Лента появится, когда будет подключена база.' : 'Пока тихо. Оцените перевод или оставьте комментарий — и вы будете первым.'}</li>`;
       })
       .catch(() => (actList.innerHTML = '<li class="muted">Лента временно недоступна.</li>'));
   }

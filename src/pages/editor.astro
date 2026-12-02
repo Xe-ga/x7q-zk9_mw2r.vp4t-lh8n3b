@@ -43,6 +43,7 @@ const DATA = {
   gaps: GAPS,
   translators,
   publishers,
+  developers,
   moderators,
   sources,
   coverUrls,
@@ -50,7 +51,7 @@ const DATA = {
 ---
 <Base title="Редактор карточки" noindex>
   <div class="wrap ed" id="ed">
-    <script type="application/json" id="ed-data" set:html={JSON.stringify(DATA)} />
+    <script type="application/json" id="ed-data" set:html={JSON.stringify(DATA).replace(/</g, '\\u003c')} />
 
     <header class="ed__head">
       <div>
@@ -78,7 +79,7 @@ const DATA = {
             <label class="label" for="f-alt">Другие названия</label>
             <textarea class="field f--short" id="f-alt" name="altTitles" placeholder="По одному в строке: японское, европейское… По ним тоже ищут"></textarea>
           </div>
-          <div class="f2">
+          <div class="f3">
             <div class="f">
               <label class="label" for="f-platform">Платформа</label>
               <select class="field" id="f-platform" name="platform" required>
@@ -88,33 +89,31 @@ const DATA = {
             </div>
             <div class="f">
               <label class="label" for="f-year">Год выхода</label>
-              <input class="field" id="f-year" name="year" type="number" min="1970" max="2100" inputmode="numeric" />
+              <input class="field" id="f-year" name="year" type="number" min="1970" max="2100" inputmode="numeric" placeholder="1995" />
+            </div>
+            <div class="f">
+              <label class="label" for="f-origin">Что за игра</label>
+              <select class="field" id="f-origin" name="origin">
+                <option value="">Обычная</option>
+                <option value="homebrew">Хоумбрю</option>
+                <option value="port">Неофициальный порт</option>
+              </select>
             </div>
           </div>
-          <div class="f">
-            <span class="label">Ещё платформы<span class="optstar" tabindex="0" data-tip="Если игра с этим переводом есть и на других приставках">*</span></span>
-            <div class="chips chips--plats">
-              {PLATFORMS.map((p) => <label class="chip"><input type="checkbox" name="platforms" value={p.slug} />{p.short}</label>)}
-            </div>
-          </div>
-          <div class="f">
-            <span class="label">Что за игра</span>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="origin" value="" checked />Обычная</label>
-              <label class="chip"><input type="radio" name="origin" value="homebrew" />Хоумбрю</label>
-              <label class="chip"><input type="radio" name="origin" value="port" />Неофициальный порт игры</label>
+          <div class="f f--plats">
+            <button type="button" class="link-btn" id="plats-toggle">+ Игра есть и на других платформах</button>
+            <div class="chips chips--plats" id="plats-box" hidden>
+              {PLATFORMS.map((p) => <label class="chip chip--sm"><input type="checkbox" name="platforms" value={p.slug} />{p.short}</label>)}
             </div>
           </div>
           <div class="f2">
             <div class="f">
               <label class="label" for="f-pub">Издатель</label>
-              <input class="field" id="f-pub" name="publisher" list="dl-pubs" placeholder="Начните вводить — появятся подсказки" />
-              <datalist id="dl-pubs">{publishers.map((p) => <option value={p.name} />)}</datalist>
+              <input class="field" id="f-pub" name="publisher" data-suggest="publishers" autocomplete="off" placeholder="Начните вводить название" />
             </div>
             <div class="f">
               <label class="label" for="f-dev">Разработчик</label>
-              <input class="field" id="f-dev" name="developer" list="dl-devs" placeholder="Начните вводить — появятся подсказки" />
-              <datalist id="dl-devs">{developers.map((d) => <option value={d} />)}</datalist>
+              <input class="field" id="f-dev" name="developer" data-suggest="developers" autocomplete="off" placeholder="Начните вводить название" />
             </div>
           </div>
           <div class="f">
@@ -183,21 +182,9 @@ const DATA = {
       </aside>
     </div>
 
-    <!-- Обрезка обложки -->
-    <dialog class="crop panel" id="crop" aria-labelledby="crop-h">
-      <h2 class="crop__h" id="crop-h">Обрезать обложку</h2>
-      <p class="hint">Перетащите картинку мышкой или пальцем, приблизьте ползунком или колёсиком. Рамка квадратная, как обложка на сайте. «Без обрезки» — картинка встанет целиком, а поля заполнит её размытая копия.</p>
-      <div class="crop__stage" id="crop-stage"><img id="crop-img" alt="" draggable="false" /></div>
-      <label class="crop__zoom"><span class="label">Масштаб</span><input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" /></label>
-      <div class="crop__btns">
-        <button type="button" class="btn btn--primary" id="crop-ok">Готово</button>
-        <button type="button" class="btn" id="crop-full" title="Картинка встанет целиком, поля заполнит её размытая копия">Без обрезки</button>
-        <button type="button" class="link-btn" id="crop-cancel">Отмена</button>
-      </div>
-    </dialog>
 
-    <!-- Подсказки для полей «Переводчики» и «Портировщики» -->
-    <datalist id="dl-translators">{translators.map((t) => <option value={t.name} />)}</datalist>
+    <!-- Выпадающий список подсказок для издателя, разработчика и переводчиков -->
+    <ul class="sugg" id="sugg" role="listbox" hidden></ul>
 
     <!-- Шаблон одного перевода -->
     <template id="tr-tpl">
@@ -230,11 +217,11 @@ const DATA = {
         </div>
         <div class="f2">
           <div class="f">
-            <label class="label">Своё название рекомендации<span class="optstar" tabindex="0" data-tip="Необязательно — можно оставить пустым">*</span></label>
+            <label class="label">Своё название рекомендации<span class="optstar" tabindex="0" data-tip="Необязательно — можно оставить пустым">?</span></label>
             <input class="field" data-f="verdictLabel" placeholder="Например: Через боль" />
           </div>
           <div class="f">
-            <label class="label">Почему такая рекомендация<span class="optstar" tabindex="0" data-tip="Необязательно — можно оставить пустым">*</span></label>
+            <label class="label">Почему такая рекомендация<span class="optstar" tabindex="0" data-tip="Необязательно — можно оставить пустым">?</span></label>
             <input class="field" data-f="verdictNote" placeholder="Одна-две фразы своими словами" />
           </div>
         </div>
@@ -268,7 +255,7 @@ const DATA = {
           <span class="label">Переводчики</span>
           <div class="people" data-people="translators">
             <ol class="people__list" data-people-list></ol>
-            <input class="field" list="dl-translators" data-people-input placeholder="Начните вводить ник и выберите подсказку. Нет в списке — допишите и нажмите Enter" />
+            <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Начните вводить ник и выберите подсказку. Нет в списке — допишите и нажмите Enter" />
           </div>
           <p class="hint">Порядок — как на сайте, стрелками ← → можно поменять. Новый переводчик после сохранения получит свою страницу.</p>
         </div>
@@ -279,7 +266,7 @@ const DATA = {
             <span class="label">Портировщики</span>
             <div class="people" data-people="porters">
               <ol class="people__list" data-people-list></ol>
-              <input class="field" list="dl-translators" data-people-input placeholder="Начните вводить ник и выберите подсказку или нажмите Enter" />
+              <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Начните вводить ник и выберите подсказку или нажмите Enter" />
             </div>
           </div>
           <div class="f">
@@ -336,7 +323,7 @@ const DATA = {
 <script>
   import { parse as parseYaml, stringify as toYaml } from 'yaml';
   import { hasRepo, ghToken, whoAmI, readFile, writeFile, fileSha, GhError } from '../scripts/github';
-  import { modAuth } from '../scripts/backend';
+  import { modAuth, setTranslatorEditState } from '../scripts/backend';
   import { translit } from '../scripts/trigram';
 
   type Tr = Record<string, any>;
@@ -359,6 +346,7 @@ const DATA = {
   let origFrontmatter: Record<string, any> = {};
   let newCover: { blob: Blob; ext: string; url: string } | null = null;
   let dirty = false;
+  let pendingTrEdit: number | null = null; // id правки переводчика, внесённой в анкету
   let trCounter = 0;
 
   // ───────── Текущий модератор (вошёл ключом на /moderator/) ─────────
@@ -475,6 +463,86 @@ const DATA = {
     }
     ($('[data-port-box]', el) as HTMLElement).hidden = !t.port;
   }
+  // ── Подсказки при вводе: свой выпадающий список (браузерный выглядит чужеродно) ──
+  const sugg = $('#sugg');
+  let suggFor: HTMLInputElement | null = null;
+  let suggItems: string[] = [];
+  let suggActive = -1;
+  const suggSource = (kind: string): string[] =>
+    kind === 'publishers' ? D.publishers.map((x: any) => x.name) : kind === 'developers' ? D.developers : D.translators.map((x: any) => x.name);
+  function suggPlace() {
+    if (!suggFor) return;
+    const rc = suggFor.getBoundingClientRect();
+    sugg.style.left = `${rc.left}px`;
+    sugg.style.top = `${rc.bottom + 4}px`;
+    sugg.style.width = `${rc.width}px`;
+  }
+  function suggClose() {
+    sugg.hidden = true;
+    suggFor = null;
+    suggActive = -1;
+  }
+  function suggShow(inp: HTMLInputElement) {
+    const q = inp.value.trim().toLowerCase();
+    const qs = [q, translit(q)];
+    const all = suggSource(inp.dataset.suggest!);
+    suggItems = q
+      ? all.filter((n) => qs.some((x) => n.toLowerCase().includes(x))).sort((a, b) => +!a.toLowerCase().startsWith(q) - +!b.toLowerCase().startsWith(q)).slice(0, 8)
+      : all.slice(0, 8);
+    if (!suggItems.length || (suggItems.length === 1 && suggItems[0].toLowerCase() === q)) return suggClose();
+    suggFor = inp;
+    suggActive = -1;
+    sugg.innerHTML = suggItems.map((n, i) => `<li role="option" data-i="${i}">${esc(n)}</li>`).join('');
+    sugg.hidden = false;
+    suggPlace();
+  }
+  function suggPick(i: number) {
+    const inp = suggFor;
+    if (!inp) return;
+    inp.value = suggItems[i];
+    suggClose();
+    if (inp.matches('[data-people-input]')) addPersonFromInput(inp);
+    else changed();
+  }
+  form.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.dataset?.suggest) suggShow(t);
+  });
+  form.addEventListener('focusin', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.dataset?.suggest) suggShow(t);
+  });
+  form.addEventListener('focusout', () => setTimeout(() => !sugg.matches(':hover') && suggClose(), 120));
+  form.addEventListener('keydown', (e) => {
+    if (sugg.hidden || e.target !== suggFor) return;
+    const n = suggItems.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      suggActive = (suggActive + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+      $$('li', sugg).forEach((li, i) => li.classList.toggle('is-active', i === suggActive));
+    } else if (e.key === 'Enter' && suggActive >= 0) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      suggPick(suggActive);
+    } else if (e.key === 'Escape') suggClose();
+  }, true);
+  sugg.addEventListener('mousedown', (e) => {
+    const li = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
+    if (li) {
+      e.preventDefault();
+      suggPick(Number(li.dataset.i));
+    }
+  });
+  addEventListener('scroll', suggPlace, true);
+  addEventListener('resize', suggPlace);
+
+  // ── Ещё платформы: спрятаны, пока не нужны ──
+  function openPlats() {
+    $('#plats-box').hidden = false;
+    $('#plats-toggle').hidden = true;
+  }
+  $('#plats-toggle').addEventListener('click', openPlats);
+
   // ── Переводчики и портировщики: упорядоченный список ──
   // элемент списка — id известного переводчика или «new:Ник» для нового
   const personName = (tok: string) => (tok.startsWith('new:') ? tok.slice(4) : nameOf(D.translators, tok));
@@ -644,7 +712,8 @@ const DATA = {
     set('altTitles', (fm.altTitles ?? []).join('\n'));
     set('platform', fm.platform);
     $$<HTMLInputElement>('input[name=platforms]').forEach((i) => (i.checked = (fm.platforms ?? []).includes(i.value)));
-    $$<HTMLInputElement>('input[name=origin]').forEach((i) => (i.checked = i.value === (fm.origin ?? '')));
+    set('origin', fm.origin ?? '');
+    if ((fm.platforms ?? []).length) openPlats();
     set('year', fm.year);
     set('publisher', fm.publisher ? nameOf(D.publishers, fm.publisher) : '');
     set('developer', fm.developer);
@@ -696,7 +765,10 @@ const DATA = {
     const c = document.createElement('canvas');
     c.width = Math.round(img.width * k);
     c.height = Math.round(img.height * k);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#fff'; // прозрачный фон PNG в JPEG иначе станет чёрным
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
     const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.9));
     return { blob, ext: 'jpg' };
   }
@@ -707,90 +779,11 @@ const DATA = {
     changed();
   }
 
-  // ── Обрезка: квадратная рамка, картинку двигают и приближают ──
-  const crop = $<HTMLDialogElement>('#crop');
-  const stage = $('#crop-stage');
-  const cimg = $<HTMLImageElement>('#crop-img');
-  const zoomIn = $<HTMLInputElement>('#crop-zoom');
-  let cropFile: File | null = null;
-  let cv = { w: 0, h: 0, base: 1, zoom: 1, x: 0, y: 0 }; // x, y — левый верхний угол картинки в рамке
-
-  const scale = () => cv.base * cv.zoom;
-  function clampCrop() {
-    const W = stage.clientWidth, H = stage.clientHeight, s = scale();
-    cv.x = Math.min(0, Math.max(W - cv.w * s, cv.x));
-    cv.y = Math.min(0, Math.max(H - cv.h * s, cv.y));
-    cimg.style.transform = `translate(${cv.x}px, ${cv.y}px) scale(${s})`;
-  }
-  function zoomTo(z: number, cx = stage.clientWidth / 2, cy = stage.clientHeight / 2) {
-    const before = scale();
-    cv.zoom = Math.min(4, Math.max(1, z));
-    const k = scale() / before;
-    cv.x = cx - (cx - cv.x) * k;
-    cv.y = cy - (cy - cv.y) * k;
-    zoomIn.value = String(cv.zoom);
-    clampCrop();
-  }
-  function openCrop(file: File) {
-    cropFile = file;
-    const url = URL.createObjectURL(file);
-    cimg.onload = () => {
-      crop.showModal();
-      const W = stage.clientWidth, H = stage.clientHeight;
-      cv = { w: cimg.naturalWidth, h: cimg.naturalHeight, base: Math.max(W / cimg.naturalWidth, H / cimg.naturalHeight), zoom: 1, x: 0, y: 0 };
-      // по центру, как сайт показал бы без обрезки
-      cv.x = (W - cv.w * cv.base) / 2;
-      cv.y = (H - cv.h * cv.base) / 2;
-      zoomIn.value = '1';
-      clampCrop();
-    };
-    cimg.src = url;
-  }
-  let drag: { id: number; sx: number; sy: number; x: number; y: number } | null = null;
-  stage.addEventListener('pointerdown', (e) => {
-    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: cv.x, y: cv.y };
-    stage.setPointerCapture(e.pointerId);
-  });
-  stage.addEventListener('pointermove', (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
-    cv.x = drag.x + e.clientX - drag.sx;
-    cv.y = drag.y + e.clientY - drag.sy;
-    clampCrop();
-  });
-  stage.addEventListener('pointerup', () => (drag = null));
-  stage.addEventListener('pointercancel', () => (drag = null));
-  stage.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const r = stage.getBoundingClientRect();
-    zoomTo(cv.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top);
-  }, { passive: false });
-  zoomIn.addEventListener('input', () => zoomTo(Number(zoomIn.value)));
-  function closeCrop() {
-    crop.close();
-    URL.revokeObjectURL(cimg.src);
-    $<HTMLInputElement>('#f-cover').value = '';
-  }
-  $('#crop-ok').addEventListener('click', async () => {
-    const s = scale();
-    const c = document.createElement('canvas');
-    c.width = 1000;
-    c.height = 1000;
-    c.getContext('2d')!.drawImage(cimg, -cv.x / s, -cv.y / s, stage.clientWidth / s, stage.clientHeight / s, 0, 0, 1000, 1000);
-    const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.9));
-    setCover(blob, 'jpg');
-    closeCrop();
-  });
-  $('#crop-full').addEventListener('click', async () => {
-    const { blob, ext } = await shrinkImage(cropFile!);
-    setCover(blob, ext);
-    closeCrop();
-  });
-  $('#crop-cancel').addEventListener('click', closeCrop);
-  crop.addEventListener('cancel', () => URL.revokeObjectURL(cimg.src));
 
   $<HTMLInputElement>('#f-cover').addEventListener('change', (e) => {
     const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) openCrop(file);
+    takeImage(file);
+    (e.target as HTMLInputElement).value = '';
   });
 
   // ── Вставка из буфера (Ctrl+V) и перетаскивание картинки ──
@@ -807,12 +800,11 @@ const DATA = {
       return true;
     }
     coverProblem('');
-    $('#f-cover-drop').scrollIntoView({ block: 'center' });
-    openCrop(file);
+    // картинка встаёт как есть — сайт только уменьшает её
+    shrinkImage(file).then(({ blob, ext }) => setCover(blob, ext));
     return true;
   }
   document.addEventListener('paste', (e) => {
-    if (crop.open) return;
     const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'));
     if (file) {
       e.preventDefault();
@@ -1046,6 +1038,11 @@ name: ${JSON.stringify(out.newModerator.name)}
       editingId = id;
       editingSha = (await fileSha(`${dir}/index.md`)) ?? null;
       history.replaceState(null, '', `?game=${id}`);
+      // правка от переводчика попала на сайт — отмечаем её принятой
+      if (pendingTrEdit) {
+        setTranslatorEditState(pendingTrEdit, 'accepted').catch(() => {});
+        pendingTrEdit = null;
+      }
       say(`<b>Сохранено.</b> Сайт обновится через 1–2 минуты: <a href="${base}/games/${id}/">${esc(out.title)}</a>.${isNew ? ' Теперь эта страница — правка этой карточки.' : ''}`, 'ok');
       try { localStorage.removeItem('rp_editor_draft'); } catch {}
     } catch (err) {
@@ -1088,11 +1085,6 @@ name: ${JSON.stringify(out.newModerator.name)}
       addPersonFromInput(t);
     }
   });
-  form.addEventListener('change', (e) => {
-    const t = e.target as HTMLInputElement;
-    // выбрали подсказку из списка — сразу добавляем
-    if (t.matches('[data-people-input]') && D.translators.some((x: any) => x.name.toLowerCase() === t.value.trim().toLowerCase())) addPersonFromInput(t);
-  }, true);
   form.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mv], [data-rm]');
     if (!b) return;
@@ -1194,13 +1186,19 @@ name: ${JSON.stringify(out.newModerator.name)}
       if (new URLSearchParams(location.search).get('tredit')) {
         let ed: any = null;
         try { ed = JSON.parse(localStorage.getItem('rp_tr_edit') || 'null'); localStorage.removeItem('rp_tr_edit'); } catch {}
-        const el = ed && $$('.etr', trs).find((x) => {
+        const has = (x: HTMLElement) => {
           const t = readTranslation(x);
           return [...(t.translators ?? []), ...(t.porters ?? [])].includes(ed.translator);
-        });
+        };
+        const all = $$('.etr', trs);
+        // сначала тот перевод, который переводчик правил (по номеру), иначе — первый с его участием
+        const byIdx = ed && Number.isInteger(ed.payload?._idx) ? all[ed.payload._idx] : null;
+        const el = ed && (byIdx && has(byIdx) ? byIdx : all.find(has));
         if (el) {
-          const t = { ...readTranslation(el), ...ed.payload };
-          if (ed.payload.version && !ed.payload.statusNote) t.statusNote = `версия перевода ${ed.payload.version}`;
+          const { _idx, version, ...changes } = ed.payload;
+          const t = { ...readTranslation(el), ...changes };
+          if (version && !changes.statusNote) t.statusNote = t.statusNote ? `${t.statusNote} (версия ${version})` : `версия перевода ${version}`;
+          pendingTrEdit = ed.id;
           fillTranslation(el, t);
           el.scrollIntoView({ block: 'start' });
           say(`Правка от переводчика внесена в анкету — проверьте и нажмите «Сохранить».`);
@@ -1323,6 +1321,44 @@ name: ${JSON.stringify(out.newModerator.name)}
     display: grid;
     gap: 6px;
     min-width: 0;
+  }
+  .f3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .f--plats {
+    margin-top: -6px;
+  }
+  .chips--plats :global(.chip--sm),
+  .chip--sm {
+    padding: 0.25em 0.6em;
+    font-size: 0.85rem;
+  }
+  /* выпадающие подсказки */
+  .sugg {
+    position: fixed;
+    z-index: 60;
+    max-height: 280px;
+    overflow: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--surface);
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-tag);
+    box-shadow: var(--sh);
+  }
+  .sugg :global(li) {
+    padding: 0.45em 0.7em;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sugg :global(li:hover),
+  .sugg :global(li.is-active) {
+    background: var(--yellow);
+    color: #15130f;
   }
   .f2 {
     display: grid;
@@ -1601,60 +1637,6 @@ name: ${JSON.stringify(out.newModerator.name)}
     justify-self: start;
   }
 
-  /* окно обрезки */
-  .crop {
-    width: min(420px, calc(100vw - 24px));
-    padding: 1.2rem;
-    color: var(--ink);
-    box-shadow: var(--sh-lg);
-  }
-  .crop::backdrop {
-    background: rgba(21, 19, 15, 0.6);
-  }
-  .crop__h {
-    font-size: var(--s1);
-    margin-bottom: 0.4rem;
-  }
-  .crop__stage {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1;
-    margin: 0.9rem 0;
-    overflow: hidden;
-    border: var(--bw) solid var(--line);
-    border-radius: var(--r-card);
-    background: var(--paper-2);
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-  }
-  .crop__stage:active {
-    cursor: grabbing;
-  }
-  .crop__stage img {
-    position: absolute;
-    left: 0;
-    top: 0;
-    max-width: none;
-    transform-origin: 0 0;
-    pointer-events: none;
-  }
-  .crop__zoom {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 12px;
-  }
-  .crop__zoom input {
-    accent-color: #15130f;
-  }
-  .crop__btns {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin-top: 1rem;
-  }
 
   /* перевод в анкете */
   #trs {
@@ -1895,6 +1877,12 @@ name: ${JSON.stringify(out.newModerator.name)}
     }
   }
   @media (max-width: 560px) {
+    .f3 {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .f3 > :first-child {
+      grid-column: 1 / -1;
+    }
     .f2 {
       grid-template-columns: minmax(0, 1fr);
     }

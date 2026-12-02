@@ -10,7 +10,7 @@ import VerdictTag from '../../components/VerdictTag.astro';
 import Icon from '../../components/Icon.astro';
 import { PLATFORM_BY_SLUG } from '../../data/platforms';
 import { VERDICT_KEYS } from '../../data/taxonomy';
-import { getGames, u, plural, host, verdictOf } from '../../lib/util';
+import { getGames, u, plural, host, verdictOf, gamePlatforms } from '../../lib/util';
 
 export async function getStaticPaths() {
   const mods = await getCollection('moderators');
@@ -66,7 +66,7 @@ const n = checked.length;
                 <span class="work__cover"><Cover cover={game.data.cover} title={game.data.title} platform={game.data.platform} widths={[120, 200]} sizes="84px" /></span>
                 <span class="work__body">
                   <span class="work__title">{game.data.title}</span>
-                  <span class="work__meta mono">{PLATFORM_BY_SLUG[game.data.platform].short}{game.data.year && ` · ${game.data.year}`}</span>
+                  <span class="work__meta mono">{gamePlatforms(game).map((s) => PLATFORM_BY_SLUG[s].short).join(' · ')}{game.data.year && ` · ${game.data.year}`}</span>
                   <span class="work__tags">
                     {t.port && <span class="tag tag--port">Порт</span>}
                     <TypeTag type={t.type} />

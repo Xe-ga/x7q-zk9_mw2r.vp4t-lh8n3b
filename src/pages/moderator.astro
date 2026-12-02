@@ -92,7 +92,7 @@ const names = JSON.stringify({ tr: Object.fromEntries(translators.map((t) => [t.
 
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   const KIND: Record<string, string> = { manual: 'Ручной', 'ai-edited': 'Нейросеть + правки', ai: 'Нейросетевой', port: 'Порт' };
-  const STATE: Record<string, string> = { new: 'Новая', accepted: 'Принят', rejected: 'Отклонён' };
+  const STATE: Record<string, string> = { new: 'Новая', accepted: 'Принята', rejected: 'Отклонена' };
   const PLAT: Record<string, string> = JSON.parse(inbox.dataset.plats || '{}');
   const dtf = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
@@ -148,6 +148,7 @@ const names = JSON.stringify({ tr: Object.fromEntries(translators.map((t) => [t.
     trList.innerHTML = shown
       .map((r) => {
         const fields = Object.entries(r.payload)
+          .filter(([k]) => !k.startsWith('_'))
           .map(([k, v]) => `<li><span class="muted">${esc(FIELD[k] ?? k)}:</span> ${esc(typeof v === 'boolean' ? (v ? 'да' : 'нет') : String(v))}</li>`)
           .join('');
         const what = r.kind === 'profile' ? 'Страница переводчика' : `Перевод: ${esc(NAMES.games?.[r.game!] ?? r.game ?? '')}`;
@@ -203,7 +204,7 @@ const names = JSON.stringify({ tr: Object.fromEntries(translators.map((t) => [t.
         await setTranslatorEditState(id, 'accepted');
         alert('Страница переводчика обновлена. На сайте — через 1–2 минуты.');
       } else {
-        await setTranslatorEditState(id, 'accepted');
+        // «принято» отметит сам редактор — после того как карточку сохранят
         localStorage.setItem('rp_tr_edit', JSON.stringify(r));
         location.href = `${base}/editor/?game=${encodeURIComponent(r.game!)}&tredit=1`;
         return;

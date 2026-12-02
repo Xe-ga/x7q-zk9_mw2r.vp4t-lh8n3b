@@ -47,7 +47,7 @@ const og = d.cover ? (await getImage({ src: d.cover, width: 600, format: 'jpg' }
 const commentTargets = many
   ? trs.map((t) => ({
       key: t.key,
-      label: [t.port ? 'Порт' : '', TRANSLATION_TYPES[t.type].label, t.verdictLabel || VERDICTS[verdictOf(t)].label, t.names].filter(Boolean).join(' · '),
+      label: [t.port ? 'Порт' : '', TRANSLATION_TYPES[t.type].label, (t.verdict && t.verdict !== 'untested' && t.verdictLabel) || VERDICTS[verdictOf(t)].label, t.names].filter(Boolean).join(' · '),
     }))
   : [];
 const one = trs[0];

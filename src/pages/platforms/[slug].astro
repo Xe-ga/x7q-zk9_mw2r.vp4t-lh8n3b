@@ -19,7 +19,7 @@ const { publishers } = await getLookups();
         <p class="label muted"><a href={u('/platforms/')}>Платформы</a> / {p.maker}, {p.year}</p>
         <h1>{p.name}</h1>
         <p class="phead__n mono">
-          {games.length} {plural(games.length, ['перевод', 'перевода', 'переводов'])} ·
+          {games.length} {plural(games.length, ['игра', 'игры', 'игр'])} ·
           <a href={u(`/search/?platform=${p.slug}`)}>искать с фильтрами</a>
         </p>
       </div>

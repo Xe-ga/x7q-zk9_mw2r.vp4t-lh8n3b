@@ -21,7 +21,7 @@ const makers = [...new Set(PLATFORMS.map((p) => p.maker))];
               <a class:list={['ptile', { 'is-empty': !counts[p.slug] }]} href={u(`/platforms/${p.slug}/`)}>
                 <Icon name={p.slug} platform class="ptile__ico" />
                 <span class="ptile__name">{p.name}</span>
-                <span class="ptile__meta mono">{p.year} · {counts[p.slug] ?? 0} {plural(counts[p.slug] ?? 0, ['перевод', 'перевода', 'переводов'])}</span>
+                <span class="ptile__meta mono">{p.year} · {counts[p.slug] ?? 0} {plural(counts[p.slug] ?? 0, ['игра', 'игры', 'игр'])}</span>
               </a>
             </li>
           ))}

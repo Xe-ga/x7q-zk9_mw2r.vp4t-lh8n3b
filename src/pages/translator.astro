@@ -19,6 +19,7 @@ const DATA = Object.fromEntries(
         game: w.game.id,
         title: w.game.data.title,
         role: w.role,
+        idx: w.game.data.translations.indexOf(w.t), // какой по счёту перевод в карточке
         sourceUrl: w.t.sourceUrl ?? '',
         download: w.t.download ?? '',
         archiveUrl: w.t.archiveUrl ?? '',
@@ -34,7 +35,7 @@ const DATA = Object.fromEntries(
 ---
 <Base title="Кабинет переводчика" noindex>
   <div class="wrap trc">
-    <script type="application/json" id="trc-data" set:html={JSON.stringify(DATA)} />
+    <script type="application/json" id="trc-data" set:html={JSON.stringify(DATA).replace(/</g, '\\u003c')} />
     <h1>Кабинет переводчика</h1>
     <p class="trc__lead">
       Здесь можно поправить свою страницу на сайте и данные своих переводов: ссылки, состояние, комментарий для игроков.
@@ -142,6 +143,7 @@ const DATA = Object.fromEntries(
         (f.elements.namedItem(k) as HTMLInputElement).value = w[k] ?? '';
       (f.elements.namedItem('updating') as HTMLInputElement).checked = !!w.updating;
       f.dataset.game = w.game;
+      f.dataset.idx = String(w.idx);
       f.dataset.orig = JSON.stringify(w);
       box.appendChild(f);
     }
@@ -169,7 +171,11 @@ const DATA = Object.fromEntries(
   $<HTMLInputElement>('#trc-av').addEventListener('change', async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f || !f.type.startsWith('image/')) return;
-    avatar = await imageToDataUrl(f, 400, 0.85);
+    try {
+      avatar = await imageToDataUrl(f, 400, 0.85);
+    } catch {
+      return alert('Не удалось открыть картинку. Подойдут JPG, PNG, WEBP.');
+    }
     $('#trc-av-pv').innerHTML = `<img src="${avatar}" alt="">`;
   });
 
@@ -211,7 +217,7 @@ const DATA = Object.fromEntries(
       if (payload[k] && !/^https?:\/\//i.test(String(payload[k]))) return say(m, 'Ссылки должны начинаться с https://');
     if (!Object.keys(payload).length) return say(m, 'Вы ничего не поменяли.');
     try {
-      await submitTranslatorEdit('translation', f.dataset.game!, payload);
+      await submitTranslatorEdit('translation', f.dataset.game!, { ...payload, _idx: Number(f.dataset.idx) });
       say(m, 'Отправлено модераторам.', true);
     } catch (err) {
       say(m, errorText(err));
