@@ -12,6 +12,7 @@ cover: ./cover.png
 translations:
   - type: manual
     verdict: great
+    statusNote: Игра протестирована от начала и до конца. Никаких проблем нет.
     translators:
       - ofitsialnyy-perevod
     port: true
