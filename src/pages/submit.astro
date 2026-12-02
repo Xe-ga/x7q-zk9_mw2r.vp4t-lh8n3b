@@ -27,6 +27,10 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
         <p class="muted sub__alt">
           Удобнее в Telegram? Напишите в <a href={SITE.telegram} rel="noopener">наш канал</a>.
         </p>
+        <a class="sub__tr" href={SITE.telegram} rel="noopener" target="_blank">
+          <b>Вы сами переводчик?</b>
+          Попросите в <u>Telegram</u> аккаунт переводчика — сможете сами править свою страницу, ссылки и состояние своих переводов.
+        </a>
       </div>
 
       <form class="sub__form panel" id="sub-form" novalidate>
@@ -202,6 +206,25 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
 </script>
 
 <style>
+  .sub__tr {
+    display: block;
+    max-width: 40ch;
+    margin-top: 1rem;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: var(--bw) solid var(--line);
+    border-left: 6px solid var(--magenta);
+    border-radius: var(--r-tag);
+    text-decoration: none;
+  }
+  .sub__tr b {
+    display: block;
+    font-family: var(--f-display);
+    margin-bottom: 2px;
+  }
+  .sub__tr:hover u {
+    text-decoration-color: var(--teal);
+  }
   .sub__req {
     margin: 0 0 0.4rem;
     font-size: 0.85rem;

@@ -6,6 +6,7 @@ import Icon from '../components/Icon.astro';
 import { getTranslatorsWithWorks } from '../lib/translators';
 import { STATUSES, STATUS_KEYS } from '../data/taxonomy';
 import { isDemo } from '../scripts/backend';
+import { SITE } from '../config';
 
 const all = await getTranslatorsWithWorks();
 const DATA = Object.fromEntries(
@@ -39,7 +40,7 @@ const DATA = Object.fromEntries(
     <h1>Кабинет переводчика</h1>
     <p class="trc__lead">
       Здесь можно поправить свою страницу на сайте и данные своих переводов: ссылки, состояние, комментарий для игроков.
-      Ключ для входа выдаёт модератор. Правки сначала смотрит модератор, и через пару минут после его «Применить» они появятся на сайте.
+      Ключ для входа выдаёт модератор — нет ключа? <a href={SITE.telegram} rel="noopener" target="_blank">Напишите нам в Telegram</a>. Правки сначала смотрит модератор, и через пару минут после его «Применить» они появятся на сайте.
     </p>
 
     <form class="panel trc__login" id="trc-login">

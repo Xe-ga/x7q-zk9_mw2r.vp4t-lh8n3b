@@ -413,6 +413,40 @@ body.has-modbar .site-foot {
 .site-foot a {
   color: inherit;
 }
+/* плашка «Вы переводчик?» в подвале */
+.foot-tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  max-width: 440px;
+  margin-top: 1.2rem;
+  padding: 12px 16px;
+  border: var(--bw) dashed #f2ede1;
+  border-radius: var(--r-card);
+  text-decoration: none;
+}
+.foot-tr b {
+  font-family: var(--f-display);
+  color: var(--yellow);
+}
+.foot-tr span {
+  grid-column: 1;
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
+.foot-tr .foot-tr__go {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  opacity: 1;
+}
+.foot-tr:hover {
+  border-style: solid;
+  border-color: var(--yellow);
+}
 .site-foot__grid {
   display: grid;
   grid-template-columns: 1.6fr 1fr 1fr;
