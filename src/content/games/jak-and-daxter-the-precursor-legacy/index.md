@@ -1,9 +1,15 @@
 ---
-title: "Jak and Daxter: The Precursor Legacy"
+title: The Jak and Daxter Collection
+altTitles:
+  - The Jak and Daxter Trilogy
 platform: vita
 publisher: sony-interactive-entertainment
 developer: Naughty Dog
 year: 2013
+genres:
+  - Платформер
+  - Приключения
+  - 3D Платформер
 cover: ./cover.png
 translations:
   - type: manual
