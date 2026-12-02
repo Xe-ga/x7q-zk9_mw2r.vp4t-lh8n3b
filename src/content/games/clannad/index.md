@@ -6,12 +6,15 @@ developer: key,
 year: 2004
 genres:
   - Визуальная новелла
-cover: ./cover.jpg
+cover: ./cover.png
 translations:
   - type: manual
     translators:
-      - inspektor-gadzhet
+      - entuziasty-team
     port: true
+    porters:
+      - inspektor-gadzhet
+    originalUrl: https://vk.ru/wall-73391729_9430
     sourceUrl: https://t.me/igm0d/23
 date: 2026-12-02T10:34:27.067Z
 ---
