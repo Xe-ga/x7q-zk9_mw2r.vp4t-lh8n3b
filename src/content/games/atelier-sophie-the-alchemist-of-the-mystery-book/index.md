@@ -13,6 +13,7 @@ cover: ./cover.jpg
 translations:
   - type: manual
     verdict: no
+    verdictLabel: Неиграбельно
     statusNote: Порт от Ефима
     translators:
       - re-i-project
