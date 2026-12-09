@@ -13,6 +13,8 @@ translations:
     translators:
       - pojirianets
     sourceUrl: https://vk.ru/wall-216578234_783
+    archiveUrl: https://disk.yandex.ru/d/TyYDQROliwLtvQ
+    archiveLabel: Архив переводчика
     moderator: pamfit
     moderatorNote: Отличный перевод, прошёл лигу чемпионов без проблем.
 date: 2026-11-27T17:37:33.203Z
