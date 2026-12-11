@@ -11,7 +11,12 @@ translations:
   - type: manual
     translators:
       - gennri64
-    statusNote: "В архиве есть ещё один перевод с пометкой FF; кто его автор, не указано."
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveLabel: "Архив переводов для 3DS"
+  - type: manual
+    translators:
+      - failing-forward
+    sourceUrl: "https://gamebanana.com/mods/558412"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
     archiveLabel: "Архив переводов для 3DS"
 date: 2026-11-01T12:00:00+05:00
