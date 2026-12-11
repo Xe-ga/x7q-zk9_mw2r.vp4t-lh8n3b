@@ -6,6 +6,8 @@ platform: 3ds
 publisher: square-enix
 developer: ArtePiazza
 year: 2013
+genres:
+  - JRPG
 cover: ./cover.jpg
 translations:
   - type: ai-edited
