@@ -58,7 +58,7 @@ const groups = [
                     <input type="checkbox" name={g.key} value={o.v} />
                     {o.icon && <Icon name={o.icon} platform />}
                     {o.ui && <Icon name={o.ui} />}
-                    {o.meter !== undefined && <span class={`vmeter vmeter--${o.v}`} aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= o.meter }}></i>)}</span>}
+                    {o.v === 'wasted' ? <Icon name="skull" class="vskull" /> : o.meter !== undefined && <span class={`vmeter vmeter--${o.v}`} aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= o.meter }}></i>)}</span>}
                     <span class="chip__l">{o.label}</span>
                     <span class="chip__n" data-n></span>
                   </label>
@@ -150,7 +150,7 @@ const groups = [
     const VL: Record<string, [number, string]> = { great: [4, 'Отлично'], good: [3, 'Хорошо'], ok: [2, 'Неплохо'], no: [1, 'Играбельно'], wasted: [0, 'Потрачено'], untested: [0, 'Не проверено'] };
     const v0 = it.v[0];
     const vName = v0 ? (v0 !== 'untested' && it.vl) || VL[v0][1] : '';
-    const meter = v0 ? `<span class="vmeter vmeter--${v0}" role="img" aria-label="Рекомендация: ${esc(vName)}" title="Рекомендация: ${esc(vName)}">${[1, 2, 3, 4].map((i) => `<i${i <= VL[v0][0] ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
+    const meter = v0 === 'wasted' ? `<span class="vskull-wrap" role="img" aria-label="Рекомендация: ${esc(vName)}" title="Рекомендация: ${esc(vName)}">${icon('ui', 'skull', 'vskull')}</span>` : v0 ? `<span class="vmeter vmeter--${v0}" role="img" aria-label="Рекомендация: ${esc(vName)}" title="Рекомендация: ${esc(vName)}">${[1, 2, 3, 4].map((i) => `<i${i <= VL[v0][0] ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
     const ST: Record<string, [string, string]> = { partial: ['Частичный', 'exclamation-triangle'], wip: ['В процессе', 'clock'] };
     const st0 = ST[it.st[0]];
     const stat = st0 ? `<span class="status status--${it.st[0]}"${it.sn ? ` title="${esc(it.sn)}"` : ''}>${icon('ui', st0[1])}${st0[0]}${it.sn ? '<sup>*</sup>' : ''}</span>` : '';

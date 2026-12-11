@@ -19,7 +19,9 @@ const name = (key !== 'untested' && label?.trim()) || v.label;
 const title = `Рекомендация: ${name}. ${note?.trim() || v.hint}.${by && key !== 'untested' ? ` Поставил модератор ${by}.` : ''}`.replace(/\.\./g, '.');
 const Tag = link ? 'a' : 'span';
 ---
-{mini ? (
+{mini && key === 'wasted' ? (
+  <span class="vskull-wrap" title={title} role="img" aria-label={`Рекомендация: ${name}`}><Icon name="skull" class="vskull" /></span>
+) : mini ? (
   <span class={`vmeter vmeter--${key}`} title={title} role="img" aria-label={`Рекомендация: ${name}`}>
     {[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= v.level }}></i>)}
   </span>
