@@ -170,14 +170,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       // «Кирпичная» раскладка карточек: каждая занимает столько строк по 1px, какой она высоты.
       // Пересчитывается при любом изменении высоты карточки (догрузились шрифты, перенёсся заголовок)
       // и при смене ширины сетки, чтобы карточки не налезали друг на друга и на подвал.
+      // Браузеры ограничивают число строк сетки (в Firefox их не больше 10 000), поэтому шаг строки
+      // подбирается по высоте всей сетки: в большом каталоге он крупнее 1px, иначе нижние карточки
+      // сваливаются в последнюю строку, налезают друг на друга и обрезаются подвалом.
+      const MAX_ROWS = 8000;
       const layoutGrid = (g: HTMLElement) => {
-        const gap = parseFloat(getComputedStyle(g).columnGap) || 20;
-        g.classList.add('is-masonry');
-        for (const card of g.children as HTMLCollectionOf<HTMLElement>) {
-          const inner = (card.firstElementChild as HTMLElement) ?? card;
-          const span = `span ${Math.ceil(inner.getBoundingClientRect().height + gap)}`;
-          if (card.style.gridRowEnd !== span) card.style.gridRowEnd = span;
+        const cs = getComputedStyle(g);
+        const gap = parseFloat(cs.columnGap) || 20;
+        const cols = Math.max(1, cs.gridTemplateColumns.split(' ').filter(Boolean).length);
+        const cards = [...(g.children as HTMLCollectionOf<HTMLElement>)];
+        const heights = cards.map((card) => ((card.firstElementChild as HTMLElement) ?? card).getBoundingClientRect().height + gap);
+        // в одну колонку «кирпичи» не нужны: обычная сетка с отступами
+        if (cols < 2) {
+          g.classList.remove('is-masonry');
+          g.style.gridAutoRows = '';
+          cards.forEach((card) => (card.style.gridRowEnd = ''));
+          return;
         }
+        const total = heights.reduce((a, h) => a + h, 0);
+        // запас вдвое: колонки заполняются неравномерно
+        const unit = Math.max(1, Math.ceil((total / cols) * 2 / MAX_ROWS));
+        g.classList.add('is-masonry');
+        if (g.style.gridAutoRows !== `${unit}px`) g.style.gridAutoRows = `${unit}px`;
+        cards.forEach((card, i) => {
+          const span = `span ${Math.ceil(heights[i] / unit)}`;
+          if (card.style.gridRowEnd !== span) card.style.gridRowEnd = span;
+        });
       };
       const dirty = new Set<HTMLElement>();
       let frame = 0;
