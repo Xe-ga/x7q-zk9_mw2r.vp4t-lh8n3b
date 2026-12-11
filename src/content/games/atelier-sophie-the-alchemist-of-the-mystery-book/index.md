@@ -12,7 +12,7 @@ genres:
 cover: ./cover.jpg
 translations:
   - type: manual
-    verdict: no
+    verdict: wasted
     verdictLabel: Неиграбельно
     statusNote: Порт от Ефима
     translators:

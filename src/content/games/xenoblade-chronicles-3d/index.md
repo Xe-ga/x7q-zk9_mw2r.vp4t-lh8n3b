@@ -11,7 +11,7 @@ genres:
 cover: ./cover.jpg
 translations:
   - type: manual
-    verdict: no
+    verdict: wasted
     verdictLabel: Сломанно
     verdictNote: Порт ломает игру.
     statusNote: Порт ломает игру.

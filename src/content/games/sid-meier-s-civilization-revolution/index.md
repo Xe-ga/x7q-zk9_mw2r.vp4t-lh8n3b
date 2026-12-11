@@ -17,7 +17,7 @@ translations:
     moderator: puchevachi
     translatorNote: Игра зависала просто периодически, я пофиксил это и правки внес в перевод. Тот перевод, что у переводчика оригинального, просто не работает считайте адекватно.
   - type: manual
-    verdict: no
+    verdict: wasted
     verdictLabel: Поломанный
     verdictNote: Переодические зависания
     statusNote: Оригинальный ром перевода Diamondel

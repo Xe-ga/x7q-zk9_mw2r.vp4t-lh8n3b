@@ -145,7 +145,7 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
       <p class="label">Не знаете, во что сыграть?</p>
       <p class="dice__text">Случайная игра из архива. Кроме «потраченных» — их мы не советуем.</p>
       <button class="btn btn--yellow btn--big" id="dice" type="button"
-        data-games={JSON.stringify(games.filter((g) => g.data.translations.some((t) => t.type !== 'wasted')).map((g) => u(`/games/${g.id}/`)))}>
+        data-games={JSON.stringify(games.filter((g) => g.data.translations.some((t) => t.verdict !== 'wasted')).map((g) => u(`/games/${g.id}/`)))}>
         <Icon name="shuffle" />Мне повезёт
       </button>
     </div>

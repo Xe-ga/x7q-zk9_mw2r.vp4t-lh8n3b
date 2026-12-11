@@ -121,7 +121,7 @@ const groups = [
   const GROUPS = ['type', 'verdict', 'status', 'platform', 'genre', 'translator', 'publisher'] as const;
   type G = (typeof GROUPS)[number];
 
-  const TYPES: Record<string, string> = { manual: 'Ручной', 'ai-edited': 'Нейросеть + правки', ai: 'Нейросетевой', wasted: 'Потрачено' };
+  const TYPES: Record<string, string> = { manual: 'Ручной', 'ai-edited': 'Нейросеть + правки', ai: 'Нейросетевой' };
   const PLAT: Record<string, string> = {};
   root.querySelectorAll<HTMLInputElement>('[data-group=platform] input').forEach((i) => (PLAT[i.value] = i.closest('label')!.querySelector('.chip__l')!.textContent!));
   const FB = ['var(--teal)', 'var(--yellow)', 'var(--magenta)', 'var(--orange)', 'var(--sky)', 'var(--green)'];
@@ -147,8 +147,7 @@ const groups = [
       : `<div class="cover-fallback" style="--fb:${FB[idx]}" role="img" aria-label="Нет обложки: ${esc(it.t)}">${icon('platforms', it.p, 'cover-fallback__ico')}<span class="cover-fallback__title">${esc(it.t)}</span></div>`;
     const meta = [it.y, it.pu ? names.publishers[it.pu] : null].filter(Boolean).join(' · ');
     const ty = it.ty[0];
-    const skull = ty === 'wasted' ? icon('ui', 'skull') : '';
-    const VL: Record<string, [number, string]> = { great: [4, 'Отлично'], good: [3, 'Хорошо'], ok: [2, 'Играбельно'], no: [1, 'Терпимо'], untested: [0, 'Не проверено'] };
+    const VL: Record<string, [number, string]> = { great: [4, 'Отлично'], good: [3, 'Хорошо'], ok: [2, 'Неплохо'], no: [1, 'Играбельно'], wasted: [0, 'Потрачено'], untested: [0, 'Не проверено'] };
     const v0 = it.v[0];
     const vName = v0 ? (v0 !== 'untested' && it.vl) || VL[v0][1] : '';
     const meter = v0 ? `<span class="vmeter vmeter--${v0}" role="img" aria-label="Рекомендация: ${esc(vName)}" title="Рекомендация: ${esc(vName)}">${[1, 2, 3, 4].map((i) => `<i${i <= VL[v0][0] ? ' class="on"' : ''}></i>`).join('')}</span>` : '';
@@ -160,7 +159,7 @@ const groups = [
     return `<article class="gcard"><a class="gcard__link" href="${base}/games/${it.id}/">
       <div class="gcard__cover" style="aspect-ratio:${it.ar || 1}">${cover}<span class="tag tag--plat gcard__plat">${icon('platforms', it.p)}${esc((it.ps ?? [it.p]).map((x) => PLAT[x] ?? x).join(' · '))}</span></div>
       <div class="gcard__body"><h3 class="gcard__title">${esc(it.t)}</h3>${meta ? `<p class="gcard__meta">${esc(String(meta))}</p>` : ''}
-      <div class="gcard__foot">${it.o ? `<span class="tag tag--origin">${it.o === 'homebrew' ? 'Хоумбрю' : 'Порт игры'}</span>` : ''}${it.pt ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${ty}">${skull}${TYPES[ty]}</span>${meter}${stat}${upd}${more}</div></div></a></article>`;
+      <div class="gcard__foot">${it.o ? `<span class="tag tag--origin">${it.o === 'homebrew' ? 'Хоумбрю' : 'Порт игры'}</span>` : ''}${it.pt ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${ty}">${TYPES[ty]}</span>${meter}${stat}${upd}${more}</div></div></a></article>`;
   }
 
   function score(d: Doc, variants: { n: string; tri: Set<string> }[]) {
@@ -437,7 +436,6 @@ const groups = [
   .chip.tag--manual { background: var(--t-manual); color: #15130f; }
   .chip.tag--ai-edited { background: var(--t-ai-edited); color: #15130f; }
   .chip.tag--ai { background: var(--t-ai); color: #15130f; }
-  .chip.tag--wasted { background: var(--t-wasted); color: #fff; }
   .chip[class*='tag--']:has(input:checked) {
     box-shadow: 3px 3px 0 var(--shadow-c);
     transform: translate(-1px, -1px);

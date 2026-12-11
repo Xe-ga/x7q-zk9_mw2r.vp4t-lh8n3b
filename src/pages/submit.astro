@@ -85,7 +85,7 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
             <label class="label" for="s-kind">Как сделан перевод</label>
             <select class="field" id="s-kind" name="kind">
               <option value="">— не знаю —</option>
-              {TRANSLATION_TYPE_KEYS.filter((k) => k !== 'wasted').map((k) => <option value={k}>{TRANSLATION_TYPES[k].label}</option>)}
+              {TRANSLATION_TYPE_KEYS.map((k) => <option value={k}>{TRANSLATION_TYPES[k].label}</option>)}
               <option value="port">Порт чужого перевода</option>
             </select>
           </div>

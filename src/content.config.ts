@@ -17,7 +17,7 @@ const translation = z
     gapsCustom: z.array(z.string()).default([]), // свои отметки: «часть интерфейса», «надписи на картах»
     statusNote: optText, // сноска: «не переведены главы 5–7»
     verdict: z.enum(VERDICT_KEYS).optional().nullable(), // рекомендация модератора; пусто = «Не проверено»
-    verdictLabel: optText, // своё название метки: «Терпимо», «На любителя»
+    verdictLabel: optText, // своё название метки: «Через боль», «На любителя»
     verdictNote: optText, // почему такая рекомендация — заменяет стандартное пояснение
     translators: z.array(reference('translators')).default([]), // авторы перевода (у порта — оригинала)
     port: z.boolean().default(false), // это порт чужого перевода на другую платформу/версию
