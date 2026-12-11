@@ -12,9 +12,9 @@ translations:
   - type: manual
     translators:
       - failing-forward
-    sourceUrl: "https://vk.ru/failing.forward"
+    sourceUrl: "http://forum.zoneofgames.ru/topic/52056-novosti-ot-failing-forward-reliz-perevoda-fire-emblem-echoes-shadows-of-valentia/"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
-    archiveLabel: "Архив переводов для 3DS"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 
