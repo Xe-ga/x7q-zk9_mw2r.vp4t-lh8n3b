@@ -1,0 +1,21 @@
+---
+title: "Mario Party: The Top 100"
+platform: 3ds
+year: 2017
+developer: "NDcube"
+publisher: nintendo
+cover: ./cover.jpg
+genres:
+  - "Пати-игра"
+translations:
+  - type: manual
+    translators:
+      - translator-party
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveLabel: "Архив переводов для 3DS"
+date: 2026-11-01T12:00:00+05:00
+---
+
+Сборник из ста лучших мини-игр серии Mario Party, выходивших на прошлых консолях.
+
+Мини-игры можно играть по отдельности или в режимах с небольшим игровым полем. Поддерживается игра с друзьями.
