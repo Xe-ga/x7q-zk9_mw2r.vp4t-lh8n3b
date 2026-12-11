@@ -7,7 +7,8 @@ publisher: konami
 developer: Kojima Productions
 year: 2010
 genres:
-  - Стелс-экшен
+  - Стелс
+  - Экшен
 cover: ./cover.jpg
 translations:
   - type: manual

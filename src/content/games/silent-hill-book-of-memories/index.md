@@ -5,7 +5,7 @@ publisher: konami
 developer: WayForward
 year: 2010
 genres:
-  - Survival Horror
+  - Хоррор
 cover: ./cover.jpg
 translations:
   - type: manual

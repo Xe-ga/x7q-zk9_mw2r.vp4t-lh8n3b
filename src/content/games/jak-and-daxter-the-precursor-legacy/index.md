@@ -9,7 +9,6 @@ year: 2013
 genres:
   - Платформер
   - Приключения
-  - 3D Платформер
 cover: ./cover.png
 translations:
   - type: manual

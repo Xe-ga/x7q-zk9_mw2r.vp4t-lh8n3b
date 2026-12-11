@@ -5,7 +5,8 @@ publisher: konami
 developer: Kojima Productions
 year: 2006
 genres:
-  - Action RPG
+  - Экшен
+  - RPG
 cover: ./cover.jpg
 translations:
   - type: ai-edited

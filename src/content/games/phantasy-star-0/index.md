@@ -7,7 +7,6 @@ year: 2008
 genres:
   - RPG
   - Экшен
-  - Action RPG
 cover: ./cover.webp
 translations:
   - type: ai

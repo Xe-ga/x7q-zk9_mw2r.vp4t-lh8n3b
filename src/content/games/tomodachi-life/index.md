@@ -6,7 +6,6 @@ developer: Nintendo
 year: 2013
 genres:
   - Симулятор
-  - Life Simulation
 cover: ./cover.jpg
 translations:
   - type: ai-edited

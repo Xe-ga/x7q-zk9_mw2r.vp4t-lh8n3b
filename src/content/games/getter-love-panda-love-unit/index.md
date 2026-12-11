@@ -7,8 +7,8 @@ publisher: hudson-soft
 developer: Hudson Soft
 year: 1998
 genres:
-  - Dating Sim
-  - Party
+  - Симулятор свиданий
+  - Пати-игра
 cover: ./cover.jpg
 translations:
   - type: ai

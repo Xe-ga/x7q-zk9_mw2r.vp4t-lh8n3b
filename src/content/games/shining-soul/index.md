@@ -5,8 +5,9 @@ publisher: sega
 developer: "Grasshopper Manufacture, Nextech"
 year: 2002
 genres:
-  - "Action RPG"
-  - "Dungeon crawler"
+  - Экшен
+  - RPG
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: "manual"

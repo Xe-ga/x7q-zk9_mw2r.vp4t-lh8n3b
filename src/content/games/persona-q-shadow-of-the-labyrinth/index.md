@@ -6,7 +6,7 @@ developer: Atlus
 year: 2014
 genres:
   - JRPG
-  - Dungeon crawler
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: ai-edited

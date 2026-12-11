@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { PLATFORMS } from '../data/platforms';
-import { TRANSLATION_TYPES, TRANSLATION_TYPE_KEYS } from '../data/taxonomy';
+import { TRANSLATION_TYPES, TRANSLATION_TYPE_KEYS, GENRES } from '../data/taxonomy';
 import { SITE } from '../config';
 import { isDemo } from '../scripts/backend';
 import { getCollection } from 'astro:content';
@@ -80,20 +80,21 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
             </div>
           </div>
         </div>
-        <div class="sub__two">
-          <div class="sub__row">
-            <label class="label" for="s-kind">Как сделан перевод</label>
-            <select class="field" id="s-kind" name="kind">
-              <option value="">— не знаю —</option>
-              {TRANSLATION_TYPE_KEYS.map((k) => <option value={k}>{TRANSLATION_TYPES[k].label}</option>)}
-              <option value="port">Порт чужого перевода</option>
-            </select>
-          </div>
-          <div class="sub__row">
-            <label class="label" for="s-genres">Жанр</label>
-            <input class="field" id="s-genres" name="genres" maxlength="300" placeholder="JRPG, платформер…" />
-          </div>
+        <div class="sub__row">
+          <label class="label" for="s-kind">Как сделан перевод</label>
+          <select class="field" id="s-kind" name="kind">
+            <option value="">— не знаю —</option>
+            {TRANSLATION_TYPE_KEYS.map((k) => <option value={k}>{TRANSLATION_TYPES[k].label}</option>)}
+            <option value="port">Порт чужого перевода</option>
+          </select>
         </div>
+        <fieldset class="sub__row sub__genres">
+          <legend class="label">Жанр</legend>
+          <div class="sub__chips">
+            {GENRES.map((g) => <label class="sub__chip"><input type="checkbox" name="genres" value={g} />{g}</label>)}
+          </div>
+          <p class="hint">Только из списка. Нужного жанра нет — напишите его в комментарии.</p>
+        </fieldset>
         <div class="sub__row">
           <label class="label" for="s-tr-in"><span class="if-own">Кто переводил *</span><span class="if-port">Кто портировал *</span></label>
           <div class="names" data-names="translators">
@@ -247,7 +248,7 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
           original_translators: names.original_translators.join(', '), original_url: val('original_url'),
           kind: val('kind'), contact: val('contact'), comment: val('comment'),
           publisher: val('publisher'), developer: val('developer'), year: val('year') ? Number(val('year')) : null,
-          alt_titles: val('alt_titles'), description: val('description'), genres: val('genres'), cover,
+          alt_titles: val('alt_titles'), description: val('description'), genres: fd.getAll('genres').map(String).join(', '), cover,
         },
         val('website'),
       );
@@ -270,6 +271,38 @@ const developers = [...new Set((await getCollection('games')).map((g) => g.data.
 </script>
 
 <style>
+  .sub__genres {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .sub__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sub__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    background: var(--surface);
+    border: var(--bw-thin) solid var(--line);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .sub__chip:has(input:checked) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sub__genres .hint {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
   .names {
     display: grid;
     gap: 8px;

@@ -5,8 +5,8 @@ publisher: enix
 developer: Almanic Corporation
 year: 1994
 genres:
-  - Life Simulation
-  - Point-and-Click Adventure
+  - Симулятор
+  - Квест
 cover: ./cover.jpg
 translations:
   - type: manual

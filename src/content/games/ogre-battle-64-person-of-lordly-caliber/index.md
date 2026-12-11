@@ -7,7 +7,7 @@ year: 2000
 genres:
   - RPG
   - Тактика
-  - RTS
+  - Стратегия
 cover: ./cover.jpg
 translations:
   - type: ai-edited

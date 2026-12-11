@@ -5,9 +5,10 @@ publisher: sting
 developer: Sting
 year: 1999
 genres:
-  - Action RPG
-  - Dungeon crawler
-  - Roguelike
+  - Экшен
+  - RPG
+  - Данжен-кроулер
+  - Рогалик
 cover: ./cover.jpg
 translations:
   - type: ai-edited

@@ -5,7 +5,8 @@ publisher: nintendo
 developer: "Monolith Soft"
 year: 2008
 genres:
-  - "Action RPG"
+  - Экшен
+  - RPG
 cover: ./cover.jpg
 translations:
   - type: "ai-edited"
