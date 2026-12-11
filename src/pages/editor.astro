@@ -215,7 +215,7 @@ const DATA = {
             {VERDICT_KEYS.map((k) => (
               <label class="chip chip--r chip--v">
                 <input type="radio" data-f="verdict" value={k} />
-                <span class={`vmeter vmeter--${k}`} aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= VERDICTS[k].level }}></i>)}</span>
+                {k === 'wasted' ? <Icon name="skull" class="vskull" /> : <span class={`vmeter vmeter--${k}`} aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= VERDICTS[k].level }}></i>)}</span>}
                 {VERDICTS[k].label}
               </label>
             ))}
@@ -644,7 +644,7 @@ const DATA = {
     const k = vOf(t);
     const v = D.verdicts[k];
     const name = (k !== 'untested' && t.verdictLabel) || v.label;
-    const meter = `<span class="vmeter vmeter--${k}"${mini ? ` role="img" title="Рекомендация: ${esc(name)}"` : ' aria-hidden="true"'}>${[1, 2, 3, 4].map((i) => `<i${i <= v.level ? ' class="on"' : ''}></i>`).join('')}</span>`;
+    const meter = k === 'wasted' ? `<span class="vskull-wrap"${mini ? ` role="img" title="Рекомендация: ${esc(name)}"` : ' aria-hidden="true"'}>${icon('ui', 'skull', mini ? 'vskull' : '')}</span>` : `<span class="vmeter vmeter--${k}"${mini ? ` role="img" title="Рекомендация: ${esc(name)}"` : ' aria-hidden="true"'}>${[1, 2, 3, 4].map((i) => `<i${i <= v.level ? ' class="on"' : ''}></i>`).join('')}</span>`;
     const star = t.verdictNote?.trim() ? '<sup class="verdict__star">*</sup>' : '';
     return mini ? meter : `<span class="verdict verdict--${k}" title="${esc(t.verdictNote?.trim() || v.hint)}">${meter}${esc(name)}${star}</span>`;
   }

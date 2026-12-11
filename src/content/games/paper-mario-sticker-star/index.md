@@ -1,0 +1,23 @@
+---
+title: "Paper Mario: Sticker Star"
+platform: 3ds
+year: 2012
+developer: "Intelligent Systems"
+publisher: nintendo
+cover: ./cover.jpg
+genres:
+  - "RPG"
+  - "Приключения"
+translations:
+  - type: manual
+    translators:
+      - ayon
+      - sakhar
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveLabel: "Архив переводов для 3DS"
+date: 2026-11-01T12:00:00+05:00
+---
+
+Ролевое приключение в бумажном мире. Боузер разрушил Звезду наклеек, и Марио отправляется собрать её осколки.
+
+В боях вместо обычных атак используются наклейки, которые собирают по уровням. Реальные предметы можно превращать в особые наклейки.

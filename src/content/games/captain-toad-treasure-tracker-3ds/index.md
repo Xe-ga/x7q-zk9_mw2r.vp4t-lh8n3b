@@ -1,0 +1,23 @@
+---
+title: "Captain Toad: Treasure Tracker"
+platform: 3ds
+year: 2018
+developer: "Nintendo EPD"
+publisher: nintendo
+cover: ./cover.jpg
+genres:
+  - "Головоломка"
+  - "Платформер"
+translations:
+  - type: manual
+    translators:
+      - kotone-team
+      - sakhar
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveLabel: "Архив переводов для 3DS"
+date: 2026-11-01T12:00:00+05:00
+---
+
+Капитан Тоад и Тоадетта ищут сокровища в небольших уровнях-диорамах. Герой не умеет прыгать, поэтому путь к звезде приходится искать, вращая камеру и изучая уровень со всех сторон.
+
+Это версия для 3DS, перенесённая с Wii U. В уровнях спрятаны алмазы и дополнительные задания.

@@ -1,0 +1,27 @@
+---
+title: "Sonic Generations"
+platform: 3ds
+year: 2011
+developer: "Dimps"
+publisher: sega
+cover: ./cover.jpg
+genres:
+  - "Платформер"
+translations:
+  - type: manual
+    translators:
+      - gennri64
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveLabel: "Архив переводов для 3DS"
+  - type: manual
+    translators:
+      - failing-forward
+    sourceUrl: "https://gamebanana.com/mods/558412"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveLabel: "Архив переводов для 3DS"
+date: 2026-11-01T12:00:00+05:00
+---
+
+Версия Sonic Generations для 3DS к двадцатилетию серии. Злое существо открывает разрывы во времени, и Соник встречает самого себя из прошлого.
+
+Уровни из старых игр серии переделаны заново. Классический Соник бегает в двухмерных уровнях, а современный разгоняется и прыгает с ускорением.

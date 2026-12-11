@@ -407,11 +407,17 @@ a.verdict:hover {
 .vmeter--no {
   --vc: var(--orange);
 }
-/* «Потрачено»: красная плашка с черепом вместо шкалы; на карточках — четыре красных пустых квадратика */
+/* «Потрачено»: красная плашка с черепом вместо шкалы; на карточках и в фильтрах — красный череп */
 .vmeter--wasted i {
   border-color: var(--red);
   background: transparent;
   opacity: 1;
+}
+.vskull-wrap {
+  display: inline-flex;
+}
+.vskull {
+  color: var(--red);
 }
 .verdict--wasted {
   color: #fff;

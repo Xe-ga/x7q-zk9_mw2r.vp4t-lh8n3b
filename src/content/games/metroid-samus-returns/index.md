@@ -1,0 +1,23 @@
+---
+title: "Metroid: Samus Returns"
+platform: 3ds
+year: 2017
+developer: "MercurySteam"
+publisher: nintendo
+cover: ./cover.jpg
+genres:
+  - "Метроидвания"
+  - "Экшен"
+translations:
+  - type: manual
+    translators:
+      - chronograph
+    sourceUrl: "https://vk.ru/club196701366"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveLabel: "Архив переводов для 3DS"
+date: 2026-11-01T12:00:00+05:00
+---
+
+Ремейк Metroid II. Охотница Самус Аран прибывает на планету SR388, чтобы уничтожить всех метроидов.
+
+Игрок исследует подземный мир и находит новые способности. Появилась контратака ближнего боя и умения на энергии Аэиона.
