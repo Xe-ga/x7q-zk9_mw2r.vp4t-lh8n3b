@@ -1,23 +1,26 @@
 ---
 title: "Fire Emblem: Awakening"
 platform: 3ds
-year: 2012
-developer: "Intelligent Systems"
 publisher: nintendo
-cover: ./cover.jpg
+developer: Intelligent Systems
+year: 2012
 genres:
-  - "Тактика"
-  - "RPG"
+  - RPG
+  - Тактика
+cover: ./cover.jpg
 translations:
   - type: manual
+    verdict: great
+    gapsCustom:
+      - Без клавиатуры
     translators:
       - webdriver
       - light-guardian
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
-    archiveLabel: "Архив переводов для 3DS"
+    sourceUrl: https://www.zoneofgames.ru/games/fire_emblem_awakening/files/9200.html
+    archiveUrl: https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian
+    archiveLabel: Архив переводов для 3DS
+    moderator: pamfit
+    moderatorNote: Прекрасный качественный перевод, прошел игру полностью разве что н каждое DLC.
 date: 2026-11-01T12:00:00+05:00
 ---
-
-Тактическая ролевая игра. Принц Хром и его отряд защищают королевство Ильсе от соседних держав и восставших мертвецов, а таинственный герой-тактик без памяти помогает им советом.
-
-Бои идут по клеткам. Персонажи, стоящие рядом, помогают друг другу и сближаются, а погибшие в классическом режиме не возвращаются.
+Возглавьте элитный отряд воинов и дайте отпор надвигающейся тьме в Fire Emblem Awakening для Nintendo 3DS. Сюжет переносит вас в мир, оказавшийся на грани гибели, где вам в роли таинственного тактика без памяти предстоит объединить силы с принцем Хромом, чтобы защитить Священное королевство Илисс от набегов соседней империи и полчищ восставшей нежити. Продумывайте каждый шаг в напряженных пошаговых сражениях, развивайте дружбу и романтические отношения между соратниками, чтобы усилить их в бою и открыть новые сюжетные линии, и помните: в классическом режиме любая тактическая ошибка может стоить жизни вашим героям навсегда..
