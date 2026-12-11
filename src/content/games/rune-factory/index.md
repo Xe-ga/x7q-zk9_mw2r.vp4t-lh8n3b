@@ -7,9 +7,10 @@ publisher: natsume
 developer: "Neverland"
 year: 2006
 genres:
-  - "Action RPG"
-  - "Симулятор"
-  - "Симулятор свиданий"
+  - Экшен
+  - RPG
+  - Симулятор
+  - Симулятор свиданий
 cover: ./cover.jpg
 translations:
   - type: "ai"

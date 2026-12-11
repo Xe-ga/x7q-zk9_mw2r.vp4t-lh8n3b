@@ -1,9 +1,10 @@
 ---
 import { VERDICTS, type Verdict } from '../data/taxonomy';
 import { u } from '../lib/util';
+import Icon from './Icon.astro';
 interface Props {
   verdict?: Verdict | null;
-  label?: string | null; // своё название метки: «Через боль» вместо «Терпимо»
+  label?: string | null; // своё название метки: «Через боль» вместо «Играбельно»
   note?: string | null; // своё пояснение модератора вместо стандартного
   big?: boolean;
   link?: boolean;
@@ -24,7 +25,7 @@ const Tag = link ? 'a' : 'span';
   </span>
 ) : (
   <Tag class:list={['verdict', `verdict--${key}`, { 'verdict--big': big }]} title={title} href={link ? u(`/search/?verdict=${key}`) : undefined}>
-    <span class={`vmeter vmeter--${key}`} aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= v.level }}></i>)}</span>
+    {key === 'wasted' ? <Icon name="skull" /> : <span class={`vmeter vmeter--${key}`} aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= v.level }}></i>)}</span>}
     {name}{note?.trim() && <sup class="verdict__star" aria-hidden="true">*</sup>}
   </Tag>
 )}

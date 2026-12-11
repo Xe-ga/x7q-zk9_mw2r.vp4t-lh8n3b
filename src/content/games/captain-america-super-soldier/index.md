@@ -5,7 +5,8 @@ publisher: sega
 developer: Griptonite Games
 year: 2011
 genres:
-  - Экшн-платформер
+  - Экшен
+  - Платформер
 cover: ./cover.jpg
 translations:
   - type: ai

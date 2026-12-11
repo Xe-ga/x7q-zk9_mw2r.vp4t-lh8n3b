@@ -5,7 +5,7 @@ publisher: namco
 developer: "Atlus"
 year: 1990
 genres:
-  - "Dungeon crawler"
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: "manual"

@@ -5,8 +5,8 @@ publisher: atlus
 developer: "Atlus"
 year: 2009
 genres:
-  - "Dungeon crawler"
-  - "JRPG"
+  - Данжен-кроулер
+  - JRPG
 cover: ./cover.jpg
 translations:
   - type: "manual"

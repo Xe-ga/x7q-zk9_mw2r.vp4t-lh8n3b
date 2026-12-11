@@ -6,7 +6,7 @@ publisher: devolver-digital
 developer: askiisoft
 year: 2019
 genres:
-  - Hack and slash
+  - Экшен
 cover: ./cover.jpg
 translations:
   - type: manual

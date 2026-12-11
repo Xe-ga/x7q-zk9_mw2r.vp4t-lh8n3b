@@ -30,7 +30,6 @@
   --t-manual: var(--green);
   --t-ai-edited: #e8d83a; /* жёлтый с лёгкой зеленцой: между «Ручным» и «Нейросетевым» */
   --t-ai: var(--orange);
-  --t-wasted: var(--red);
 
   /* Шрифты */
   --f-display: 'Unbounded Variable', 'Arial Black', sans-serif;
@@ -330,10 +329,6 @@ a.tag:hover {
   background: var(--t-ai);
   color: #15130f;
 }
-.tag--wasted {
-  background: var(--t-wasted);
-  color: #fff;
-}
 .tag--plat {
   background: var(--ink);
   color: var(--paper);
@@ -410,7 +405,18 @@ a.verdict:hover {
   --vc: var(--yellow);
 }
 .vmeter--no {
-  --vc: var(--red);
+  --vc: var(--orange);
+}
+/* «Потрачено»: красная плашка с черепом вместо шкалы; на карточках — четыре красных пустых квадратика */
+.vmeter--wasted i {
+  border-color: var(--red);
+  background: transparent;
+  opacity: 1;
+}
+.verdict--wasted {
+  color: #fff;
+  background: var(--red);
+  border-color: var(--red);
 }
 /* «Не проверено»: четыре пустых серых квадратика */
 .vmeter--untested i {

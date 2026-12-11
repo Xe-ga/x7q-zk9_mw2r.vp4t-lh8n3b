@@ -5,8 +5,8 @@ publisher: konami
 developer: "tri-Ace"
 year: 2012
 genres:
-  - "JRPG"
-  - "Dungeon crawler"
+  - JRPG
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: "ai-edited"

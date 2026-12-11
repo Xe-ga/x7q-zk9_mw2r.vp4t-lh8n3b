@@ -6,8 +6,8 @@ developer: Big Blue Bubble
 year: 2009
 genres:
   - RPG
-  - Action RPG
-  - Dungeon crawler
+  - Экшен
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: ai

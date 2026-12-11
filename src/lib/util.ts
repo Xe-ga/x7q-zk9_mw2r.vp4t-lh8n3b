@@ -108,7 +108,7 @@ export function excerpt(md: string | undefined, max = 180) {
 import { VERDICTS } from '../data/taxonomy';
 /** Рекомендация перевода; не выбрана — «Не проверено». */
 export const verdictOf = (t: Translation) => t.verdict ?? 'untested';
-/** Место при сортировке: «Не проверено» — между «Играбельно» и «Терпимо». */
+/** Место при сортировке: «Не проверено» — между «Неплохо» и «Играбельно», «Потрачено» — в самом конце. */
 export const verdictLevel = (t: Translation) => VERDICTS[verdictOf(t)].rank;
 
 /** Переводы с постоянными ключами, отсортированные от лучшей рекомендации к худшей. */

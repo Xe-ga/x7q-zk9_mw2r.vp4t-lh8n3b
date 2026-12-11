@@ -6,7 +6,7 @@ developer: Atlus
 year: 2018
 genres:
   - JRPG
-  - Dungeon crawler
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: manual

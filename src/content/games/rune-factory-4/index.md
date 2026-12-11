@@ -7,7 +7,8 @@ year: 2012
 genres:
   - Симулятор
   - Симулятор свиданий
-  - Action RPG
+  - Экшен
+  - RPG
 cover: ./cover.jpg
 translations:
   - type: manual

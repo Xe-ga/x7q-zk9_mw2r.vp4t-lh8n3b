@@ -5,7 +5,7 @@ publisher: nintendo
 developer: Nintendo
 year: 2012
 genres:
-  - Life Simulation
+  - Симулятор
 cover: ./cover.jpg
 translations:
   - type: ai-edited

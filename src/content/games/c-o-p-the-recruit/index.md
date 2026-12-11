@@ -5,7 +5,8 @@ publisher: ubisoft
 developer: Velez & Dubail
 year: 2009
 genres:
-  - Приключенческий экшен в открытом мире
+  - Экшен
+  - Приключения
 cover: ./cover.jpg
 translations:
   - type: ai

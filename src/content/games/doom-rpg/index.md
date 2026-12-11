@@ -5,7 +5,7 @@ developer: id Software, Fountainhead Entertainment
 year: 2005
 genres:
   - RPG
-  - Dungeon crawler
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: manual

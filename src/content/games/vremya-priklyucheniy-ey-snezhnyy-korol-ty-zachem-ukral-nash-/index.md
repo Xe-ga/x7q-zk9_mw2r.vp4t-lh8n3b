@@ -8,7 +8,7 @@ developer: WayForward Technologies
 year: 2012
 genres:
   - Экшен
-  - Приключение
+  - Приключения
 cover: ./cover.jpg
 translations:
   - type: manual

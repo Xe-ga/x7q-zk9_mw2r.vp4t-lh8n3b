@@ -5,7 +5,7 @@ developer: id Software
 year: 2009
 genres:
   - RPG
-  - Dungeon crawler
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: manual

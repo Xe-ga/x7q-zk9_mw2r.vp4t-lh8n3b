@@ -5,7 +5,7 @@ publisher: ubisoft
 developer: Ubisoft Nagoya
 year: 2009
 genres:
-  - Beat 'em up
+  - Экшен
 cover: ./cover.jpg
 translations:
   - type: ai

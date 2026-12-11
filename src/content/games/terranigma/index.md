@@ -5,7 +5,8 @@ publisher: enix
 developer: "Quintet"
 year: 1995
 genres:
-  - "Action RPG"
+  - Экшен
+  - RPG
 cover: ./cover.jpg
 translations:
   - type: "ai"

@@ -6,7 +6,6 @@ developer: Rare
 year: 2000
 genres:
   - Платформер
-  - 3D Платформер
 cover: ./cover.jpg
 translations:
   - type: ai-edited

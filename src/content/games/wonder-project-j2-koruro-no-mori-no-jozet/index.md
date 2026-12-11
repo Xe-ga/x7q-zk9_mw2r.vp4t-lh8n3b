@@ -5,8 +5,8 @@ publisher: enix
 developer: Givro
 year: 1996
 genres:
-  - Life Simulation
-  - Point-and-Click Adventure
+  - Симулятор
+  - Квест
 cover: ./cover.jpg
 translations:
   - type: ai-edited

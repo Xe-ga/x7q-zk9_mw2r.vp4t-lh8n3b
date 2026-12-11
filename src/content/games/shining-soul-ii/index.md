@@ -5,8 +5,9 @@ publisher: sega
 developer: "Grasshopper Manufacture"
 year: 2003
 genres:
-  - "Action RPG"
-  - "Dungeon crawler"
+  - Экшен
+  - RPG
+  - Данжен-кроулер
 cover: ./cover.jpg
 translations:
   - type: "manual"
