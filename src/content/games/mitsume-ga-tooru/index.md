@@ -1,0 +1,20 @@
+---
+title: "Mitsume ga Tooru"
+platform: nes
+developer: "Natsume"
+publisher: tomy
+year: 1992
+cover: ./cover.jpg
+genres:
+  - "Экшен"
+  - "Платформер"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=55"
+date: 2026-11-01T12:00:00+05:00
+---
+Игра по манге Осаму Тэдзуки. Трёхглазый школьник Сяраку Хосукэ, потомок древнего народа, сражается с врагами силой третьего глаза.
+
+Платформер, где герой стреляет энергией и бросает копьё Кондора, а на собранные деньги покупает здоровье и улучшения.
