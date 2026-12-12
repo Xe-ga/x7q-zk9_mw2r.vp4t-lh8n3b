@@ -18,7 +18,7 @@ translations:
       - light-guardian
     sourceUrl: https://www.zoneofgames.ru/games/fire_emblem_awakening/files/9200.html
     archiveUrl: https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian
-    archiveLabel: Архив переводов для 3DS
+    archiveLabel: "Скачать с архива"
     moderator: pamfit
     moderatorNote: Прекрасный качественный перевод, прошел игру полностью разве что н каждое DLC.
 date: 2026-11-01T12:00:00+05:00

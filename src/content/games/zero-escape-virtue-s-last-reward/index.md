@@ -25,10 +25,14 @@ translations:
     translators:
       - horagema
       - quest-lion-s-den
-    statusNote: "Версия для 3DS. Судя по описанию перевода для Vita, это его исходный вариант."
-    sourceUrl: "https://vk.ru/questlionden"
+    port: true
+    porters:
+      - gasimir
+    portFrom: "с версии для ПК и PS Vita"
+    statusNote: "Версия для 3DS."
+    sourceUrl: "https://www.zoneofgames.ru/games/zero_escape_virtues_last_reward/files/9965.html"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
-    archiveLabel: "Архив переводов для 3DS"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-29T11:53:38.960Z
 ---
 Главный герой по имени Сигма приходит в себя в замкнутом комплексе вместе с еще восемью незнакомцами. Всех их похитил таинственный организатор, действующий через виртуального кролика Зеро III, чтобы втянуть в смертельную Игру на выживание (Nonary Game / Ambidex Game). На запястьях участников закреплены браслеты с очками и таймерами, а выборы в раундах («сотрудничать» или «предать») напрямую влияют на судьбу героев.
