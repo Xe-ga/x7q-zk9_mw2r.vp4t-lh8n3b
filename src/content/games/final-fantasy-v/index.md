@@ -12,6 +12,8 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=49"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/SNES/Rus%20Roms/Final%20Fantasy%20V%20%28J%29%20%5BT%2BRus1.11%20Shedevr%20%2810.10.2001%29%5D.zip"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Странник Бац и его спутники узнают, что Кристаллы, которые держат мир, рушатся один за другим, а за этим стоит древнее зло Эксдет.
