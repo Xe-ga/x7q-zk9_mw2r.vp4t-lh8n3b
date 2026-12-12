@@ -1,5 +1,7 @@
 ---
-title: "Apollo Justice: Ace Attorney"
+title: "Ace Attorney: Apollo Justice"
+altTitles:
+  - "Apollo Justice: Ace Attorney"
 platform: nds
 developer: "Capcom"
 publisher: capcom
