@@ -1,0 +1,20 @@
+---
+title: "Kabuki Quantum Fighter"
+platform: nes
+developer: "Human Entertainment"
+publisher: hal-laboratory
+year: 1990
+cover: ./cover.jpg
+genres:
+  - "Экшен"
+  - "Платформер"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=27"
+date: 2026-11-01T12:00:00+05:00
+---
+Полковник Скотт О'Коннор оцифровывает себя и проникает в оборонный компьютер, захваченный вирусом. В виртуальном мире он становится воином кабуки.
+
+Герой бьёт врагов длинными волосами, раскачивается на перекладинах и подбирает дополнительное оружие.

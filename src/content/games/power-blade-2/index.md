@@ -1,0 +1,20 @@
+---
+title: "Power Blade 2"
+platform: nes
+developer: "Natsume"
+publisher: taito
+year: 1992
+cover: ./cover.jpg
+genres:
+  - "Экшен"
+  - "Платформер"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=33"
+date: 2026-11-01T12:00:00+05:00
+---
+Агент Нова с бумерангом снова в деле: теперь ему предстоит раскрыть заговор военной корпорации.
+
+Уровни можно проходить в любом порядке, а за победы над боссами герой получает костюмы с новыми способностями.

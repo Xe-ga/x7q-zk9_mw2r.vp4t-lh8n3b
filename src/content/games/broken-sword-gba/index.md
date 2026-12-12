@@ -1,0 +1,19 @@
+---
+title: "Broken Sword: The Shadow of the Templars"
+platform: gba
+developer: "Revolution Software"
+publisher: bam-entertainment
+year: 2002
+cover: ./cover.jpg
+genres:
+  - "Квест"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=129"
+date: 2026-11-01T12:00:00+05:00
+---
+Американский турист Джордж Стоббарт в Париже становится свидетелем взрыва в кафе. Вместе с журналисткой Нико он раскрывает заговор тамплиеров.
+
+Классический point-and-click квест, перенесённый на GBA.

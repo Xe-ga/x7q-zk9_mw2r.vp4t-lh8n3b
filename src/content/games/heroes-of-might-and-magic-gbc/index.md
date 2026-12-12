@@ -1,0 +1,19 @@
+---
+title: "Heroes of Might and Magic"
+platform: gb
+developer: "KnowWonder"
+publisher: 3do
+year: 2000
+cover: ./cover.jpg
+genres:
+  - "Стратегия"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=116"
+date: 2026-11-01T12:00:00+05:00
+---
+Портативная версия пошаговой стратегии. Герои водят армии по карте, захватывают замки, шахты и сокровища.
+
+В бою отряды ходят по очереди на поле из клеток, а герой помогает им заклинаниями.

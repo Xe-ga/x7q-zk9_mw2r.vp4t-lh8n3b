@@ -1,0 +1,20 @@
+---
+title: "The Legend of Zelda: Link's Awakening DX"
+platform: gb
+developer: "Nintendo EAD"
+publisher: nintendo
+year: 1998
+cover: ./cover.jpg
+genres:
+  - "Экшен"
+  - "Приключения"
+translations:
+  - type: manual
+    translators:
+      - "zelda64rus"
+    sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html"
+date: 2026-11-01T12:00:00+05:00
+---
+Цветное переиздание Link's Awakening для Game Boy Color. Линк после кораблекрушения ищет способ разбудить Рыбу-ветер и покинуть остров Кохолинт.
+
+В версии DX появилось новое подземелье цвета и фотоальбом.
