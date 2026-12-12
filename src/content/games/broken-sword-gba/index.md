@@ -12,6 +12,8 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=129"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Game%20Boy%20Advance/Rus%20roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Американский турист Джордж Стоббарт в Париже становится свидетелем взрыва в кафе. Вместе с журналисткой Нико он раскрывает заговор тамплиеров.

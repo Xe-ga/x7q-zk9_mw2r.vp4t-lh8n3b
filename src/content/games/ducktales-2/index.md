@@ -12,6 +12,8 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=140"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/NES/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Скрудж Макдак находит обрывок карты сокровищ капитана Макдака и отправляется на поиски по всему миру.

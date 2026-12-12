@@ -13,6 +13,8 @@ translations:
     translators:
       - "zelda64rus"
     sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Game%20Boy%20Color/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Линк попадает в страну Лабрину, где колдунья Вирана завладела телом оракула времени Нейру и меняет прошлое.

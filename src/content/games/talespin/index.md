@@ -12,6 +12,8 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=43"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/NES/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Медведь Балу на гидроплане «Морская утка» развозит грузы и сражается с воздушными пиратами Дона Карнажа. Игра сделана по мультсериалу Disney «Чудеса на виражах».

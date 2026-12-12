@@ -14,6 +14,8 @@ translations:
     translators:
       - "zelda64rus"
     sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/NES/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Принцесса Зельда погружена в волшебный сон. Чтобы разбудить её, Линку нужно добыть третью часть Трифорсы, а прислужники Ганона охотятся за его кровью.

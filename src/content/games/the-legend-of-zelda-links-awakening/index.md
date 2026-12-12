@@ -13,6 +13,8 @@ translations:
     translators:
       - "zelda64rus"
     sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Game%20Boy/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Корабль Линка разбивается у острова Кохолинт. Чтобы покинуть остров, герою нужно разбудить Рыбу-ветер, собрав восемь музыкальных инструментов.

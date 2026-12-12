@@ -14,6 +14,8 @@ translations:
     translators:
       - "zelda64rus"
     sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%2064/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
   - type: manual
     statusNote: "первая версия перевода"
     translators:

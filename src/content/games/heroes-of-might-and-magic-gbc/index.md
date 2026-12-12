@@ -12,6 +12,8 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=116"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Game%20Boy%20Color/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Портативная версия пошаговой стратегии. Герои водят армии по карте, захватывают замки, шахты и сокровища.

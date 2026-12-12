@@ -13,6 +13,8 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=11"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/NES/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Колдунья Белзед захватила королевство, убила короля и похитила принцессу. Её брат, мастер боевых искусств Томас, отправляется на выручку.

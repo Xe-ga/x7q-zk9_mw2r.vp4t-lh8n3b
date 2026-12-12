@@ -15,6 +15,8 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=107"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/SNES/Rus%20Roms"
+    archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
 Викингов снова похищает Томатор. Сбежав, они ищут путь домой через время, а в компанию к ним попадают оборотень Фанг и дракон Скорч.
