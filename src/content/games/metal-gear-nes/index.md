@@ -13,7 +13,7 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=90"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/NES/Rus%20Roms"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/NES/Rus%20Roms/Metal%20Gear%20%28U%29%20%5Bf1%5D%5BT%2BRus1.2%20Shedevr%20%2803.12.2003%29%5D.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---

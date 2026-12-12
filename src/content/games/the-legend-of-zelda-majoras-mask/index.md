@@ -14,7 +14,7 @@ translations:
     translators:
       - "zelda64rus"
     sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%2064/Rus%20Roms"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%2064/Rus%20Roms/Legend%20of%20Zelda%2C%20The%20-%20Majora%27s%20Mask%20%28T%2BRus%20v2.0b%29.z64"
     archiveLabel: "Скачать с архива"
   - type: manual
     statusNote: "первая версия перевода"

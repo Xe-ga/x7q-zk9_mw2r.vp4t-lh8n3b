@@ -13,7 +13,7 @@ translations:
     translators:
       - "shedevr"
     sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=110"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/SNES/Rus%20Roms"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/SNES/Rus%20Roms/Secret%20of%20Mana%20%5BT%2BRus_Shedevr%5D.smc.7Z"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
