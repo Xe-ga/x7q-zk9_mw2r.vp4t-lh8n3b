@@ -11,6 +11,7 @@ translations:
   - type: manual
     translators:
       - gennri64
+    sourceUrl: "https://m.vk.ru/wall-192179488_2041"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
     archiveLabel: "Скачать с архива"
   - type: manual

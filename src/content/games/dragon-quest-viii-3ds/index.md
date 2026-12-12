@@ -11,7 +11,12 @@ translations:
   - type: manual
     verdict: great
     translators:
+      - exclusive-studio
+    port: true
+    porters:
       - anonym
+    portFrom: "с версии для PS2"
+    originalUrl: "https://rgdb.info/base/rus-03033"
     sourceUrl: https://vk.ru/wall-192179488_3833
     archiveUrl: https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian
     archiveLabel: "Скачать с архива"
