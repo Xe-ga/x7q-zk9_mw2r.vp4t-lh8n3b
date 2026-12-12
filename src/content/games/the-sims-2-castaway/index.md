@@ -11,9 +11,11 @@ genres:
 cover: ./cover.jpg
 translations:
   - type: ai-edited
+    statusNote: версия перевода 1.0
     translators:
       - ezkirysha
     sourceUrl: https://t.me/ezkirysharoms/3
+    archiveUrl: https://drive.google.com/drive/folders/1rJnFFmAeA8_ks024xuNRJaDolM2dZinG
     translatorNote: |-
       ✅ Литературный перевод с учётом игрового контекста.
       ✅ Переведены диалоги, задания, меню, подсказки и описания предметов.
