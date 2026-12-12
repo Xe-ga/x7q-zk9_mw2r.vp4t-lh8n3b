@@ -1,0 +1,20 @@
+---
+title: "Secret of Mana"
+platform: snes
+developer: "Square"
+publisher: square
+year: 1993
+cover: ./cover.jpg
+genres:
+  - "JRPG"
+  - "Экшен"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=110"
+date: 2026-11-01T12:00:00+05:00
+---
+Мальчик вытаскивает из камня ржавый меч и тем самым выпускает в мир монстров. Вместе с девушкой и спрайтом он отправляется восстанавливать силу Маны.
+
+Экшен-RPG с кольцевым меню, магией духов и игрой втроём.

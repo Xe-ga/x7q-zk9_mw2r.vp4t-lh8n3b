@@ -1,0 +1,20 @@
+---
+title: "Metroid: Zero Mission"
+platform: gba
+developer: "Nintendo R&D1"
+publisher: nintendo
+year: 2004
+cover: ./cover.jpg
+genres:
+  - "Метроидвания"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+      - "lupus"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=143"
+date: 2026-11-01T12:00:00+05:00
+---
+Ремейк самой первой Metroid. Охотница Самус Аран высаживается на планете Зебес, чтобы уничтожить космических пиратов и их Mother Brain.
+
+Метроидвания с подсказками, обновлённой картой и новой главой после финала.

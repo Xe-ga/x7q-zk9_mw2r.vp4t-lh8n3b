@@ -1,0 +1,19 @@
+---
+title: "Nekketsu Kouha Kunio-kun: Bangai Rantou Hen"
+platform: gb
+developer: "Technos Japan"
+publisher: technos
+year: 1990
+cover: ./cover.jpg
+genres:
+  - "Экшен"
+translations:
+  - type: manual
+    translators:
+      - "shedevr"
+    sourceUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=35"
+date: 2026-11-01T12:00:00+05:00
+---
+Портативная игра о Кунио, школьном задире с добрым сердцем. Ему снова приходится разбираться с бандами хулиганов.
+
+Битэмап с драками на улицах и главарями банд в конце уровней.
