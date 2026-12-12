@@ -8,7 +8,9 @@ genres:
   - "Приключения"
 translations:
   - type: manual
-    sourceUrl: "https://vk.com/wall-201956937_112"
+    translators:
+      - atelier-perevodchika
+    sourceUrl: "https://www.zoneofgames.ru/news/70979-vyshel-perevod-creeping-terror.html"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00

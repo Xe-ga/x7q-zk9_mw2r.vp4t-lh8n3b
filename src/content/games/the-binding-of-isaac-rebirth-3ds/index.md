@@ -10,6 +10,11 @@ genres:
   - "Шутер"
 translations:
   - type: manual
+    port: true
+    porters:
+      - ivan-edoshin
+    portFrom: "с версии для ПК"
+    sourceUrl: "https://m.vk.ru/wall-192179488_800"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
