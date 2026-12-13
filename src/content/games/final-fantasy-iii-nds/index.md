@@ -23,7 +23,7 @@ translations:
       - "tagteam"
     portFrom: "с версии для Nintendo DS"
     originalUrl: "https://shedevr.org.ru/cgi-bin/gamez.cgi?n=139"
-    sourceUrl: "https://rgdb.info/base/rus-00591"
+    sourceUrl: "https://psxplanet.ru/forum/showthread.php?t=25248"
 date: 2026-11-01T12:00:00+05:00
 ---
 Трёхмерный ремейк Final Fantasy III. Лунет, Арк, Рефия и Ингус получают силу Кристалла Ветра и отправляются спасать мир.

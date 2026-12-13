@@ -23,7 +23,8 @@ translations:
     statusNote: Оригинальный ром перевода Diamondel
     translators:
       - diamondel
-    sourceUrl: https://rgdb.info/base/rus-05725
+    sourceUrl: https://www.emu-land.net/forum/topic/nds-civilization-revolution.84731/post-1472298
+    authorArchiveUrl: https://cloud.mail.ru/public/29tw/4UzGULGQV
     moderator: pamfit
     date: 2026-11-28T12:03:43.672Z
 date: 2026-11-27T16:54:58+05:00
