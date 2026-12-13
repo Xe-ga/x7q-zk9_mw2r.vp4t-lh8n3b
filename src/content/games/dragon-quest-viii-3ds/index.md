@@ -18,7 +18,7 @@ translations:
     portFrom: "с версии для PS2"
     originalUrl: "https://rgdb.info/base/rus-03033"
     sourceUrl: https://vk.ru/wall-192179488_3833
-    archiveUrl: https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Dragon%20Quest%208%20%28Rus%29%20by%20Anonym.zip"
     archiveLabel: "Скачать с архива"
     moderator: puchevachi
     moderatorNote: Прошел игру на 100% за 70 часов на оригинальной консоли. Перевод очень хороший и каких-то явных проблем при игре обнаружено не было.

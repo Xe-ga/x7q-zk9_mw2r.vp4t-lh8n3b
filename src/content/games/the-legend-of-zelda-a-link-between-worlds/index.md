@@ -13,7 +13,7 @@ translations:
     verdict: great
     translators:
       - zelda64rus
-    sourceUrl: https://shedevr.org.ru/zelda64rus/translations.html
+    sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html#albw"
     archiveUrl: https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/The%20Legend%20of%20Zelda%20-%20A%20Link%20Between%20Worlds.rar
     archiveLabel: Скачать с архива
     moderator: pamfit

@@ -14,7 +14,7 @@ translations:
     translators:
       - zog-forum-team
     sourceUrl: "http://www.zoneofgames.ru/forum/index.php?showtopic=39345"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Zero%20Escape%20Zero%20Time%20Dilemma%20%28EUR%29%20%5BT%2BRus08%5D.cia.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---

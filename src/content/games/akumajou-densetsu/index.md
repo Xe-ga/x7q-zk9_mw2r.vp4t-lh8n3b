@@ -15,7 +15,6 @@ translations:
     statusNote: "версия 1.11, японская версия игры"
     translators:
       - "chief-net"
-    sourceUrl: "https://romhacking.ru/news/rusifikacii_akumajou_densetsu_spellcaster_eternal_eyes/2022-10-07-9659"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/NES/Rus%20Roms/Akumajou%20Densetsu%20%28J%29%20%5BT%2BRus1.11%20Mefistotel%20%2825.10.22%29%5D.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00

@@ -12,7 +12,6 @@ translations:
     statusNote: "версия 1.1, не переведён сетевой режим"
     translators:
       - "xtractor"
-    sourceUrl: "https://romhacking.ru/news/rusifikacija_castlevania_order_of_ecclesia_nds/2014-07-29-2719"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%20DS/Rus%20Roms/Castlevania%20-%20Order%20of%20Ecclesia%20%5BU%5D%20%5BT%2BRus_Xtractor_v1.1%5D.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00

@@ -14,7 +14,7 @@ translations:
       - kotone-team
       - sakhar
     sourceUrl: "https://forum.zoneofgames.ru/topic/69440-captain-toad-treasure-tracker/"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Captain%20Toad%20-%20Treasure%20Tracker%20EUR%20%28RUS%20by%20Kotone%20Team%20%26%20CaXaP%29.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---
