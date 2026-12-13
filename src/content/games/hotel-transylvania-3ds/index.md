@@ -13,7 +13,7 @@ translations:
     translators:
       - ttl
     sourceUrl: "https://t.me/ttlegacy/109"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Hotel%20Transylvania%20%28Rus_TTL_v1.0%29.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---

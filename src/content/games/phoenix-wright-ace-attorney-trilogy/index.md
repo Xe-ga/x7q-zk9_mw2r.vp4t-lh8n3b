@@ -26,7 +26,7 @@ translations:
     translators:
       - failing-forward
     sourceUrl: https://vk.ru/topic-154318892_39653870?post=79
-    archiveUrl: https://disk.yandex.kz/d/lrZjf1ep8_kGgw
+    authorArchiveUrl: https://disk.yandex.kz/d/lrZjf1ep8_kGgw
     moderator: pamfit
     moderatorNote: "Перевод держится английской локализации: Феникс, Эджворт, Мия. На PC и Switch он полный и с русской озвучкой, а на 3DS переведена только часть дел и озвучки нет. С переводом Dant никак не связан."
 date: 2026-11-01T12:00:00+05:00

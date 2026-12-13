@@ -12,7 +12,7 @@ translations:
     translators:
       - ayon
     sourceUrl: "https://vk.ru/wall-192179488_530"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Poochy%20%26%20Yoshi%27s%20Woolly%20World%20%28rus%20by%20Ayon%29.rar"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
 ---

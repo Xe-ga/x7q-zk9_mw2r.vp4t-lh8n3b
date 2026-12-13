@@ -15,7 +15,7 @@ translations:
     statusNote: "версия 1.0, обновление 2018"
     translators:
       - "chief-net"
-    sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html"
+    sourceUrl: "https://shedevr.org.ru/zelda64rus/translations.html#lttp"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/SNES/Rus%20Roms/Legend%20of%20Zelda%2C%20The%20-%20A%20Link%20to%20the%20Past%20%5BT%2BRus_Chief-Net%5D.smc.7Z"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00

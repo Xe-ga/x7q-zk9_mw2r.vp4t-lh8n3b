@@ -31,7 +31,7 @@ translations:
     portFrom: "с версии для ПК и PS Vita"
     statusNote: "Версия для 3DS."
     sourceUrl: "https://www.zoneofgames.ru/games/zero_escape_virtues_last_reward/files/9965.html"
-    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian"
+    archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Zero%20Escape%20Virtue%27s%20Last%20Reward%20%28RUS%29.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-29T11:53:38.960Z
 ---

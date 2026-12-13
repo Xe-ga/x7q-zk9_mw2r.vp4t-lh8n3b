@@ -308,6 +308,10 @@ const DATA = {
               <input class="field" data-f="archiveLabel" placeholder="Скачать с архива" maxlength="40" />
             </div>
           </div>
+          <div class="f">
+            <label class="label">Ссылка на архив автора</label>
+            <input class="field" data-f="authorArchiveUrl" type="url" placeholder="https://… — файл на диске самого переводчика, кнопка «Скачать с архива автора»" />
+          </div>
         </div>
 
         <div class="f">
@@ -701,8 +705,9 @@ const DATA = {
           <div class="pv-tr__dl">
             ${t.sourceUrl ? `<span class="btn btn--primary">${icon('ui', 'download')}Скачать у переводчика</span>${sourceHost ? `<span class="mono pv-tr__host">${esc(sourceHost)}</span>` : ''}` : ''}
             ${t.download ? `<span class="btn btn--ghost">${icon('ui', 'external-link')}Скачать из Telegram-канала</span>` : ''}
+            ${t.authorArchiveUrl ? `<span class="btn btn--ghost">${icon('ui', 'download')}Скачать с архива автора</span>` : ''}
             ${t.archiveUrl ? `<span class="btn btn--ghost">${icon('ui', 'download')}${esc(t.archiveLabel || 'Скачать с архива')}</span>` : ''}
-            ${!t.sourceUrl && !t.download && !t.archiveUrl ? '<span class="pv-warn">Нет ни одной ссылки на скачивание</span>' : ''}
+            ${!t.sourceUrl && !t.download && !t.archiveUrl && !t.authorArchiveUrl ? '<span class="pv-warn">Нет ни одной ссылки на скачивание</span>' : ''}
           </div>
         </article>`;
       })
@@ -899,8 +904,8 @@ const DATA = {
     const translations = g.translations.map((t, i) => {
       const n = i + 1;
       if (!t.type) errors.push(`Перевод ${n}: не выбран тип.`);
-      if (!t.sourceUrl && !t.download && !t.archiveUrl) errors.push(`Перевод ${n}: нужна хотя бы одна ссылка на скачивание.`);
-      for (const k of ['sourceUrl', 'download', 'archiveUrl', 'originalUrl']) if (t[k] && !/^https?:\/\//i.test(t[k])) errors.push(`Перевод ${n}: ссылка должна начинаться с https://`);
+      if (!t.sourceUrl && !t.download && !t.archiveUrl && !t.authorArchiveUrl) errors.push(`Перевод ${n}: нужна хотя бы одна ссылка на скачивание.`);
+      for (const k of ['sourceUrl', 'download', 'archiveUrl', 'authorArchiveUrl', 'originalUrl']) if (t[k] && !/^https?:\/\//i.test(t[k])) errors.push(`Перевод ${n}: ссылка должна начинаться с https://`);
       const people = (ids: string[], extra: string) => [
         ...ids.map((tok) => {
           if (!tok.startsWith('new:')) return tok;
@@ -933,6 +938,7 @@ const DATA = {
         download: t.download,
         archiveUrl: t.archiveUrl,
         archiveLabel: t.archiveUrl ? t.archiveLabel : '',
+        authorArchiveUrl: t.authorArchiveUrl,
         moderator: t.moderator || (t.verdict && t.verdict !== 'untested' ? currentMod()?.id ?? '' : ''),
         moderatorNote: t.moderatorNote,
         translatorNote: t.translatorNote,
