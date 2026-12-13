@@ -13,7 +13,8 @@ translations:
     verdict: great
     translators:
       - failing-forward
-    sourceUrl: https://disk.yandex.ru/d/_GeA3ZMsimlG0A
+    sourceUrl: https://vk.ru/topic-154318892_39653870
+    authorArchiveUrl: https://disk.yandex.ru/d/_GeA3ZMsimlG0A
     moderator: pamfit
     moderatorNote: Отличный перевод, даешь фурри в народ.
 date: 2026-11-01T12:00:00+05:00

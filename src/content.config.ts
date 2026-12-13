@@ -28,12 +28,13 @@ const translation = z
     download: optUrl, // пост в нашем Telegram-канале
     archiveUrl: optUrl, // ещё одна кнопка скачивания — например, с архива
     archiveLabel: optText, // надпись на ней; пусто — «Скачать с архива»
+    authorArchiveUrl: optUrl, // файл на диске самого переводчика — кнопка «Скачать с архива автора»
     moderator: reference('moderators').optional().nullable(),
     moderatorNote: optText,
     translatorNote: optText,
     date: z.coerce.date().optional().nullable(),
   })
-  .refine((t) => t.sourceUrl || t.download || t.archiveUrl, {
+  .refine((t) => t.sourceUrl || t.download || t.archiveUrl || t.authorArchiveUrl, {
     message: 'У перевода должна быть хотя бы одна ссылка на скачивание',
   });
 

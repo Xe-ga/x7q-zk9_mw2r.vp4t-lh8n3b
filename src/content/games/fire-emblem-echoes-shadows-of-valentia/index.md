@@ -13,6 +13,7 @@ translations:
     translators:
       - failing-forward
     sourceUrl: "https://vk.ru/topic-154318892_39653870"
+    authorArchiveUrl: "https://yadi.sk/d/ZdxKkLJdjIUQAg"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Fire%20Emblem%20Echoes_%20Shadows%20of%20Valentia%20RUS%20by%20Failing%20Forward.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
