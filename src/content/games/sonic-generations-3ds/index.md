@@ -17,7 +17,7 @@ translations:
   - type: manual
     translators:
       - failing-forward
-    sourceUrl: "https://gamebanana.com/mods/558412"
+    sourceUrl: "https://vk.ru/topic-154318892_39653870"
     archiveUrl: "https://disk.yandex.ru/d/ktBzOIfQZ1dO1w/Nintendo%203DS/Games/Roms/Russian/Sonic%20Generations%20%28RUS%29%20by%20FF.zip"
     archiveLabel: "Скачать с архива"
 date: 2026-11-01T12:00:00+05:00
