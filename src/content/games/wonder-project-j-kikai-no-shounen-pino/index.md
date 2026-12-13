@@ -14,7 +14,7 @@ translations:
     moderator: puchevachi
     translators:
       - gektor
-    sourceUrl: https://romhacking.ru/index/8-2874
+    sourceUrl: https://romhacking.ru/load/wonder_project_j_mechanical_boy_pino/7-1-0-173
     download: https://t.me/T_T_PuchDruch/140/176
 date: 2026-11-28T02:21:15.187Z
 ---
