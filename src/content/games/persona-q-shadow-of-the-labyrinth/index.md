@@ -24,6 +24,15 @@ translations:
     sourceUrl: https://boosty.to/terpenia_mid/posts/2ac3ac96-f563-41d3-ac7b-c33f4c08b06f?share=post_link
     moderator: pamfit
     date: 2026-12-10T19:49:00.990Z
+  - type: ai-edited
+    updating: true
+    statusNote: Бета-версия
+    translators:
+      - ots
+    sourceUrl: https://t.me/otspq/865?single
+    moderator: pamfit
+    moderatorNote: Не уверен что нейросеть+правки, автор не указал.
+    date: 2026-12-13T14:53:35.253Z
 date: 2026-11-28T14:00:15+05:00
 ---
 Герои Persona 3 и Persona 4 попадают в загадочную школу с лабиринтами.
