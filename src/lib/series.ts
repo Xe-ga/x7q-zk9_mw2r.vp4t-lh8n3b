@@ -8,8 +8,11 @@ export async function seriesLook(s: CollectionEntry<'series'>, width = 320) {
   const games = (await Promise.all(s.data.games.map((g) => getEntry(g)))).filter((g): g is CollectionEntry<'games'> => !!g && !g.data.draft);
   const withCovers = games.filter((g) => g.data.cover);
   const main = (s.data.featured && withCovers.find((g) => g.id === s.data.featured!.id)) || withCovers[Math.floor(withCovers.length / 2)];
-  const rest = withCovers.filter((g) => g !== main);
-  const sides = rest.length <= 2 ? rest : [rest[0], rest[rest.length - 1]];
+  // по бокам — игры, чьи обложки ближе всего по формату к главной, чтобы веер не был разношёрстным
+  const ratio = (g: CollectionEntry<'games'>) => g.data.cover!.width / g.data.cover!.height;
+  const mr = main ? ratio(main) : 0.75;
+  const rest = withCovers.filter((g) => g !== main).sort((a, b) => Math.abs(ratio(a) - mr) - Math.abs(ratio(b) - mr));
+  const sides = rest.slice(0, 2);
   const src = async (g: CollectionEntry<'games'>) => (await getImage({ src: g.data.cover!, width, format: 'webp' })).src;
   // порядок в веере: левая, главная, правая
   const fan = await Promise.all(

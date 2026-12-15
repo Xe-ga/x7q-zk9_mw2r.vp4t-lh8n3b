@@ -182,8 +182,7 @@ const mainIdx = fan.findIndex((f) => f.main);
      Пропорции родные: высота ограничена, ширина — по картинке. Главная игра — в центре и выше. */
   .scard__fan {
     position: relative;
-    /* веер чуть левее и может заходить под текст (текст лежит поверх) */
-    margin: 0 30px 0 -24px;
+    margin-right: 16px; /* правая обложка не выходит за край */
   }
   .scard__fan img {
     position: absolute;
