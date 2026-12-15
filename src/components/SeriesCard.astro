@@ -268,14 +268,21 @@ const mainIdx = fan.findIndex((f) => f.main);
   }
   .scard--mini {
     grid-template-columns: minmax(0, 1fr) 44%;
-    min-height: 140px;
+    min-height: 106px; /* низкая — чтобы влезала под квадратные обложки GB, GBC, GBA */
   }
   .scard--mini .scard__info {
     justify-content: center;
-    padding: 12px 2px 12px 14px;
+    padding: 10px 2px 10px 14px;
+    gap: 6px;
   }
   .scard--mini .scard__title {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
+  }
+  .scard--mini .scard__fan img {
+    max-height: 88%;
+  }
+  .scard--mini .scard__fan img.is-main {
+    max-height: 104%;
   }
   .scard--mini .scard__fan {
     margin-right: 12px;

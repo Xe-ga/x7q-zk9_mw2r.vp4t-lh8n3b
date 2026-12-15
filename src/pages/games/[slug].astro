@@ -228,9 +228,9 @@ const one = trs[0];
       grid.classList.remove('is-side-series');
       if (getComputedStyle(grid).gridTemplateColumns.split(' ').length < 2) return;
       grid.classList.add('is-side-series');
-      // помещается, если обложка + карточка не длиннее правой колонки (с запасом в 40px)
-      const sideH = cover.offsetHeight + 22 + side.offsetHeight;
-      if (sideH > main.offsetHeight + 40) grid.classList.remove('is-side-series');
+      // помещается, если обложка + карточка не длиннее правой колонки (с запасом в 60px)
+      const sideH = cover.offsetHeight + 18 + side.offsetHeight;
+      if (sideH > main.offsetHeight + 60) grid.classList.remove('is-side-series');
     };
     fit();
     addEventListener('resize', fit);
@@ -295,7 +295,7 @@ const one = trs[0];
   }
   .game__side {
     display: grid;
-    gap: 22px;
+    gap: 18px;
   }
   /* Карточка подборки под обложкой — только когда там есть свободное место (решает скрипт ниже) */
   .game__side-series {
