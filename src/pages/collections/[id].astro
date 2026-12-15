@@ -200,8 +200,10 @@ const mainIdx = look.fan.findIndex((f) => f.main);
     max-width: 56%;
     border: var(--bw) solid var(--line);
     border-radius: 8px;
-    background: var(--paper-2);
+    background: #15130f;
     box-shadow: 6px 6px 0 rgba(21, 19, 15, 0.9);
+    outline: 1px solid transparent; /* сглаживание краёв у повёрнутой картинки */
+    backface-visibility: hidden;
     transform: translate(calc(-50% + var(--d) * 50%), -50%) rotate(calc(var(--d) * 9deg));
   }
   .sp__fan img.is-main {

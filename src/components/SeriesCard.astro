@@ -12,11 +12,12 @@ const { games, fan, genres, emblem } = await seriesLook(s);
 const n = games.length;
 const mainIdx = fan.findIndex((f) => f.main);
 ---
-<a
+<div
   class:list={['scard', `scard--${s.data.color}`, `scard--p-${s.data.pattern}`, { 'scard--big': big }]}
-  href={u(`/collections/${s.id}/`)}
   style={emblem ? `--emblem:url('${emblem}')` : undefined}
 >
+  <!-- вся карточка ведёт на подборку, а каждая обложка — на свою игру -->
+  <a class="scard__link" href={u(`/collections/${s.id}/`)} aria-label={`Подборка: ${s.data.title}`}></a>
   {emblem && <img class="scard__mark" src={emblem} alt="" aria-hidden="true" />}
   <span class="scard__info">
     <span class="scard__kicker label">
@@ -27,10 +28,28 @@ const mainIdx = fan.findIndex((f) => f.main);
     {genres.length > 0 && <span class="scard__genres">{genres.map((x) => <span>{x}</span>)}</span>}
     {s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
   </span>
-  <span class="scard__fan" aria-hidden="true">
-    {fan.map((f, i) => <img class:list={{ 'is-main': f.main }} src={f.src} alt="" loading="lazy" style={`--d:${i - (mainIdx < 0 ? 0 : mainIdx)}`} />)}
+  <span class="scard__fan">
+    {fan.map((f, i) => (
+      <a class="scard__cov" href={u(`/games/${f.id}/`)} title={f.title}>
+        <img class:list={{ 'is-main': f.main }} src={f.src} alt={f.title} loading="lazy" style={`--d:${i - (mainIdx < 0 ? 0 : mainIdx)}`} />
+      </a>
+    ))}
   </span>
-</a>
+</div>
+
+<script>
+  // Задержите курсор на задней обложке — она выйдет на передний план, и по ней можно кликнуть
+  document.querySelectorAll<HTMLImageElement>('.scard__fan img').forEach((img) => {
+    let t = 0;
+    img.addEventListener('mouseenter', () => {
+      t = window.setTimeout(() => img.classList.add('is-front'), 450);
+    });
+    img.addEventListener('mouseleave', () => {
+      clearTimeout(t);
+      img.classList.remove('is-front');
+    });
+  });
+</script>
 
 <style>
   .scard {
@@ -113,9 +132,16 @@ const mainIdx = fan.findIndex((f) => f.main);
     pointer-events: none;
   }
 
+  .scard__link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
   .scard__info {
     position: relative;
     z-index: 3; /* текст всегда поверх обложек */
+    pointer-events: none; /* клик проходит на ссылку карточки */
     /* обводка цветом карточки: текст читается, даже когда под ним обложка */
     text-shadow: 2px 0 var(--bg), -2px 0 var(--bg), 0 2px var(--bg), 0 -2px var(--bg), 2px 2px var(--bg), -2px -2px var(--bg), 2px -2px var(--bg), -2px 2px var(--bg);
     display: flex;
@@ -183,9 +209,19 @@ const mainIdx = fan.findIndex((f) => f.main);
      Пропорции родные: высота ограничена, ширина — по картинке. Главная игра — в центре и выше. */
   .scard__fan {
     position: relative;
+    z-index: 2;
     margin-right: 16px; /* правая обложка не выходит за край */
+    pointer-events: none; /* мимо обложек клик уходит на карточку */
+  }
+  /* ссылка-обёртка не мешает раскладке: обложка позиционируется сама */
+  .scard__cov {
+    display: contents;
   }
   .scard__fan img {
+    --sp: 40%; /* насколько разведены боковые */
+    --rot: 8deg; /* их наклон */
+    --tilt: 0deg;
+    --lift: 0px; /* подъём под курсором */
     position: absolute;
     left: 50%;
     top: 50%;
@@ -193,25 +229,41 @@ const mainIdx = fan.findIndex((f) => f.main);
     height: auto;
     max-height: 84%;
     max-width: 58%;
+    pointer-events: auto;
+    cursor: pointer;
     border: var(--bw) solid var(--line);
     border-radius: 6px;
-    background: var(--paper-2);
+    background: #15130f;
     box-shadow: 4px 4px 0 rgba(21, 19, 15, 0.9);
-    transform: translate(calc(-50% + var(--d) * 40%), -50%) rotate(calc(var(--d) * 8deg));
-    transition: transform 0.2s var(--ease);
+    /* сглаживание краёв у повёрнутой картинки (без «лесенок») */
+    outline: 1px solid transparent;
+    backface-visibility: hidden;
+    transform: translate(calc(-50% + var(--d) * var(--sp)), calc(-50% + var(--lift))) rotate(calc(var(--d) * var(--rot) + var(--tilt)));
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
   }
   .scard__fan img.is-main {
     z-index: 2;
+    --tilt: -2deg;
     /* главная чуть крупнее карточки по высоте — может немного выходить за края */
     max-height: 108%;
     max-width: 72%;
-    transform: translate(-50%, -50%) rotate(-2deg);
   }
-  .scard:hover .scard__fan img:not(.is-main) {
-    transform: translate(calc(-50% + var(--d) * 48%), -50%) rotate(calc(var(--d) * 12deg));
+  .scard:hover .scard__fan img {
+    --sp: 48%;
+    --rot: 12deg;
   }
-  .scard:hover .scard__fan img.is-main {
-    transform: translate(-50%, calc(-50% - 6px)) rotate(-2deg);
+  .scard__fan img:hover {
+    --lift: -10px;
+    box-shadow: 6px 8px 0 rgba(21, 19, 15, 0.9);
+  }
+  /* задержали курсор на задней — выходит вперёд */
+  .scard__fan img.is-front {
+    z-index: 5;
+    --lift: -14px;
+  }
+  .scard__cov:focus-visible img {
+    outline: 3px solid #15130f;
+    outline-offset: 2px;
   }
   @media (max-width: 420px) {
     .scard {

@@ -16,7 +16,7 @@ export async function seriesLook(s: CollectionEntry<'series'>, width = 320) {
   const src = async (g: CollectionEntry<'games'>) => (await getImage({ src: g.data.cover!, width, format: 'webp' })).src;
   // порядок в веере: левая, главная, правая
   const fan = await Promise.all(
-    (main ? [sides[0], main, sides[1]] : sides).filter(Boolean).map(async (g) => ({ src: await src(g!), main: g === main, title: g!.data.title })),
+    (main ? [sides[0], main, sides[1]] : sides).filter(Boolean).map(async (g) => ({ src: await src(g!), main: g === main, title: g!.data.title, id: g!.id })),
   );
   const freq = new Map<string, number>();
   for (const g of games) for (const x of g.data.genres) freq.set(x, (freq.get(x) ?? 0) + 1);
