@@ -6,14 +6,15 @@ import type { CollectionEntry } from 'astro:content';
 import { u, plural } from '../lib/util';
 import { seriesLook } from '../lib/series';
 
-interface Props { s: CollectionEntry<'series'>; big?: boolean }
-const { s, big = false } = Astro.props;
+interface Props { s: CollectionEntry<'series'>; big?: boolean; mini?: boolean }
+// mini — компактная карточка для узкой колонки под обложкой игры: только счётчик, название и веер
+const { s, big = false, mini = false } = Astro.props;
 const { games, fan, genres, emblem } = await seriesLook(s);
 const n = games.length;
 const mainIdx = fan.findIndex((f) => f.main);
 ---
 <div
-  class:list={['scard', `scard--${s.data.color}`, `scard--p-${s.data.pattern}`, { 'scard--big': big }]}
+  class:list={['scard', `scard--${s.data.color}`, `scard--p-${s.data.pattern}`, { 'scard--big': big, 'scard--mini': mini }]}
   style={emblem ? `--emblem:url('${emblem}')` : undefined}
 >
   <!-- вся карточка ведёт на подборку, а каждая обложка — на свою игру -->
@@ -25,8 +26,8 @@ const mainIdx = fan.findIndex((f) => f.main);
       {n} {plural(n, ['игра', 'игры', 'игр'])}
     </span>
     <span class="scard__title">{s.data.title}</span>
-    {genres.length > 0 && <span class="scard__genres">{genres.map((x) => <span>{x}</span>)}</span>}
-    {s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
+    {!mini && genres.length > 0 && <span class="scard__genres">{genres.map((x) => <span>{x}</span>)}</span>}
+    {!mini && s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
   </span>
   <span class="scard__fan">
     {fan.map((f, i) => (
@@ -264,6 +265,20 @@ const mainIdx = fan.findIndex((f) => f.main);
   .scard__cov:focus-visible img {
     outline: 3px solid #15130f;
     outline-offset: 2px;
+  }
+  .scard--mini {
+    grid-template-columns: minmax(0, 1fr) 44%;
+    min-height: 140px;
+  }
+  .scard--mini .scard__info {
+    justify-content: center;
+    padding: 12px 2px 12px 14px;
+  }
+  .scard--mini .scard__title {
+    font-size: 1.15rem;
+  }
+  .scard--mini .scard__fan {
+    margin-right: 12px;
   }
   @media (max-width: 420px) {
     .scard {
