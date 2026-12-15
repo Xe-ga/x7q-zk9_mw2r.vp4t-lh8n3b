@@ -103,7 +103,8 @@ const series = defineCollection({
     title: z.string(),
     tagline: optText, // одна строка под названием
     color: z.enum(['teal', 'yellow', 'magenta', 'orange', 'sky', 'green', 'red']).default('yellow'),
-    icon: optText, // эмблема серии: файл public/icons/series/<icon>.svg (без .svg)
+    icon: optText, // эмблема серии: файл public/icons/series/<icon>.svg (без .svg) или полное имя файла, например <icon>.png
+    genres: z.array(z.string()).default([]), // жанры на карточке; пусто — возьмём самые частые у игр подборки
     pattern: z.enum(['dots', 'stripes', 'checker', 'zigzag', 'grid', 'waves', 'stars']).default('dots'), // узор фона
     games: z.array(reference('games')).min(1),
     featured: reference('games').optional().nullable(), // главная игра серии — её обложка на переднем плане

@@ -245,6 +245,7 @@ collections:
         widget: select
         default: dots
         options: [dots, stripes, checker, zigzag, grid, waves, stars]
+      - { name: genres, label: 'Жанры на карточке (пусто — подберутся сами)', widget: list, required: false }
       - { name: order, label: 'Порядок (меньше — раньше)', widget: number, default: 100, value_type: int }
       - name: games
         label: Игры

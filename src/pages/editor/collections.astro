@@ -1,0 +1,1119 @@
+---
+// Редактор подборок прямо на сайте: название, цвет, узор, эмблема, жанры, описание и список игр.
+// Справа — живой предпросмотр карточки. Сохраняет в GitHub так же, как редакторы игр и блога.
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import SeriesCard from '../../components/SeriesCard.astro';
+import { REPO } from '../../config';
+import { GENRES } from '../../data/taxonomy';
+import { PLATFORM_BY_SLUG } from '../../data/platforms';
+import { u } from '../../lib/util';
+
+// Исходники подборок — чтобы открыть подборку на правку даже без входа в GitHub
+const raw = import.meta.glob('/src/content/collections/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const sources = Object.fromEntries(Object.entries(raw).map(([p, text]) => [p.split('/').at(-1)!.replace(/\.md$/, ''), text]));
+const allSeries = (await getCollection('series')).sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
+const list = allSeries.map((s) => ({ id: s.id, title: s.data.title, draft: s.data.draft }));
+
+// Все игры — для поиска и предпросмотра веера
+const games = await Promise.all(
+  (await getCollection('games', (g) => !g.data.draft)).map(async (g) => ({
+    id: g.id,
+    t: g.data.title,
+    p: PLATFORM_BY_SLUG[g.data.platform]?.short ?? g.data.platform,
+    y: g.data.year ?? null,
+    g: g.data.genres,
+    c: g.data.cover ? (await getImage({ src: g.data.cover, width: 240, format: 'webp' })).src : null,
+    r: g.data.cover ? g.data.cover.width / g.data.cover.height : null,
+  })),
+);
+games.sort((a, b) => a.t.localeCompare(b.t));
+
+// Готовые эмблемы из public/icons/series
+// папку ищем и от рабочей папки, и от этого файла — сервер может быть запущен из папки выше
+const iconDir = ['public/icons/series', fileURLToPath(new URL('../../../public/icons/series', import.meta.url))].find((d) => fs.existsSync(d));
+const icons = (iconDir ? fs.readdirSync(iconDir) : [])
+  .filter((f) => /\.(svg|png|webp)$/i.test(f))
+  .map((f) => ({ value: f.endsWith('.svg') ? f.replace(/\.svg$/, '') : f, url: u(`/icons/series/${f}`) }));
+
+const COLORS = [
+  ['yellow', 'Жёлтый'],
+  ['teal', 'Бирюзовый'],
+  ['magenta', 'Малиновый'],
+  ['orange', 'Оранжевый'],
+  ['sky', 'Голубой'],
+  ['green', 'Зелёный'],
+  ['red', 'Красный'],
+];
+const PATTERNS = [
+  ['dots', 'Точки'],
+  ['stripes', 'Полосы'],
+  ['checker', 'Шахматка'],
+  ['zigzag', 'Зигзаг'],
+  ['grid', 'Сетка'],
+  ['waves', 'Волны'],
+  ['stars', 'Звёзды'],
+];
+
+const DATA = { base: import.meta.env.BASE_URL, repo: REPO, sources, list, games, icons };
+---
+<Base title="Редактор подборок" noindex>
+  <div class="wrap ed" id="ed">
+    <script type="application/json" id="ed-data" set:html={JSON.stringify(DATA).replace(/</g, '\\u003c')} />
+
+    <header class="ed__head">
+      <div>
+        <p class="label muted" id="ed-mode">Новая подборка</p>
+        <h1 class="ed__title">Подборки</h1>
+        <label class="ed__open">
+          <span class="label muted">Открыть подборку</span>
+          <select class="field" id="ed-open">
+            <option value="">— новая подборка —</option>
+            {list.map((p) => <option value={p.id}>{p.title}{p.draft ? ' (черновик)' : ''}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="ed__auth panel" id="ed-auth"></div>
+    </header>
+
+    <div class="ed__tabs" role="tablist" aria-label="Вид">
+      <button type="button" role="tab" aria-selected="true" data-view="form">Правка</button>
+      <button type="button" role="tab" aria-selected="false" data-view="preview">Предпросмотр</button>
+    </div>
+
+    <div class="ed__grid" data-view="form">
+      <form class="ed__form" id="ed-form" novalidate autocomplete="off">
+        <section class="ed__sec panel">
+          <label class="f">
+            <span class="label">Название</span>
+            <input class="field" name="title" required placeholder="Например: Kirby" />
+          </label>
+          <label class="f">
+            <span class="label">Подпись под названием</span>
+            <input class="field" name="tagline" placeholder="Одна строка: «Розовый шарик, который всех съест»" />
+          </label>
+
+          <div class="f">
+            <span class="label">Цвет карточки</span>
+            <div class="chips">
+              {COLORS.map(([v, l]) => (
+                <label class="chip"><input type="radio" name="color" value={v} /><span class="sw" style={`--sw:${v === 'red' ? '#e8443a' : `var(--${v})`}`}></span>{l}</label>
+              ))}
+            </div>
+          </div>
+          <div class="f">
+            <span class="label">Узор фона</span>
+            <div class="chips">
+              {PATTERNS.map(([v, l]) => <label class="chip"><input type="radio" name="pattern" value={v} />{l}</label>)}
+            </div>
+          </div>
+
+          <div class="f">
+            <span class="label">Эмблема</span>
+            <div class="icons" id="icons">
+              <label class="ico-opt" title="Без эмблемы"><input type="radio" name="icon" value="" /><span class="ico-opt__none">нет</span></label>
+              {icons.map((i) => (
+                <label class="ico-opt" title={i.value}><input type="radio" name="icon" value={i.value} /><img src={i.url} alt={i.value} /></label>
+              ))}
+            </div>
+            <div class="upl">
+              <label class="btn btn--sm" for="f-icon"><Icon name="upload" />Загрузить свою</label>
+              <input id="f-icon" type="file" accept=".svg,image/svg+xml,image/png,image/webp" class="sr-only" />
+              <span class="hint" id="icon-new"></span>
+            </div>
+            <p class="hint">Лучше всего SVG или PNG с прозрачным фоном: одноцветный силуэт. Цвет карточка подставит сама. Бесплатные эмблемы есть на <a href="https://game-icons.net/" target="_blank" rel="noopener">game-icons.net</a>.</p>
+          </div>
+
+          <div class="f">
+            <span class="label">Жанры на карточке</span>
+            <div class="chips" id="f-genres">
+              {GENRES.map((g) => <label class="chip"><input type="checkbox" name="genres" value={g} />{g}</label>)}
+            </div>
+            <p class="hint" id="genres-auto"></p>
+          </div>
+
+          <div class="f">
+            <span class="label">Описание</span>
+            <div class="mdbar" role="toolbar" aria-label="Оформление текста">
+              <button type="button" data-md="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button>
+              <button type="button" data-md="italic" title="Курсив (Ctrl+I)"><i>К</i></button>
+              <button type="button" data-md="ul" title="Список">• Список</button>
+              <button type="button" data-md="link" title="Ссылка (Ctrl+K)">Ссылка</button>
+            </div>
+            <textarea class="field f--body" name="body" id="f-body" placeholder="Пара абзацев о серии. Пустая строка — новый абзац."></textarea>
+          </div>
+        </section>
+
+        <section class="ed__sec panel">
+          <div class="f">
+            <span class="label">Игры подборки <span class="muted" id="g-count"></span></span>
+            <div class="gsearch">
+              <input class="field" id="g-q" placeholder="Найти игру и добавить — название или часть" />
+              <ul class="gsearch__list" id="g-sug" hidden></ul>
+            </div>
+            <ol class="glist" id="g-list"></ol>
+            <div class="glist__tools">
+              <button type="button" class="link-btn" id="g-year">Расставить по году выхода</button>
+              <span class="hint">★ — главная игра: её обложка стоит в центре, на неё ведёт «С чего начать».</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="ed__sec panel">
+          <div class="f2">
+            <label class="f">
+              <span class="label">Место в списке</span>
+              <input class="field" type="number" name="order" min="0" step="1" />
+            </label>
+            <label class="check ed__draft"><input type="checkbox" name="draft" />Черновик — пока не показывать на сайте</label>
+          </div>
+          <p class="hint">Меньше число — подборка выше в списке и раньше в карусели на главной.</p>
+          <div class="ed__actions">
+            <button type="submit" class="btn btn--primary btn--big" id="ed-save"><Icon name="upload" />Сохранить</button>
+            <button type="button" class="link-btn ed__del" id="ed-del" hidden>Удалить подборку</button>
+          </div>
+          <div class="ed__msg" id="ed-msg" role="status" aria-live="polite"></div>
+        </section>
+      </form>
+
+      <aside class="ed__preview" aria-label="Предпросмотр">
+        <p class="label muted">Карточка в списке и на главной</p>
+        <div id="pv-big"></div>
+        <p class="label muted">Под обложкой на странице игры</p>
+        <div id="pv-mini" class="pv-mini"></div>
+        <p class="label muted">Описание на странице подборки</p>
+        <div class="pv panel prose" id="pv-text"></div>
+      </aside>
+    </div>
+
+    <!-- образец настоящей карточки: предпросмотр собирается из его копии, чтобы выглядеть в точности как на сайте -->
+    <div id="tpl" hidden>{allSeries[0] && <SeriesCard s={allSeries[0]} />}</div>
+  </div>
+</Base>
+
+<script>
+  import { parse as parseYaml, stringify as toYaml } from 'yaml';
+  import { marked } from 'marked';
+  import { hasRepo, ghToken, whoAmI, readFile, writeFile, fileSha, deleteFile, GhError } from '../../scripts/github';
+  import { modAuth } from '../../scripts/backend';
+  import { translit } from '../../scripts/trigram';
+
+  type G = { id: string; t: string; p: string; y: number | null; g: string[]; c: string | null; r: number | null };
+  const D = JSON.parse(document.getElementById('ed-data')!.textContent!);
+  const base = String(D.base).replace(/\/$/, '');
+  const GAMES: G[] = D.games;
+  const byId = new Map(GAMES.map((g) => [g.id, g]));
+  const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+  const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const slugify = (s: string) =>
+    translit(s.toLowerCase()).normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'podborka';
+  const plural = (n: number, f: [string, string, string]) => {
+    const a = n % 10, b = n % 100;
+    return f[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? 1 : 2];
+  };
+
+  const form = $<HTMLFormElement>('#ed-form');
+  const body = $<HTMLTextAreaElement>('#f-body');
+  const msg = $('#ed-msg');
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const radio = (n: string) => (form.querySelector(`input[name="${n}"]:checked`) as HTMLInputElement | null)?.value ?? '';
+  const setRadio = (n: string, v: string) => $$<HTMLInputElement>(`input[name="${n}"]`, form).forEach((i) => (i.checked = i.value === v));
+
+  let editingId: string | null = new URLSearchParams(location.search).get('s');
+  let editingSha: string | null = null;
+  let orig: Record<string, any> = {};
+  let picked: string[] = []; // id игр по порядку
+  let featured = '';
+  let newIcon: { blob: Blob; ext: string; url: string } | null = null; // загруженная эмблема
+  let dirty = false;
+
+  // ───────── Эмблема ─────────
+  const NEW_ICON = '__new__';
+  function iconUrl(v: string) {
+    if (v === NEW_ICON) return newIcon?.url ?? null;
+    if (!v) return null;
+    return `${base}/icons/series/${/\.(svg|png|webp)$/i.test(v) ? v : v + '.svg'}`;
+  }
+  async function pngShrink(file: Blob, max = 256): Promise<Blob> {
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    if (k === 1 && file.size < 200_000) return file;
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k);
+    c.height = Math.round(img.height * k);
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    return new Promise((r) => c.toBlob((b) => r(b!), 'image/png'));
+  }
+  $<HTMLInputElement>('#f-icon').addEventListener('change', async (e) => {
+    const inp = e.target as HTMLInputElement;
+    const f = inp.files?.[0];
+    inp.value = '';
+    if (!f) return;
+    const isSvg = f.type === 'image/svg+xml' || /\.svg$/i.test(f.name);
+    if (!isSvg && !f.type.startsWith('image/')) return say('Это не картинка. Подойдут SVG, PNG или WEBP.', 'err');
+    if (isSvg && f.size > 300_000) return say('SVG слишком большой (больше 300 КБ). Найдите попроще.', 'err');
+    const blob = isSvg ? f : await pngShrink(f);
+    if (newIcon) URL.revokeObjectURL(newIcon.url);
+    newIcon = { blob, ext: isSvg ? 'svg' : 'png', url: URL.createObjectURL(blob) };
+    let opt = $<HTMLLabelElement>('#icon-new-opt');
+    if (!opt) {
+      opt = document.createElement('label');
+      opt.className = 'ico-opt';
+      opt.id = 'icon-new-opt';
+      opt.title = 'Загруженная';
+      $('#icons').append(opt);
+    }
+    opt.innerHTML = `<input type="radio" name="icon" value="${NEW_ICON}" checked><img src="${newIcon.url}" alt="">`;
+    $('#icon-new').textContent = `Загружено: ${f.name}. Сохранится вместе с подборкой.`;
+    changed();
+  });
+
+  // ───────── Игры ─────────
+  const q = $<HTMLInputElement>('#g-q');
+  const sug = $('#g-sug');
+  const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+  let sugIdx = 0;
+  let sugItems: G[] = [];
+  function showSug() {
+    const v = norm(q.value);
+    if (!v) {
+      sug.hidden = true;
+      return;
+    }
+    const words = v.split(' ');
+    sugItems = GAMES.filter((g) => !picked.includes(g.id) && words.every((w) => norm(g.t + ' ' + g.id).includes(w))).slice(0, 12);
+    sugIdx = 0;
+    sug.innerHTML = sugItems.length
+      ? sugItems.map((g, i) => `<li data-id="${g.id}" class="${i === 0 ? 'is-on' : ''}">${g.c ? `<img src="${g.c}" alt="">` : '<span class="nocov"></span>'}<span>${esc(g.t)}</span><small>${esc(g.p)}${g.y ? ' · ' + g.y : ''}</small></li>`).join('')
+      : '<li class="is-empty">Не нашлось. Сначала добавьте игру в каталог через редактор игр.</li>';
+    sug.hidden = false;
+  }
+  function addGame(id: string) {
+    if (!picked.includes(id)) picked.push(id);
+    q.value = '';
+    sug.hidden = true;
+    renderList();
+    changed();
+    q.focus();
+  }
+  q.addEventListener('input', showSug);
+  q.addEventListener('keydown', (e) => {
+    if (sug.hidden || !sugItems.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + sugItems.length) % sugItems.length;
+      $$('li', sug).forEach((li, i) => li.classList.toggle('is-on', i === sugIdx));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      addGame(sugItems[sugIdx].id);
+    } else if (e.key === 'Escape') sug.hidden = true;
+  });
+  sug.addEventListener('mousedown', (e) => {
+    const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-id]');
+    if (li) {
+      e.preventDefault();
+      addGame(li.dataset.id!);
+    }
+  });
+  q.addEventListener('blur', () => setTimeout(() => (sug.hidden = true), 100));
+
+  function renderList() {
+    $('#g-count').textContent = picked.length ? `— ${picked.length} ${plural(picked.length, ['игра', 'игры', 'игр'])}` : '';
+    $('#g-list').innerHTML = picked
+      .map((id, i) => {
+        const g = byId.get(id);
+        return `<li data-id="${id}">
+          ${g?.c ? `<img src="${g.c}" alt="">` : '<span class="nocov"></span>'}
+          <span class="glist__t">${esc(g?.t ?? id)}<small>${g ? esc(g.p) + (g.y ? ' · ' + g.y : '') : 'нет в каталоге'}</small></span>
+          <button type="button" data-act="star" class="${featured === id ? 'is-star' : ''}" title="Сделать главной">★</button>
+          <button type="button" data-act="up" title="Выше" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" data-act="down" title="Ниже" ${i === picked.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" data-act="del" title="Убрать из подборки">✕</button>
+        </li>`;
+      })
+      .join('') || '<li class="is-empty">Пока пусто — найдите игры в поиске выше.</li>';
+  }
+  $('#g-list').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-act]');
+    if (!b) return;
+    const id = b.closest<HTMLElement>('li')!.dataset.id!;
+    const i = picked.indexOf(id);
+    const act = b.dataset.act;
+    if (act === 'del') {
+      picked.splice(i, 1);
+      if (featured === id) featured = '';
+    } else if (act === 'up' && i > 0) [picked[i - 1], picked[i]] = [picked[i], picked[i - 1]];
+    else if (act === 'down' && i < picked.length - 1) [picked[i + 1], picked[i]] = [picked[i], picked[i + 1]];
+    else if (act === 'star') featured = featured === id ? '' : id;
+    renderList();
+    changed();
+  });
+  $('#g-year').addEventListener('click', () => {
+    picked.sort((a, b) => (byId.get(a)?.y ?? 9999) - (byId.get(b)?.y ?? 9999));
+    renderList();
+    changed();
+  });
+
+  // ───────── Предпросмотр ─────────
+  marked.setOptions({ gfm: true, breaks: false });
+  const tpl = $('#tpl .scard');
+  // атрибуты, которыми Astro привязывает стили компонента, — переносим их на новые элементы
+  const scope = tpl ? [...tpl.attributes].filter((a) => a.name.startsWith('data-astro-cid')).map((a) => a.name) : [];
+  const sc = scope.join(' ');
+  function autoGenres() {
+    const freq = new Map<string, number>();
+    for (const id of picked) for (const x of byId.get(id)?.g ?? []) freq.set(x, (freq.get(x) ?? 0) + 1);
+    return [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
+  }
+  function fanOf() {
+    const withC = picked.map((id) => byId.get(id)).filter((g): g is G => !!g?.c);
+    const main = withC.find((g) => g.id === featured) || withC[Math.floor(withC.length / 2)];
+    if (!main) return [];
+    const mr = main.r ?? 0.75;
+    const sides = withC.filter((g) => g !== main).sort((a, b) => Math.abs((a.r ?? 1) - mr) - Math.abs((b.r ?? 1) - mr)).slice(0, 2);
+    return [sides[0], main, sides[1]].filter(Boolean).map((g) => ({ g: g!, main: g === main }));
+  }
+  function cardHtml(mini: boolean) {
+    const title = field('title').value.trim() || 'Название';
+    const tagline = field('tagline').value.trim();
+    const chosen = $$<HTMLInputElement>('input[name="genres"]:checked', form).map((i) => i.value);
+    const genres = (chosen.length ? chosen : autoGenres()).slice(0, 4);
+    const em = iconUrl(radio('icon'));
+    const fan = fanOf();
+    const mi = Math.max(0, fan.findIndex((f) => f.main));
+    const n = picked.length;
+    const cls = ['scard', `scard--${radio('color') || 'yellow'}`, `scard--p-${radio('pattern') || 'dots'}`, mini ? 'scard--mini' : 'scard--big'].join(' ');
+    return `<div class="${cls}" ${sc} ${em ? `style="--emblem:url('${em}')"` : ''}>
+      <a class="scard__link" ${sc} href="#" aria-label="${esc(title)}"></a>
+      ${em ? `<img class="scard__mark" ${sc} src="${em}" alt="">` : ''}
+      <span class="scard__info" ${sc}>
+        <span class="scard__kicker label" ${sc}>${em ? `<span class="scard__badge" ${sc}></span>` : ''}${n} ${plural(n, ['игра', 'игры', 'игр'])}</span>
+        <span class="scard__title" ${sc}>${esc(title)}</span>
+        ${!mini && genres.length ? `<span class="scard__genres" ${sc}>${genres.map((x) => `<span ${sc}>${esc(x)}</span>`).join('')}</span>` : ''}
+        ${!mini && tagline ? `<span class="scard__tag" ${sc}>${esc(tagline)}</span>` : ''}
+      </span>
+      <span class="scard__fan" ${sc}>${fan.map((f, i) => `<a class="scard__cov" ${sc} href="#"><img ${sc} class="${f.main ? 'is-main' : ''}" src="${f.g.c}" alt="" style="--d:${i - mi}"></a>`).join('')}</span>
+    </div>`;
+  }
+  function renderPreview() {
+    $('#pv-big').innerHTML = cardHtml(false);
+    $('#pv-mini').innerHTML = cardHtml(true);
+    const chosen = $$<HTMLInputElement>('input[name="genres"]:checked', form).length;
+    const auto = autoGenres();
+    $('#genres-auto').textContent = chosen
+      ? 'Выбрано вручную (на карточке поместятся первые четыре). Снимите все галочки — жанры подберутся сами по играм.'
+      : auto.length
+        ? `Не выбрано — на карточке будут самые частые у игр подборки: ${auto.join(', ')}.`
+        : 'Не выбрано — жанры подберутся сами по играм подборки.';
+    const text = body.value.trim();
+    $('#pv-text').innerHTML = text ? marked.parse(text) as string : '<p class="muted">Здесь появится описание подборки.</p>';
+  }
+  $('.ed__preview').addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) e.preventDefault();
+  });
+
+  // ───────── Загрузка подборки ─────────
+  function splitMd(text: string) {
+    const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    if (!m) throw new Error('Не удалось прочитать файл подборки');
+    return { fm: (parseYaml(m[1]) ?? {}) as Record<string, any>, body: m[2] };
+  }
+  function fill(fm: Record<string, any>, text: string) {
+    field('title').value = fm.title ?? '';
+    field('tagline').value = fm.tagline ?? '';
+    setRadio('color', fm.color ?? 'yellow');
+    setRadio('pattern', fm.pattern ?? 'dots');
+    setRadio('icon', fm.icon ?? '');
+    const gs: string[] = fm.genres ?? [];
+    $$<HTMLInputElement>('input[name="genres"]', form).forEach((i) => (i.checked = gs.includes(i.value)));
+    field('order').value = String(fm.order ?? 100);
+    field('draft').checked = !!fm.draft;
+    picked = Array.isArray(fm.games) ? fm.games.map(String) : [];
+    featured = fm.featured ? String(fm.featured) : '';
+    body.value = text.trim();
+    renderList();
+  }
+  async function loadSeries(id: string) {
+    let text: string | null = null;
+    if (hasRepo && ghToken.get()) {
+      try {
+        const f = await readFile(`src/content/collections/${id}.md`);
+        if (f) {
+          text = f.text;
+          editingSha = f.sha;
+        }
+      } catch {}
+    }
+    text ??= D.sources[id] ?? null;
+    if (!text) {
+      say(`Подборка «${esc(id)}» не найдена — открыта пустая.`, 'err');
+      editingId = null;
+      return;
+    }
+    const { fm, body: b } = splitMd(text);
+    orig = fm;
+    fill(fm, b);
+    $('#ed-mode').textContent = 'Правка подборки';
+    $('#ed-del').hidden = false;
+    $<HTMLSelectElement>('#ed-open').value = id;
+  }
+
+  // ───────── Сохранение ─────────
+  function say(html: string, kind: 'ok' | 'err' | '' = '') {
+    msg.className = `ed__msg ${kind ? 'is-' + kind : ''}`;
+    msg.innerHTML = html;
+  }
+  const blobToBase64 = (b: Blob) =>
+    new Promise<string>((r) => {
+      const fr = new FileReader();
+      fr.onload = () => r(String(fr.result).split(',')[1]);
+      fr.readAsDataURL(b);
+    });
+  function build(id: string) {
+    const title = field('title').value.trim();
+    const errors: string[] = [];
+    if (!title) errors.push('Не заполнено название.');
+    if (!picked.length) errors.push('В подборке нет ни одной игры.');
+    const fm: Record<string, any> = { title };
+    const tagline = field('tagline').value.trim();
+    if (tagline) fm.tagline = tagline;
+    fm.color = radio('color') || 'yellow';
+    const icon = radio('icon');
+    if (icon === NEW_ICON && newIcon) fm.icon = newIcon.ext === 'svg' ? id : `${id}.${newIcon.ext}`;
+    else if (icon && icon !== NEW_ICON) fm.icon = icon;
+    fm.pattern = radio('pattern') || 'dots';
+    const genres = $$<HTMLInputElement>('input[name="genres"]:checked', form).map((i) => i.value);
+    if (genres.length) fm.genres = genres;
+    if (featured && picked.includes(featured)) fm.featured = featured;
+    const order = parseInt(field('order').value, 10);
+    fm.order = Number.isFinite(order) ? order : 100;
+    if (field('draft').checked) fm.draft = true;
+    fm.games = picked;
+    return { errors, title, text: `---\n${toYaml(fm, { lineWidth: 0 })}---\n${body.value.trim()}\n` };
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = field('title').value.trim();
+    let id = editingId ?? slugify(title);
+    const pre = build(id);
+    if (pre.errors.length) return say(`<b>Не сохранено:</b><br>${pre.errors.map(esc).join('<br>')}`, 'err');
+    if (!hasRepo || !ghToken.get()) return say('Чтобы сохранить, войдите через GitHub-токен (справа вверху).', 'err');
+    const btn = $<HTMLButtonElement>('#ed-save');
+    btn.disabled = true;
+    const who = modAuth.get()?.name ?? 'редактор на сайте';
+    try {
+      if (!editingId) {
+        let n = 1;
+        while (await fileSha(`src/content/collections/${id}.md`)) id = `${slugify(title)}-${++n}`;
+      }
+      const out = build(id);
+      if (radio('icon') === NEW_ICON && newIcon) {
+        say('Загружаем эмблему…');
+        const name = newIcon.ext === 'svg' ? `${id}.svg` : `${id}.${newIcon.ext}`;
+        await writeFile(`public/icons/series/${name}`, await blobToBase64(newIcon.blob), `Подборка: эмблема «${out.title}» (${who})`, { base64: true });
+      }
+      say('Сохраняем подборку…');
+      const path = `src/content/collections/${id}.md`;
+      await writeFile(path, out.text, `${editingId ? 'Изменена подборка' : 'Новая подборка'}: ${out.title} (${who})`, { sha: editingId ? editingSha ?? undefined : null });
+      const isNew = !editingId;
+      editingId = id;
+      editingSha = (await fileSha(path)) ?? null;
+      orig = splitMd(out.text).fm;
+      dirty = false;
+      history.replaceState(null, '', `?s=${id}`);
+      $('#ed-mode').textContent = 'Правка подборки';
+      $('#ed-del').hidden = false;
+      const link = field('draft').checked
+        ? 'Это черновик — на сайте подборка не появится, пока не снимете галочку.'
+        : `Сайт обновится через 1–2 минуты: <a href="${base}/collections/${id}/">${esc(out.title)}</a>.`;
+      say(`<b>Сохранено.</b> ${link}${isNew ? ' Теперь эта страница — правка этой подборки.' : ''}`, 'ok');
+    } catch (err) {
+      const m = err instanceof GhError && err.status === 409
+        ? 'Подборку только что изменил кто-то другой. Обновите страницу и внесите правки ещё раз.'
+        : `Не удалось сохранить: ${esc((err as Error).message)}`;
+      say(m, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#ed-del').addEventListener('click', async () => {
+    if (!editingId) return;
+    if (!ghToken.get()) return say('Чтобы удалить, войдите через GitHub-токен (справа вверху).', 'err');
+    if (!confirm(`Удалить подборку «${field('title').value}»? Сами игры останутся в каталоге. Вернуть подборку сможет только владелец через историю GitHub.`)) return;
+    const who = modAuth.get()?.name ?? 'редактор на сайте';
+    try {
+      const path = `src/content/collections/${editingId}.md`;
+      const sha = editingSha ?? (await fileSha(path));
+      if (sha) await deleteFile(path, sha, `Удалена подборка: ${editingId} (${who})`);
+      dirty = false;
+      say('<b>Подборка удалена.</b> С сайта она пропадёт через 1–2 минуты.', 'ok');
+      setTimeout(() => (location.href = `${base}/editor/collections/`), 2500);
+    } catch (err) {
+      say(`Не удалось удалить: ${esc((err as Error).message)}`, 'err');
+    }
+  });
+
+  // ───────── Вход через GitHub-токен ─────────
+  async function renderAuth() {
+    const box = $('#ed-auth');
+    const token = ghToken.get();
+    if (!token) {
+      box.innerHTML = `<p class="label">Вход для сохранения</p>
+        <p class="hint">Тот же GitHub-токен, что в редакторе игр. Как его получить — в <a href="${base}/guide/#start">шпаргалке</a>.</p>
+        <div class="ed__login"><input class="field" type="password" id="gh-token" placeholder="ghp_… или github_pat_…" /><button class="btn btn--ink" type="button" id="gh-in">Войти</button></div>`;
+      $('#gh-in').addEventListener('click', async () => {
+        const v = $<HTMLInputElement>('#gh-token').value.trim();
+        if (!v) return;
+        ghToken.set(v);
+        await renderAuth();
+        if (editingId) await loadSeries(editingId);
+        renderPreview();
+      });
+      return;
+    }
+    box.innerHTML = '<p class="hint">Проверяем вход…</p>';
+    try {
+      const me = await whoAmI();
+      box.innerHTML = `<p class="label">Вы вошли как ${esc(me.login)}</p>
+        <p class="hint">${me.canWrite ? 'Можно сохранять подборки.' : 'У этого аккаунта нет права записи — попросите владельца добавить вас.'}</p>
+        <button class="link-btn" type="button" id="gh-out">Выйти</button>`;
+      $('#gh-out').addEventListener('click', () => {
+        ghToken.set(null);
+        renderAuth();
+      });
+    } catch (e) {
+      ghToken.set(null);
+      box.innerHTML = `<p class="label">Токен не подошёл</p><p class="hint">${esc((e as Error).message)}</p>`;
+      setTimeout(renderAuth, 2500);
+    }
+  }
+
+  // ───────── Кнопки оформления ─────────
+  function insertAt(text: string, selectFrom?: number, selectTo?: number) {
+    const s = body.selectionStart, e = body.selectionEnd;
+    body.focus();
+    body.setRangeText(text, s, e, 'end');
+    if (selectFrom != null) body.setSelectionRange(s + selectFrom, s + (selectTo ?? selectFrom));
+    changed();
+  }
+  function wrap(left: string, right = left, placeholder = 'текст') {
+    const sel = body.value.slice(body.selectionStart, body.selectionEnd) || placeholder;
+    insertAt(left + sel + right, left.length, left.length + sel.length);
+  }
+  function linePrefix(prefix: string) {
+    const s = body.selectionStart;
+    const lineStart = body.value.lastIndexOf('\n', s - 1) + 1;
+    const e = body.selectionEnd;
+    const lines = body.value.slice(lineStart, e).split('\n').map((l) => prefix + l).join('\n');
+    body.setSelectionRange(lineStart, e);
+    insertAt(lines);
+  }
+  const actions: Record<string, () => void> = {
+    bold: () => wrap('**'),
+    italic: () => wrap('*'),
+    ul: () => linePrefix('- '),
+    link: () => {
+      const url = prompt('Адрес ссылки (https://…)');
+      if (url) wrap('[', `](${url.trim()})`, 'текст ссылки');
+    },
+  };
+  $$<HTMLButtonElement>('[data-md]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.md!]()));
+  body.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const k = { b: 'bold', i: 'italic', k: 'link' }[e.key.toLowerCase()];
+    if (k) {
+      e.preventDefault();
+      actions[k]();
+    }
+  });
+
+  // ───────── События ─────────
+  function changed() {
+    dirty = true;
+    renderPreview();
+  }
+  form.addEventListener('input', (e) => {
+    if ((e.target as HTMLElement).id !== 'g-q') changed();
+  });
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLElement).id !== 'g-q') changed();
+  });
+  $<HTMLSelectElement>('#ed-open').addEventListener('change', (e) => {
+    const v = (e.target as HTMLSelectElement).value;
+    location.href = v ? `${base}/editor/collections/?s=${v}` : `${base}/editor/collections/`;
+  });
+  $$<HTMLButtonElement>('button[data-view]').forEach((b) =>
+    b.addEventListener('click', () => {
+      $('.ed__grid').dataset.view = b.dataset.view!;
+      $$('button[data-view]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      $('.ed__tabs').scrollIntoView({ block: 'start' });
+    }),
+  );
+  addEventListener('beforeunload', (e) => {
+    if (dirty) e.preventDefault();
+  });
+
+  // ───────── Старт ─────────
+  (async () => {
+    setRadio('color', 'yellow');
+    setRadio('pattern', 'dots');
+    setRadio('icon', '');
+    field('order').value = String((D.list.length + 1) * 10);
+    renderList();
+    await renderAuth();
+    if (editingId) await loadSeries(editingId);
+    renderPreview();
+    dirty = false;
+  })();
+</script>
+
+<style>
+  .ed {
+    padding-top: clamp(20px, 3vw, 36px);
+  }
+  .ed__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 1.6rem;
+  }
+  .ed__title {
+    font-size: clamp(1.8rem, 4vw, var(--s4));
+  }
+  .ed__open {
+    display: grid;
+    gap: 6px;
+    margin-top: 1rem;
+    max-width: 420px;
+  }
+  .ed__auth {
+    max-width: 380px;
+    padding: 0.9rem 1rem;
+    box-shadow: var(--sh-sm);
+  }
+  .ed__auth :global(p) {
+    margin: 0 0 0.4rem;
+  }
+  .ed__auth :global(.ed__login) {
+    display: flex;
+    gap: 8px;
+  }
+  .ed__auth :global(.ed__login .field) {
+    padding: 0.5em 0.7em;
+    font-size: 0.9rem;
+  }
+  .ed__tabs {
+    display: none;
+  }
+  .ed__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+  }
+  .ed__form {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+  }
+  .ed__sec {
+    padding: clamp(16px, 2.2vw, 24px);
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+  .f {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .f2 {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 14px;
+    align-items: end;
+  }
+  .f--body {
+    min-height: 12rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .link-btn {
+    padding: 0;
+    font: 600 0.85rem var(--f-body);
+    color: var(--ink-2);
+    background: none;
+    border: 0;
+    border-bottom: 1.5px solid currentColor;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .link-btn:hover {
+    color: var(--red);
+  }
+  .check {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: #15130f;
+  }
+  .ed__draft {
+    padding-bottom: 0.7rem;
+  }
+
+  /* фишки-переключатели */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.38em 0.65em;
+    font: 600 0.88rem/1.1 var(--f-body);
+    background: var(--surface);
+    color: var(--ink);
+    border: var(--bw-thin) solid var(--line);
+    border-radius: var(--r-tag);
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .chip:has(input:focus-visible) {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .chip:has(input:checked) {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 2px 2px 0 var(--teal);
+  }
+  .chip:hover {
+    transform: translate(-1px, -1px);
+  }
+  .sw {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sw);
+    border: 1.5px solid currentColor;
+  }
+
+  /* эмблемы */
+  .icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ico-opt {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    border: var(--bw-thin) solid var(--line);
+    border-radius: var(--r-tag);
+    cursor: pointer;
+  }
+  .ico-opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ico-opt img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+  .ico-opt__none {
+    font: 700 0.75rem var(--f-mono);
+    color: var(--ink-2);
+  }
+  .ico-opt:has(input:checked) {
+    background: var(--yellow);
+    box-shadow: 3px 3px 0 var(--shadow-c, #15130f);
+  }
+  .ico-opt:has(input:focus-visible) {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .upl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  /* панель оформления над текстом */
+  .mdbar {
+    display: flex;
+    flex-wrap: wrap;
+    border: var(--bw) solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--r-tag) var(--r-tag) 0 0;
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+  .mdbar button {
+    padding: 0.5em 0.8em;
+    font: 600 0.88rem var(--f-body);
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-right: var(--bw-thin) solid var(--line);
+    cursor: pointer;
+  }
+  .mdbar button:hover {
+    background: var(--yellow);
+    color: #15130f;
+  }
+
+  /* поиск и список игр */
+  .gsearch {
+    position: relative;
+  }
+  .gsearch__list {
+    position: absolute;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    max-height: 360px;
+    overflow: auto;
+    background: var(--surface);
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-tag);
+    box-shadow: var(--sh);
+  }
+  .gsearch__list :global(li),
+  .glist :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 4px;
+  }
+  .gsearch__list :global(li) {
+    cursor: pointer;
+  }
+  .gsearch__list :global(li.is-on),
+  .gsearch__list :global(li:hover) {
+    background: var(--yellow);
+    color: #15130f;
+  }
+  .gsearch__list :global(li small),
+  .glist :global(small) {
+    margin-left: auto;
+    font: 600 0.75rem var(--f-mono);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .gsearch__list :global(li.is-on small) {
+    color: #15130f;
+  }
+  .gsearch__list :global(img),
+  .glist :global(img),
+  .gsearch__list :global(.nocov),
+  .glist :global(.nocov) {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    object-fit: contain;
+    background: #15130f;
+    border-radius: 3px;
+  }
+  .gsearch__list :global(.is-empty),
+  .glist :global(.is-empty) {
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    cursor: default;
+  }
+  .glist {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    counter-reset: g;
+  }
+  .glist :global(li:not(.is-empty)) {
+    border: var(--bw-thin) solid var(--line);
+    background: var(--surface);
+  }
+  .glist :global(li:not(.is-empty))::before {
+    counter-increment: g;
+    content: counter(g);
+    min-width: 1.4em;
+    font: 700 0.8rem var(--f-mono);
+    color: var(--ink-2);
+    text-align: right;
+  }
+  .glist :global(.glist__t) {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .glist :global(.glist__t small) {
+    margin-left: 0;
+  }
+  .glist :global(button) {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    font: 700 0.95rem var(--f-body);
+    color: var(--ink);
+    background: none;
+    border: var(--bw-thin) solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .glist :global(button:hover:not(:disabled)) {
+    background: var(--yellow);
+    color: #15130f;
+  }
+  .glist :global(button:disabled) {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .glist :global(button.is-star) {
+    background: var(--yellow);
+    color: #15130f;
+  }
+  .glist__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-top: 6px;
+  }
+
+  .ed__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+  }
+  .ed__del {
+    margin-left: auto;
+  }
+  .ed__msg {
+    font-weight: 500;
+  }
+  .ed__msg:empty {
+    display: none;
+  }
+  .ed__msg.is-ok,
+  .ed__msg.is-err {
+    padding: 0.7rem 0.9rem;
+    border: var(--bw-thin) solid var(--line);
+    border-radius: var(--r-tag);
+  }
+  .ed__msg.is-ok {
+    background: color-mix(in srgb, var(--green) 25%, var(--surface));
+  }
+  .ed__msg.is-err {
+    background: color-mix(in srgb, var(--red) 18%, var(--surface));
+  }
+
+  .ed__preview {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+    display: grid;
+    gap: 12px;
+    padding: 4px 12px 16px 4px;
+    scrollbar-width: thin;
+  }
+  .ed__preview > p {
+    margin: 0;
+  }
+  .pv-mini {
+    width: 300px;
+  }
+  .pv {
+    padding: clamp(16px, 2vw, 24px);
+  }
+
+  @media (max-width: 960px) {
+    .ed__tabs {
+      display: flex;
+      position: sticky;
+      top: 62px;
+      z-index: 20;
+      margin-bottom: 16px;
+      border: var(--bw) solid var(--line);
+      border-radius: var(--r-btn);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .ed__tabs button {
+      flex: 1;
+      padding: 0.7em;
+      font: 700 0.85rem var(--f-mono);
+      text-transform: uppercase;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .ed__tabs button[aria-selected='true'] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .ed__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ed__grid[data-view='form'] .ed__preview,
+    .ed__grid[data-view='preview'] .ed__form {
+      display: none;
+    }
+    .ed__preview {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+  @media (max-width: 560px) {
+    .f2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

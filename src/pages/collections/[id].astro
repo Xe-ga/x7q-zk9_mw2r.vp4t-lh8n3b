@@ -16,7 +16,7 @@ const n = games.length;
 const look = await seriesLook(s, 480);
 const mainIdx = look.fan.findIndex((f) => f.main);
 ---
-<Base title={`Подборка: ${s.data.title}`} description={s.data.tagline ?? `Все игры серии ${s.data.title} с русским переводом.`}>
+<Base edit={`series/entries/${s.id}`} title={`Подборка: ${s.data.title}`} description={s.data.tagline ?? `Все игры серии ${s.data.title} с русским переводом.`}>
   <div class="wrap sp">
     <nav class="crumbs label" aria-label="Навигация"><a href={u('/collections/')}>Подборки</a> / <span aria-current="page">{s.data.title}</span></nav>
     <header class:list={['sp__head', `sp__head--${s.data.color}`, `sp__head--p-${s.data.pattern}`]}>
