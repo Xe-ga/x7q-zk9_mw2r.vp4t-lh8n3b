@@ -49,7 +49,7 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     isolation: isolate;
     container-type: inline-size;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44%;
+    grid-template-columns: minmax(0, 1fr) 48%;
     align-items: stretch;
     min-height: 230px;
     color: #15130f;
@@ -194,29 +194,30 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     position: relative;
     margin: 12px 12px 12px 4px;
   }
+  /* обложки в своих пропорциях, без растягивания и обрезки: крупные, почти во всю высоту */
   .scard__fan img {
     position: absolute;
     top: 50%;
     left: 50%;
-    height: 92%;
     width: auto;
-    max-width: 56%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
+    height: auto;
+    max-height: 90%;
+    max-width: 74%;
     border: var(--bw) solid var(--line);
     border-radius: 6px;
     background: var(--paper-2);
     box-shadow: 4px 4px 0 rgba(21, 19, 15, 0.9);
-    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 30%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 8deg));
+    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 22%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 8deg));
     transition: transform 0.2s var(--ease);
   }
-  /* средняя обложка — сверху и крупнее */
+  /* средняя обложка — сверху и чуть крупнее */
   .scard__fan img:nth-child(2) {
     z-index: 2;
-    height: 100%;
+    max-height: 100%;
+    max-width: 82%;
   }
   .scard:hover .scard__fan img {
-    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 36%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 11deg));
+    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 28%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 11deg));
   }
   @media (max-width: 420px) {
     .scard {
