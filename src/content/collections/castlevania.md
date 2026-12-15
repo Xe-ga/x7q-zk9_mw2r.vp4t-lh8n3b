@@ -2,6 +2,8 @@
 title: "Castlevania"
 tagline: "Охота на Дракулу"
 color: orange
+icon: castlevania
+pattern: stripes
 order: 4
 games:
   - castlevania-ii-simons-quest

@@ -2,6 +2,8 @@
 title: "Pokémon"
 tagline: "Поймай их всех — уже по-русски"
 color: yellow
+icon: pokemon
+pattern: stars
 order: 2
 games:
   - pokemon-red-blue

@@ -1,5 +1,6 @@
 ---
-// Карточка подборки: цветной фон с растром, название и веер из трёх обложек.
+// Карточка подборки: свой цвет, узор фона и эмблема серии, название, жанры
+// и крупный веер из трёх обложек почти во всю высоту карточки.
 // Используется в карусели на главной и в списке всех подборок.
 import { getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
@@ -12,45 +13,56 @@ const games = (await Promise.all(s.data.games.map((g) => getEntry(g)))).filter((
 // для веера — три игры с обложками, по возможности из разных мест списка
 const withCovers = games.filter((g) => g!.data.cover);
 const pick = withCovers.length <= 3 ? withCovers : [withCovers[0], withCovers[Math.floor(withCovers.length / 2)], withCovers[withCovers.length - 1]];
-const covers = await Promise.all(pick.map(async (g) => (await getImage({ src: g!.data.cover!, width: 220, format: 'webp' })).src));
+const covers = await Promise.all(pick.map(async (g) => (await getImage({ src: g!.data.cover!, width: 320, format: 'webp' })).src));
 const n = games.length;
 // главные жанры серии: три самых частых среди её игр
 const freq = new Map<string, number>();
 for (const g of games) for (const x of g!.data.genres) freq.set(x, (freq.get(x) ?? 0) + 1);
 const genres = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
+const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
 ---
-<a class:list={['scard', `scard--${s.data.color}`, { 'scard--big': big }]} href={u(`/collections/${s.id}/`)}>
-  <span class="scard__kicker label">Подборка · {n} {plural(n, ['игра', 'игры', 'игр'])}</span>
-  <span class="scard__title">{s.data.title}</span>
-  {genres.length > 0 && <span class="scard__genres">{genres.map((x) => <span>{x}</span>)}</span>}
-  {s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
+<a
+  class:list={['scard', `scard--${s.data.color}`, `scard--p-${s.data.pattern}`, { 'scard--big': big }]}
+  href={u(`/collections/${s.id}/`)}
+  style={emblem ? `--emblem:url('${emblem}')` : undefined}
+>
+  {emblem && <span class="scard__mark" aria-hidden="true"></span>}
+  <span class="scard__info">
+    <span class="scard__kicker label">
+      {emblem && <span class="scard__badge" aria-hidden="true"></span>}
+      Подборка · {n} {plural(n, ['игра', 'игры', 'игр'])}
+    </span>
+    <span class="scard__title">{s.data.title}</span>
+    {genres.length > 0 && <span class="scard__genres">{genres.map((x) => <span>{x}</span>)}</span>}
+    {s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
+  </span>
   <span class="scard__fan" aria-hidden="true">
     {covers.map((src, i) => <img src={src} alt="" loading="lazy" style={`--i:${i};--n:${covers.length}`} />)}
   </span>
-  <span class="scard__go" aria-hidden="true">→</span>
 </a>
 
 <style>
   .scard {
     --bg: var(--yellow);
+    --pat: rgba(21, 19, 15, 0.13);
     position: relative;
+    isolation: isolate;
+    container-type: inline-size;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto 1fr;
-    gap: 6px 10px;
-    min-height: 168px;
-    padding: 14px 16px;
+    grid-template-columns: minmax(0, 1fr) 44%;
+    align-items: stretch;
+    min-height: 230px;
     color: #15130f;
     text-decoration: none;
     background-color: var(--bg);
-    /* растр, как на старых коробках */
-    background-image: radial-gradient(rgba(21, 19, 15, 0.16) 1.2px, transparent 1.3px);
-    background-size: 9px 9px;
     border: var(--bw) solid var(--line);
     border-radius: var(--r-card);
     box-shadow: var(--sh);
     overflow: hidden;
     transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease);
+  }
+  .scard--big {
+    min-height: 260px;
   }
   .scard:hover {
     transform: translate(-2px, -2px);
@@ -62,25 +74,100 @@ const genres = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x)
   .scard--orange { --bg: var(--orange); }
   .scard--sky { --bg: var(--sky); }
   .scard--green { --bg: var(--green); }
+
+  /* узоры фона — у каждой серии свой */
+  .scard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .scard--p-dots::before {
+    background: radial-gradient(var(--pat) 1.6px, transparent 1.8px) 0 0 / 10px 10px;
+  }
+  .scard--p-stripes::before {
+    background: repeating-linear-gradient(-45deg, var(--pat) 0 6px, transparent 6px 16px);
+  }
+  .scard--p-checker::before {
+    background: repeating-conic-gradient(var(--pat) 0 25%, transparent 0 50%) 0 0 / 22px 22px;
+  }
+  .scard--p-zigzag::before {
+    background:
+      linear-gradient(135deg, var(--pat) 25%, transparent 25%) -10px 0 / 20px 20px,
+      linear-gradient(225deg, var(--pat) 25%, transparent 25%) -10px 0 / 20px 20px;
+  }
+  .scard--p-grid::before {
+    background:
+      linear-gradient(var(--pat) 1.5px, transparent 1.5px) 0 0 / 18px 18px,
+      linear-gradient(90deg, var(--pat) 1.5px, transparent 1.5px) 0 0 / 18px 18px;
+  }
+  .scard--p-waves::before {
+    background: radial-gradient(circle at 50% 100%, transparent 9px, var(--pat) 10px 12px, transparent 13px) 0 0 / 24px 14px;
+  }
+  .scard--p-stars::before {
+    background:
+      radial-gradient(var(--pat) 2.2px, transparent 2.5px) 0 0 / 26px 26px,
+      radial-gradient(var(--pat) 1.2px, transparent 1.5px) 13px 13px / 26px 26px;
+  }
+
+  /* большая эмблема-водяной знак в углу */
+  .scard__mark {
+    position: absolute;
+    left: -18px;
+    bottom: -26px;
+    z-index: -1;
+    width: 150px;
+    height: 150px;
+    background: #15130f;
+    opacity: 0.12;
+    transform: rotate(-14deg);
+    -webkit-mask: var(--emblem) center / contain no-repeat;
+    mask: var(--emblem) center / contain no-repeat;
+  }
+
+  .scard__info {
+    position: relative;
+    z-index: 3; /* текст всегда поверх обложек */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 0 16px 18px;
+    min-width: 0;
+  }
   .scard__kicker {
-    grid-column: 1;
-    opacity: 0.8;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  /* маленькая эмблема в чёрном кружке */
+  .scard__badge {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: 50%;
+    background: #15130f;
+    position: relative;
+  }
+  .scard__badge::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: var(--bg);
+    -webkit-mask: var(--emblem) center / contain no-repeat;
+    mask: var(--emblem) center / contain no-repeat;
   }
   .scard__title {
-    grid-column: 1;
     font-family: var(--f-display);
     font-weight: 800;
-    font-size: 1.3rem;
-    line-height: 1.05;
-    max-width: 12ch;
-    overflow-wrap: anywhere;
+    /* размер — от ширины карточки, переносы — только между словами */
+    font-size: clamp(1.05rem, 6.2cqi, 1.75rem);
+    line-height: 1.02;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
   }
-  .scard--big .scard__title {
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-  }
-  /* жанры серии — маленькие тёмные бирки */
   .scard__genres {
-    grid-column: 1;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
@@ -95,53 +182,49 @@ const genres = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x)
     letter-spacing: 0.03em;
   }
   .scard__tag {
-    grid-column: 1;
-    align-self: end;
-    max-width: 22ch;
+    margin-top: auto;
+    max-width: 24ch;
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+    line-height: 1.3;
   }
-  /* веер обложек справа */
+
+  /* веер обложек: почти во всю высоту карточки */
   .scard__fan {
-    grid-column: 2;
-    grid-row: 1 / -1;
     position: relative;
-    width: 124px;
-    align-self: center;
-    height: 132px;
+    margin: 12px 12px 12px 4px;
   }
   .scard__fan img {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 78px;
-    height: 100px;
+    height: 92%;
+    width: auto;
+    max-width: 56%;
+    aspect-ratio: 3 / 4;
     object-fit: cover;
     border: var(--bw) solid var(--line);
     border-radius: 6px;
     background: var(--paper-2);
-    box-shadow: 3px 3px 0 rgba(21, 19, 15, 0.9);
-    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 24px), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 9deg));
-  }
-  .scard:hover .scard__fan img {
-    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 30px), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 12deg));
+    box-shadow: 4px 4px 0 rgba(21, 19, 15, 0.9);
+    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 30%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 8deg));
     transition: transform 0.2s var(--ease);
   }
-  .scard__go {
-    position: absolute;
-    right: 12px;
-    bottom: 6px;
-    font-family: var(--f-display);
-    font-weight: 800;
-    font-size: 1.3rem;
+  /* средняя обложка — сверху и крупнее */
+  .scard__fan img:nth-child(2) {
+    z-index: 2;
+    height: 100%;
+  }
+  .scard:hover .scard__fan img {
+    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 36%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 11deg));
   }
   @media (max-width: 420px) {
-    .scard__fan {
-      width: 110px;
+    .scard {
+      grid-template-columns: minmax(0, 1fr) 42%;
+      min-height: 200px;
     }
-    .scard__fan img {
-      width: 70px;
-      height: 90px;
+    .scard__title {
+      font-size: 1.2rem;
     }
   }
 </style>

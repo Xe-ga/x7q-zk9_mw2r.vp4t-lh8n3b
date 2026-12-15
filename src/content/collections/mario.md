@@ -2,6 +2,8 @@
 title: "Mario"
 tagline: "Усатый водопроводчик и компания"
 color: orange
+icon: mario
+pattern: dots
 order: 7
 games:
   - super-mario-64

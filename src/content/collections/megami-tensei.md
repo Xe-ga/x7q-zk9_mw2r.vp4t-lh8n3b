@@ -2,6 +2,8 @@
 title: "Megami Tensei и Persona"
 tagline: "Демоны, переговоры и подземелья"
 color: magenta
+icon: megami-tensei
+pattern: checker
 order: 3
 games:
   - digital-devil-story-megami-tensei

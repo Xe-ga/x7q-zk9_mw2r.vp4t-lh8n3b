@@ -103,6 +103,8 @@ const series = defineCollection({
     title: z.string(),
     tagline: optText, // одна строка под названием
     color: z.enum(['teal', 'yellow', 'magenta', 'orange', 'sky', 'green']).default('yellow'),
+    icon: optText, // эмблема серии: файл public/icons/series/<icon>.svg (без .svg)
+    pattern: z.enum(['dots', 'stripes', 'checker', 'zigzag', 'grid', 'waves', 'stars']).default('dots'), // узор фона
     games: z.array(reference('games')).min(1),
     order: z.number().default(100), // меньше — раньше в списке и на главной
     draft: z.boolean().default(false),

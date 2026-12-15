@@ -239,6 +239,12 @@ collections:
         widget: select
         default: yellow
         options: [teal, yellow, magenta, orange, sky, green]
+      - { name: icon, label: 'Эмблема (имя файла из public/icons/series без .svg)', widget: string, required: false }
+      - name: pattern
+        label: Узор фона
+        widget: select
+        default: dots
+        options: [dots, stripes, checker, zigzag, grid, waves, stars]
       - { name: order, label: 'Порядок (меньше — раньше)', widget: number, default: 100, value_type: int }
       - name: games
         label: Игры

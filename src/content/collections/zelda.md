@@ -2,6 +2,8 @@
 title: "The Legend of Zelda"
 tagline: "Линк, Зельда и Ганон — от NES до 3DS"
 color: green
+icon: zelda
+pattern: zigzag
 order: 1
 games:
   - the-legend-of-zelda
