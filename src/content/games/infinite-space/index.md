@@ -2,7 +2,9 @@
 title: "Infinite Space"
 platform: nds
 publisher: sega
-developer: "PlatinumGames, Nude Maker"
+developer: "PlatinumGames"
+developers:
+  - "Nude Maker"
 year: 2009
 genres:
   - "JRPG"

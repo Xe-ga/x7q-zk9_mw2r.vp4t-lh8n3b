@@ -2,7 +2,9 @@
 title: "Ben 10 Ultimate Alien: Cosmic Destruction"
 platform: nds
 publisher: d3-publisher
-developer: Papaya Studio и Griptonite Games
+developer: "Papaya Studio"
+developers:
+  - "Griptonite Games"
 year: 2011
 genres:
   - Экшен

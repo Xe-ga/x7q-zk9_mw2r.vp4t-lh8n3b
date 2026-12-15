@@ -1,8 +1,8 @@
 ---
 title: "Ben 10: Alien Force"
 platform: nds
-publisher: d3publisher
-developer: 1st Playable Productions
+publisher: d3-publisher
+developer: "1st Playable Productions"
 year: 2008
 genres:
   - Экшен

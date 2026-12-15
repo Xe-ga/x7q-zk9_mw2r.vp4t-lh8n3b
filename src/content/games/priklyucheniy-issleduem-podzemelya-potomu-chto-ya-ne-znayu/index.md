@@ -3,8 +3,8 @@ title: "Приключений: Исследуем подземелья, пот�
 altTitles:
   - "Adventure Time: Explore the Dungeon Because I Don't Know!"
 platform: 3ds
-publisher: namco-bandai-games
-developer: WayForward Technologies
+publisher: bandai-namco
+developer: "WayForward"
 year: 2013
 genres:
   - Экшен

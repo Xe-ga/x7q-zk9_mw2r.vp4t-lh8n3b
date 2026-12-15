@@ -1,8 +1,8 @@
 ---
 title: "Solatorobo: Red the Hunter"
 platform: nds
-publisher: namco-bandai-games
-developer: CyberConnect2
+publisher: bandai-namco
+developer: "CyberConnect2"
 year: 2011
 genres:
   - RPG

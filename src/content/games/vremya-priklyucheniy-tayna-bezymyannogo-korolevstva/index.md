@@ -4,7 +4,7 @@ altTitles:
   - "Adventure Time: Secret of the Nameless Kingdom"
 platform: 3ds
 publisher: little-orbit
-developer: WayForward Technologies
+developer: "WayForward"
 year: 2014
 genres:
   - Экшен

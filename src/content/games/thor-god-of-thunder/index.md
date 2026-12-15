@@ -2,7 +2,7 @@
 title: "Thor: God of Thunder"
 platform: nds
 publisher: sega
-developer: WayForward Technologies
+developer: "WayForward"
 year: 2011
 genres:
   - Экшен

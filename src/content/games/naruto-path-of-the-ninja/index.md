@@ -1,8 +1,8 @@
 ---
 title: "Naruto: Path of the Ninja"
 platform: nds
-publisher: tomy-corporation
-developer: Tose
+publisher: tomy
+developer: "Tose"
 year: 2007
 genres:
   - JRPG

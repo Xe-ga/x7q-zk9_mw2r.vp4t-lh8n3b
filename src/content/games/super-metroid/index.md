@@ -2,7 +2,9 @@
 title: "Super Metroid"
 platform: snes
 publisher: nintendo
-developer: "Nintendo R&D1, Intelligent Systems"
+developer: "Nintendo R&D1"
+developers:
+  - "Intelligent Systems"
 year: 1994
 genres:
   - "Метроидвания"

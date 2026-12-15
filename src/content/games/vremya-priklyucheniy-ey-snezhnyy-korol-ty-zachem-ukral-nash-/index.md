@@ -4,7 +4,7 @@ altTitles:
   - Adventure Time - Hey Ice King! Why'd You Steal Our Garbage!!
 platform: 3ds
 publisher: d3-publisher
-developer: WayForward Technologies
+developer: "WayForward"
 year: 2012
 genres:
   - Экшен

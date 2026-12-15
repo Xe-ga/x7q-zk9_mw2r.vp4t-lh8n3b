@@ -2,7 +2,7 @@
 title: Wonder Project J - Kikai no Shounen Pino
 platform: snes
 publisher: enix
-developer: Almanic Corporation
+developer: "Almanic"
 year: 1994
 genres:
   - Симулятор

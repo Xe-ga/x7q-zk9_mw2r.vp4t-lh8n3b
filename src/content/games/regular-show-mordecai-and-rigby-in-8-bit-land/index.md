@@ -1,9 +1,9 @@
 ---
 title: "Regular Show: Mordecai and Rigby in 8-Bit Land"
 platform: 3ds
-year: 2013
-developer: "WayForward Technologies"
 publisher: d3-publisher
+developer: "WayForward"
+year: 2013
 cover: ./cover.jpg
 genres:
   - "Платформер"

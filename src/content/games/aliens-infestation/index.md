@@ -1,8 +1,8 @@
 ---
 title: "Aliens: Infestation"
 platform: nds
-developer: "WayForward Technologies"
 publisher: sega
+developer: "WayForward"
 year: 2011
 cover: ./cover.jpg
 genres:

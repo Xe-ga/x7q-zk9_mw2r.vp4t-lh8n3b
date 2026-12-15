@@ -1,8 +1,10 @@
 ---
 title: "Shining Force"
 platform: megadrive
-developer: "Climax Entertainment, Sonic! Software Planning"
 publisher: sega
+developer: "Climax Entertainment"
+developers:
+  - "Sonic! Software Planning"
 year: 1992
 cover: ./cover.jpg
 genres:

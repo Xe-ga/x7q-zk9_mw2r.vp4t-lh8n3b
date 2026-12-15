@@ -2,7 +2,9 @@
 title: "Hyrule Warriors Legends"
 platform: 3ds
 publisher: nintendo
-developer: "Omega Force, Team Ninja"
+developer: "Omega Force"
+developers:
+  - "Team Ninja"
 year: 2016
 genres:
   - "Экшен"

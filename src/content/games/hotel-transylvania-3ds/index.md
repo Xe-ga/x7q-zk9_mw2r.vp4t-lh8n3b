@@ -1,9 +1,9 @@
 ---
 title: "Hotel Transylvania"
 platform: 3ds
-year: 2012
-developer: "WayForward Technologies"
 publisher: gamemill-entertainment
+developer: "WayForward"
+year: 2012
 cover: ./cover.jpg
 genres:
   - "Экшен"

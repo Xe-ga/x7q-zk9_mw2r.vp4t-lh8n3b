@@ -1,7 +1,9 @@
 ---
 title: Doom RPG
 platform: nds
-developer: id Software, Fountainhead Entertainment
+developer: "id Software"
+developers:
+  - "Fountainhead Entertainment"
 year: 2005
 genres:
   - RPG

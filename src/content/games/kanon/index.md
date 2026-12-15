@@ -2,7 +2,9 @@
 title: Kanon
 platform: psp
 publisher: prototype
-developer: Visual Art’s/Key
+developer: "VisualArt's"
+developers:
+  - "Key"
 year: 2007
 genres:
   - Визуальная новелла

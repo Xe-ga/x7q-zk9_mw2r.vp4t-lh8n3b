@@ -2,7 +2,9 @@
 title: "Shining Soul"
 platform: gba
 publisher: sega
-developer: "Grasshopper Manufacture, Nextech"
+developer: "Grasshopper Manufacture"
+developers:
+  - "Nextech"
 year: 2002
 genres:
   - Экшен

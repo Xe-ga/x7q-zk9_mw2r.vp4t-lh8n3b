@@ -2,7 +2,7 @@
 title: "Spider-Man: Edge of Time"
 platform: nds
 publisher: activision
-developer: Beenox Studios
+developer: "Beenox"
 year: 2011
 genres:
   - Экшен

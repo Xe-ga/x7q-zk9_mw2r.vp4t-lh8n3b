@@ -4,8 +4,8 @@ altTitles:
   - 'Naruto Shippuden: Saikyō Ninja Daikesshū Kessen! "Akatsuki"'
   - "Naruto Shippuden: Ninja Council 4"
 platform: nds
-publisher: tomy-corporation
-developer: Aspect Co.
+publisher: tomy
+developer: "Aspect"
 year: 2009
 genres:
   - Экшен

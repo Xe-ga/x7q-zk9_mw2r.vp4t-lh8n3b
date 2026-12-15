@@ -1,8 +1,10 @@
 ---
 title: "The Legend of Zelda: Tri Force Heroes"
 platform: 3ds
-developer: "Nintendo EPD, Grezzo"
 publisher: nintendo
+developer: "Nintendo EPD"
+developers:
+  - "Grezzo"
 year: 2015
 cover: ./cover.jpg
 genres:

@@ -1,8 +1,10 @@
 ---
 title: "Sonic 3D Blast"
 platform: megadrive
-developer: "Traveller's Tales, Sonic Team"
 publisher: sega
+developer: "Traveller's Tales"
+developers:
+  - "Sonic Team"
 year: 1996
 cover: ./cover.jpg
 genres:

@@ -1,8 +1,11 @@
 ---
 title: Clannad
 platform: psp
-publisher: visual-arts-prototype-sekai-project
-developer: key,
+publisher: visualarts
+developer: "Key"
+publishers:
+  - prototype
+  - sekai-project
 year: 2004
 genres:
   - Визуальная новелла

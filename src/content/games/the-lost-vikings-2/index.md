@@ -3,8 +3,10 @@ title: "The Lost Vikings 2"
 altTitles:
   - "Norse by Norsewest"
 platform: snes
-developer: "Beam Software, Blizzard Entertainment"
 publisher: interplay
+developer: "Beam Software"
+developers:
+  - "Blizzard Entertainment"
 year: 1997
 cover: ./cover.jpg
 genres:

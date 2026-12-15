@@ -2,7 +2,10 @@
 title: Soul Sacrifice Delta
 platform: vita
 publisher: sony-interactive-entertainment
-developer: SCE Japan Studio, Marvelous AQL, Comcept
+developer: "SCE Japan Studio"
+developers:
+  - "Marvelous AQL"
+  - "Comcept"
 year: 2014
 genres:
   - RPG

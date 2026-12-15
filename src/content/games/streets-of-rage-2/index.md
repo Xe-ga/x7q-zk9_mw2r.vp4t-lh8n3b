@@ -1,8 +1,10 @@
 ---
 title: "Streets of Rage 2"
 platform: megadrive
-developer: "Sega, Ancient"
 publisher: sega
+developer: "Sega"
+developers:
+  - "Ancient"
 year: 1992
 cover: ./cover.jpg
 genres:
