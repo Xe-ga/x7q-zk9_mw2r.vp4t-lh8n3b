@@ -57,9 +57,9 @@ const mainIdx = look.fan.findIndex((f) => f.main);
     isolation: isolate;
     container-type: inline-size;
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 24px;
+    gap: 12px;
     padding: clamp(20px, 3vw, 32px);
     color: #15130f;
     background-color: var(--bg);
@@ -74,6 +74,7 @@ const mainIdx = look.fan.findIndex((f) => f.main);
   .sp__head--orange { --bg: var(--orange); }
   .sp__head--sky { --bg: var(--sky); }
   .sp__head--green { --bg: var(--green); }
+  .sp__head--red { --bg: #e8443a; }
   .sp__head::before {
     content: '';
     position: absolute;
@@ -111,6 +112,8 @@ const mainIdx = look.fan.findIndex((f) => f.main);
     pointer-events: none;
   }
   .sp__info {
+    position: relative;
+    z-index: 3; /* текст поверх веера */
     min-width: 0;
   }
   .sp__kicker {
@@ -137,7 +140,7 @@ const mainIdx = look.fan.findIndex((f) => f.main);
   /* заголовок подстраивается под ширину шапки и не рвётся посреди слова */
   .sp__title {
     margin: 0.4rem 0 0.5rem;
-    font-size: clamp(2rem, 7cqi, 4.2rem);
+    font-size: clamp(2rem, 5.4cqi, 3.4rem);
     line-height: 0.98;
     overflow-wrap: normal;
     word-break: normal;
@@ -193,21 +196,21 @@ const mainIdx = look.fan.findIndex((f) => f.main);
     left: 50%;
     width: auto;
     height: auto;
-    max-height: 82%;
-    max-width: 50%;
+    max-height: 86%;
+    max-width: 56%;
     border: var(--bw) solid var(--line);
     border-radius: 8px;
     background: var(--paper-2);
     box-shadow: 6px 6px 0 rgba(21, 19, 15, 0.9);
-    transform: translate(calc(-50% + var(--d) * 58%), -50%) rotate(calc(var(--d) * 9deg));
+    transform: translate(calc(-50% + var(--d) * 50%), -50%) rotate(calc(var(--d) * 9deg));
   }
   .sp__fan img.is-main {
     position: relative;
     top: auto;
     left: auto;
     z-index: 2;
-    max-width: 60%;
-    max-height: 340px;
+    max-width: 62%;
+    max-height: 380px;
     transform: rotate(-2deg);
   }
   @media (max-width: 760px) {

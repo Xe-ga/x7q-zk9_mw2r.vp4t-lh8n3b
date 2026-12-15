@@ -238,7 +238,7 @@ collections:
         label: Цвет
         widget: select
         default: yellow
-        options: [teal, yellow, magenta, orange, sky, green]
+        options: [teal, yellow, magenta, orange, sky, green, red]
       - { name: icon, label: 'Эмблема (имя файла из public/icons/series без .svg)', widget: string, required: false }
       - name: pattern
         label: Узор фона

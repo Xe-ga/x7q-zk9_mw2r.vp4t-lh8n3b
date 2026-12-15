@@ -102,7 +102,7 @@ const series = defineCollection({
   schema: z.object({
     title: z.string(),
     tagline: optText, // одна строка под названием
-    color: z.enum(['teal', 'yellow', 'magenta', 'orange', 'sky', 'green']).default('yellow'),
+    color: z.enum(['teal', 'yellow', 'magenta', 'orange', 'sky', 'green', 'red']).default('yellow'),
     icon: optText, // эмблема серии: файл public/icons/series/<icon>.svg (без .svg)
     pattern: z.enum(['dots', 'stripes', 'checker', 'zigzag', 'grid', 'waves', 'stars']).default('dots'), // узор фона
     games: z.array(reference('games')).min(1),

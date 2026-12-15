@@ -1,7 +1,7 @@
 ---
 title: "Mario"
 tagline: "Усатый водопроводчик и компания"
-color: orange
+color: red
 icon: mario
 pattern: dots
 featured: super-mario-64
