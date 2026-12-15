@@ -32,8 +32,12 @@ const mainIdx = look.fan.findIndex((f) => f.main);
         <div class="prose sp__desc"><Content /></div>
         {look.mainTitle && s.data.featured && <a class="sp__main" href={u(`/games/${s.data.featured.id}/`)}>С чего начать: <b>{look.mainTitle}</b> →</a>}
       </div>
-      <div class="sp__fan" aria-hidden="true">
-        {look.fan.map((f, i) => <img class:list={{ 'is-main': f.main }} src={f.src} alt="" style={`--d:${i - (mainIdx < 0 ? 0 : mainIdx)}`} />)}
+      <div class="sp__fan">
+        {look.fan.map((f, i) => (
+          <a class="sp__cov" href={u(`/games/${f.id}/`)} title={f.title}>
+            <img class:list={{ 'is-main': f.main }} src={f.src} alt={f.title} style={`--d:${i - (mainIdx < 0 ? 0 : mainIdx)}`} />
+          </a>
+        ))}
       </div>
     </header>
     <div class="grid-cards sp__grid">
@@ -41,6 +45,20 @@ const mainIdx = look.fan.findIndex((f) => f.main);
     </div>
   </div>
 </Base>
+
+<script>
+  // Задержите курсор на задней обложке — она выйдет на передний план, и по ней можно кликнуть
+  document.querySelectorAll<HTMLImageElement>('.sp__fan img').forEach((img) => {
+    let t = 0;
+    img.addEventListener('mouseenter', () => {
+      t = window.setTimeout(() => img.classList.add('is-front'), 450);
+    });
+    img.addEventListener('mouseleave', () => {
+      clearTimeout(t);
+      img.classList.remove('is-front');
+    });
+  });
+</script>
 <style>
   .sp {
     padding-top: clamp(20px, 3vw, 36px);
@@ -204,7 +222,26 @@ const mainIdx = look.fan.findIndex((f) => f.main);
     box-shadow: 6px 6px 0 rgba(21, 19, 15, 0.9);
     outline: 1px solid transparent; /* сглаживание краёв у повёрнутой картинки */
     backface-visibility: hidden;
-    transform: translate(calc(-50% + var(--d) * 50%), -50%) rotate(calc(var(--d) * 9deg));
+    --lift: 0px;
+    transform: translate(calc(-50% + var(--d) * 50%), calc(-50% + var(--lift))) rotate(calc(var(--d) * 9deg));
+    transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  /* каждая обложка — ссылка на свою игру; под курсором приподнимается,
+     задняя после короткого удержания выходит вперёд */
+  .sp__cov {
+    display: contents;
+  }
+  .sp__fan img:hover {
+    --lift: -12px;
+    box-shadow: 9px 11px 0 rgba(21, 19, 15, 0.9);
+  }
+  .sp__fan img.is-front {
+    z-index: 5;
+    --lift: -18px;
+  }
+  .sp__cov:focus-visible img {
+    outline: 3px solid #15130f;
+    outline-offset: 2px;
   }
   .sp__fan img.is-main {
     position: relative;
@@ -213,7 +250,7 @@ const mainIdx = look.fan.findIndex((f) => f.main);
     z-index: 2;
     max-width: 62%;
     max-height: 380px;
-    transform: rotate(-2deg);
+    transform: translateY(var(--lift)) rotate(-2deg);
   }
   @media (max-width: 760px) {
     .sp__head {
