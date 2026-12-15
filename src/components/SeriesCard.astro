@@ -37,7 +37,7 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     {s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
   </span>
   <span class="scard__fan" aria-hidden="true">
-    {covers.map((src, i) => <img src={src} alt="" loading="lazy" style={`--i:${i};--n:${covers.length}`} />)}
+    {covers.map((src, i) => <img class:list={{ 'is-main': i === Math.floor((covers.length - 1) / 2) }} src={src} alt="" loading="lazy" style={`--d:${i - Math.floor((covers.length - 1) / 2)}`} />)}
   </span>
 </a>
 
@@ -50,8 +50,7 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 48%;
-    align-items: stretch;
-    min-height: 230px;
+    align-items: center; /* высоту карточки задаёт главная обложка веера */
     color: #15130f;
     text-decoration: none;
     background-color: var(--bg);
@@ -60,9 +59,6 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     box-shadow: var(--sh);
     overflow: hidden;
     transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease);
-  }
-  .scard--big {
-    min-height: 260px;
   }
   .scard:hover {
     transform: translate(-2px, -2px);
@@ -182,47 +178,50 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     letter-spacing: 0.03em;
   }
   .scard__tag {
-    margin-top: auto;
     max-width: 24ch;
     font-weight: 600;
     font-size: 0.9rem;
     line-height: 1.3;
   }
 
-  /* веер обложек: почти во всю высоту карточки */
+  /* веер обложек: главная — в потоке и задаёт высоту карточки (вертикальная коробка — выше,
+     широкая — ниже), остальные выглядывают из-за неё. Пропорции обложек родные. */
   .scard__fan {
     position: relative;
-    margin: 12px 12px 12px 4px;
+    display: grid;
+    place-items: center;
+    padding: 14px 16px 14px 4px;
   }
-  /* обложки в своих пропорциях, без растягивания и обрезки: крупные, почти во всю высоту */
   .scard__fan img {
     position: absolute;
     top: 50%;
     left: 50%;
     width: auto;
     height: auto;
-    max-height: 90%;
-    max-width: 74%;
+    max-height: 84%;
+    max-width: 58%;
     border: var(--bw) solid var(--line);
     border-radius: 6px;
     background: var(--paper-2);
     box-shadow: 4px 4px 0 rgba(21, 19, 15, 0.9);
-    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 22%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 8deg));
+    transform: translate(calc(-50% + var(--d) * 42%), -50%) rotate(calc(var(--d) * 9deg));
     transition: transform 0.2s var(--ease);
   }
-  /* средняя обложка — сверху и чуть крупнее */
-  .scard__fan img:nth-child(2) {
+  .scard__fan img.is-main {
+    position: relative;
+    top: auto;
+    left: auto;
     z-index: 2;
-    max-height: 100%;
-    max-width: 82%;
+    max-width: 66%;
+    max-height: 240px;
+    transform: rotate(-2deg);
   }
-  .scard:hover .scard__fan img {
-    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 28%), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 11deg));
+  .scard:hover .scard__fan img:not(.is-main) {
+    transform: translate(calc(-50% + var(--d) * 52%), -50%) rotate(calc(var(--d) * 12deg));
   }
   @media (max-width: 420px) {
     .scard {
       grid-template-columns: minmax(0, 1fr) 42%;
-      min-height: 200px;
     }
     .scard__title {
       font-size: 1.2rem;
