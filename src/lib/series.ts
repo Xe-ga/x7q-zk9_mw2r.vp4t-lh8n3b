@@ -20,7 +20,7 @@ export async function seriesLook(s: CollectionEntry<'series'>, width = 320) {
   );
   const freq = new Map<string, number>();
   for (const g of games) for (const x of g.data.genres) freq.set(x, (freq.get(x) ?? 0) + 1);
-  const genres = s.data.genres.length ? s.data.genres.slice(0, 4) : [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
+  const genres = s.data.genres?.length ? s.data.genres.slice(0, 4) : [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
   const icon = s.data.icon;
   const emblem = icon ? u(`/icons/series/${/\.(svg|png|webp)$/i.test(icon) ? icon : icon + '.svg'}`) : null;
   return { games, fan, genres, emblem, mainTitle: main?.data.title ?? null };
