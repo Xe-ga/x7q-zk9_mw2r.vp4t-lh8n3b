@@ -178,7 +178,7 @@ const mainIdx = fan.findIndex((f) => f.main);
     line-height: 1.3;
   }
 
-  /* веер обложек: стоят на нижнем краю карточки и чуть выглядывают из-под него, как из кармана.
+  /* веер обложек: по центру по высоте; главная может чуть выходить за верх и низ карточки.
      Пропорции родные: высота ограничена, ширина — по картинке. Главная игра — в центре и выше. */
   .scard__fan {
     position: relative;
@@ -187,7 +187,7 @@ const mainIdx = fan.findIndex((f) => f.main);
   .scard__fan img {
     position: absolute;
     left: 50%;
-    bottom: -12px;
+    top: 50%;
     width: auto;
     height: auto;
     max-height: 84%;
@@ -196,21 +196,21 @@ const mainIdx = fan.findIndex((f) => f.main);
     border-radius: 6px;
     background: var(--paper-2);
     box-shadow: 4px 4px 0 rgba(21, 19, 15, 0.9);
-    transform-origin: 50% 100%;
-    transform: translateX(calc(-50% + var(--d) * 40%)) rotate(calc(var(--d) * 8deg));
+    transform: translate(calc(-50% + var(--d) * 40%), -50%) rotate(calc(var(--d) * 8deg));
     transition: transform 0.2s var(--ease);
   }
   .scard__fan img.is-main {
     z-index: 2;
-    max-height: 100%;
+    /* главная чуть крупнее карточки по высоте — может немного выходить за края */
+    max-height: 108%;
     max-width: 72%;
-    transform: translateX(-50%) rotate(-2deg);
+    transform: translate(-50%, -50%) rotate(-2deg);
   }
   .scard:hover .scard__fan img:not(.is-main) {
-    transform: translateX(calc(-50% + var(--d) * 48%)) rotate(calc(var(--d) * 12deg));
+    transform: translate(calc(-50% + var(--d) * 48%), -50%) rotate(calc(var(--d) * 12deg));
   }
   .scard:hover .scard__fan img.is-main {
-    transform: translateX(-50%) translateY(-6px) rotate(-2deg);
+    transform: translate(-50%, calc(-50% - 6px)) rotate(-2deg);
   }
   @media (max-width: 420px) {
     .scard {
