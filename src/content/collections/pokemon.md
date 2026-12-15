@@ -4,6 +4,7 @@ tagline: "Поймай их всех — уже по-русски"
 color: yellow
 icon: pokemon
 pattern: stars
+featured: pokemon-heart-gold-soul-silver
 order: 2
 games:
   - pokemon-red-blue

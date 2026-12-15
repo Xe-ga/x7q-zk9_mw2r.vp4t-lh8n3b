@@ -4,6 +4,7 @@ tagline: "Демоны, переговоры и подземелья"
 color: magenta
 icon: megami-tensei
 pattern: checker
+featured: shin-megami-tensei-iv
 order: 3
 games:
   - digital-devil-story-megami-tensei

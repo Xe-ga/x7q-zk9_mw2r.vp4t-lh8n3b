@@ -4,6 +4,7 @@ tagline: "Возражаю! Суд на русском"
 color: sky
 icon: ace-attorney
 pattern: grid
+featured: phoenix-wright-ace-attorney
 order: 5
 games:
   - phoenix-wright-ace-attorney

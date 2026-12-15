@@ -2,42 +2,33 @@
 // Карточка подборки: свой цвет, узор фона и эмблема серии, название, жанры
 // и крупный веер из трёх обложек почти во всю высоту карточки.
 // Используется в карусели на главной и в списке всех подборок.
-import { getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { getEntry } from 'astro:content';
 import { u, plural } from '../lib/util';
+import { seriesLook } from '../lib/series';
 
 interface Props { s: CollectionEntry<'series'>; big?: boolean }
 const { s, big = false } = Astro.props;
-const games = (await Promise.all(s.data.games.map((g) => getEntry(g)))).filter((g) => g && !g.data.draft);
-// для веера — три игры с обложками, по возможности из разных мест списка
-const withCovers = games.filter((g) => g!.data.cover);
-const pick = withCovers.length <= 3 ? withCovers : [withCovers[0], withCovers[Math.floor(withCovers.length / 2)], withCovers[withCovers.length - 1]];
-const covers = await Promise.all(pick.map(async (g) => (await getImage({ src: g!.data.cover!, width: 320, format: 'webp' })).src));
+const { games, fan, genres, emblem } = await seriesLook(s);
 const n = games.length;
-// главные жанры серии: три самых частых среди её игр
-const freq = new Map<string, number>();
-for (const g of games) for (const x of g!.data.genres) freq.set(x, (freq.get(x) ?? 0) + 1);
-const genres = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
-const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
+const mainIdx = fan.findIndex((f) => f.main);
 ---
 <a
   class:list={['scard', `scard--${s.data.color}`, `scard--p-${s.data.pattern}`, { 'scard--big': big }]}
   href={u(`/collections/${s.id}/`)}
   style={emblem ? `--emblem:url('${emblem}')` : undefined}
 >
-  {emblem && <span class="scard__mark" aria-hidden="true"></span>}
+  {emblem && <img class="scard__mark" src={emblem} alt="" aria-hidden="true" />}
   <span class="scard__info">
     <span class="scard__kicker label">
       {emblem && <span class="scard__badge" aria-hidden="true"></span>}
-      Подборка · {n} {plural(n, ['игра', 'игры', 'игр'])}
+      {n} {plural(n, ['игра', 'игры', 'игр'])}
     </span>
     <span class="scard__title">{s.data.title}</span>
     {genres.length > 0 && <span class="scard__genres">{genres.map((x) => <span>{x}</span>)}</span>}
     {s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
   </span>
   <span class="scard__fan" aria-hidden="true">
-    {covers.map((src, i) => <img class:list={{ 'is-main': i === Math.floor((covers.length - 1) / 2) }} src={src} alt="" loading="lazy" style={`--d:${i - Math.floor((covers.length - 1) / 2)}`} />)}
+    {fan.map((f, i) => <img class:list={{ 'is-main': f.main }} src={f.src} alt="" loading="lazy" style={`--d:${i - (mainIdx < 0 ? 0 : mainIdx)}`} />)}
   </span>
 </a>
 
@@ -49,8 +40,10 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     isolation: isolate;
     container-type: inline-size;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 48%;
-    align-items: center; /* высоту карточки задаёт главная обложка веера */
+    grid-template-columns: minmax(0, 1fr) 46%;
+    /* одинаковая невысокая карточка: текст сверху, обложки стоят на нижнем краю */
+    min-height: 196px; /* длинный текст может сделать карточку выше — обложки всё равно стоят на нижнем краю */
+    align-items: stretch;
     color: #15130f;
     text-decoration: none;
     background-color: var(--bg);
@@ -114,21 +107,21 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     z-index: -1;
     width: 150px;
     height: 150px;
-    background: #15130f;
     opacity: 0.12;
     transform: rotate(-14deg);
-    -webkit-mask: var(--emblem) center / contain no-repeat;
-    mask: var(--emblem) center / contain no-repeat;
+    pointer-events: none;
   }
 
   .scard__info {
     position: relative;
     z-index: 3; /* текст всегда поверх обложек */
+    /* обводка цветом карточки: текст читается, даже когда под ним обложка */
+    text-shadow: 2px 0 var(--bg), -2px 0 var(--bg), 0 2px var(--bg), 0 -2px var(--bg), 2px 2px var(--bg), -2px -2px var(--bg), 2px -2px var(--bg), -2px 2px var(--bg);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-    padding: 16px 0 16px 18px;
+    padding: 16px 4px 14px 18px;
     min-width: 0;
   }
   .scard__kicker {
@@ -169,6 +162,7 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     gap: 4px;
   }
   .scard__genres span {
+    text-shadow: none;
     padding: 1px 7px;
     background: #15130f;
     color: var(--paper);
@@ -184,18 +178,17 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     line-height: 1.3;
   }
 
-  /* веер обложек: главная — в потоке и задаёт высоту карточки (вертикальная коробка — выше,
-     широкая — ниже), остальные выглядывают из-за неё. Пропорции обложек родные. */
+  /* веер обложек: стоят на нижнем краю карточки и чуть выглядывают из-под него, как из кармана.
+     Пропорции родные: высота ограничена, ширина — по картинке. Главная игра — в центре и выше. */
   .scard__fan {
     position: relative;
-    display: grid;
-    place-items: center;
-    padding: 14px 16px 14px 4px;
+    /* веер чуть левее и может заходить под текст (текст лежит поверх) */
+    margin: 0 30px 0 -24px;
   }
   .scard__fan img {
     position: absolute;
-    top: 50%;
     left: 50%;
+    bottom: -12px;
     width: auto;
     height: auto;
     max-height: 84%;
@@ -204,24 +197,26 @@ const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
     border-radius: 6px;
     background: var(--paper-2);
     box-shadow: 4px 4px 0 rgba(21, 19, 15, 0.9);
-    transform: translate(calc(-50% + var(--d) * 42%), -50%) rotate(calc(var(--d) * 9deg));
+    transform-origin: 50% 100%;
+    transform: translateX(calc(-50% + var(--d) * 40%)) rotate(calc(var(--d) * 8deg));
     transition: transform 0.2s var(--ease);
   }
   .scard__fan img.is-main {
-    position: relative;
-    top: auto;
-    left: auto;
     z-index: 2;
-    max-width: 66%;
-    max-height: 240px;
-    transform: rotate(-2deg);
+    max-height: 100%;
+    max-width: 72%;
+    transform: translateX(-50%) rotate(-2deg);
   }
   .scard:hover .scard__fan img:not(.is-main) {
-    transform: translate(calc(-50% + var(--d) * 52%), -50%) rotate(calc(var(--d) * 12deg));
+    transform: translateX(calc(-50% + var(--d) * 48%)) rotate(calc(var(--d) * 12deg));
+  }
+  .scard:hover .scard__fan img.is-main {
+    transform: translateX(-50%) translateY(-6px) rotate(-2deg);
   }
   @media (max-width: 420px) {
     .scard {
       grid-template-columns: minmax(0, 1fr) 42%;
+      min-height: 176px;
     }
     .scard__title {
       font-size: 1.2rem;

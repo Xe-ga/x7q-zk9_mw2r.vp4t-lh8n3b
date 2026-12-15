@@ -3,6 +3,7 @@ import { render, getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import GameCard from '../../components/GameCard.astro';
 import { getSeries, getLookups, u, plural } from '../../lib/util';
+import { seriesLook } from '../../lib/series';
 
 export async function getStaticPaths() {
   return (await getSeries()).map((s) => ({ params: { id: s.id }, props: { s } }));
@@ -12,15 +13,28 @@ const { Content } = await render(s);
 const { publishers } = await getLookups();
 const games = (await Promise.all(s.data.games.map((g) => getEntry(g)))).filter((g) => g && !g.data.draft) as NonNullable<Awaited<ReturnType<typeof getEntry<'games', string>>>>[];
 const n = games.length;
+const look = await seriesLook(s, 480);
+const mainIdx = look.fan.findIndex((f) => f.main);
 ---
 <Base title={`Подборка: ${s.data.title}`} description={s.data.tagline ?? `Все игры серии ${s.data.title} с русским переводом.`}>
   <div class="wrap sp">
     <nav class="crumbs label" aria-label="Навигация"><a href={u('/collections/')}>Подборки</a> / <span aria-current="page">{s.data.title}</span></nav>
-    <header class:list={['sp__head', `sp__head--${s.data.color}`]}>
-      <p class="label">Подборка · {n} {plural(n, ['игра', 'игры', 'игр'])}</p>
-      <h1 class="sp__title">{s.data.title}</h1>
-      {s.data.tagline && <p class="sp__tag">{s.data.tagline}</p>}
-      <div class="prose sp__desc"><Content /></div>
+    <header class:list={['sp__head', `sp__head--${s.data.color}`, `sp__head--p-${s.data.pattern}`]}>
+      {look.emblem && <img class="sp__mark" src={look.emblem} alt="" aria-hidden="true" />}
+      <div class="sp__info">
+        <p class="label sp__kicker">
+          {look.emblem && <span class="sp__badge" style={`--emblem:url('${look.emblem}')`} aria-hidden="true"></span>}
+          Подборка · {n} {plural(n, ['игра', 'игры', 'игр'])}
+        </p>
+        <h1 class="sp__title">{s.data.title}</h1>
+        {look.genres.length > 0 && <p class="sp__genres">{look.genres.map((x) => <span>{x}</span>)}</p>}
+        {s.data.tagline && <p class="sp__tag">{s.data.tagline}</p>}
+        <div class="prose sp__desc"><Content /></div>
+        {look.mainTitle && s.data.featured && <a class="sp__main" href={u(`/games/${s.data.featured.id}/`)}>С чего начать: <b>{look.mainTitle}</b> →</a>}
+      </div>
+      <div class="sp__fan" aria-hidden="true">
+        {look.fan.map((f, i) => <img class:list={{ 'is-main': f.main }} src={f.src} alt="" style={`--d:${i - (mainIdx < 0 ? 0 : mainIdx)}`} />)}
+      </div>
     </header>
     <div class="grid-cards sp__grid">
       {games.map((g) => <GameCard game={g} publisherName={g.data.publisher ? publishers[g.data.publisher.id]?.name : undefined} />)}
@@ -35,16 +49,24 @@ const n = games.length;
     color: var(--ink-2);
     margin-bottom: 1.2rem;
   }
+  /* шапка подборки: цвет, узор и эмблема серии, слева текст, справа веер обложек */
   .sp__head {
     --bg: var(--yellow);
+    --pat: rgba(21, 19, 15, 0.13);
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
     padding: clamp(20px, 3vw, 32px);
     color: #15130f;
     background-color: var(--bg);
-    background-image: radial-gradient(rgba(21, 19, 15, 0.16) 1.2px, transparent 1.3px);
-    background-size: 9px 9px;
     border: var(--bw) solid var(--line);
     border-radius: var(--r-panel);
     box-shadow: var(--sh-lg);
+    overflow: hidden;
     margin-bottom: clamp(28px, 4vw, 44px);
   }
   .sp__head--teal { --bg: var(--teal); }
@@ -52,17 +74,151 @@ const n = games.length;
   .sp__head--orange { --bg: var(--orange); }
   .sp__head--sky { --bg: var(--sky); }
   .sp__head--green { --bg: var(--green); }
+  .sp__head::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .sp__head--p-dots::before { background: radial-gradient(var(--pat) 1.6px, transparent 1.8px) 0 0 / 10px 10px; }
+  .sp__head--p-stripes::before { background: repeating-linear-gradient(-45deg, var(--pat) 0 6px, transparent 6px 16px); }
+  .sp__head--p-checker::before { background: repeating-conic-gradient(var(--pat) 0 25%, transparent 0 50%) 0 0 / 22px 22px; }
+  .sp__head--p-zigzag::before {
+    background:
+      linear-gradient(135deg, var(--pat) 25%, transparent 25%) -10px 0 / 20px 20px,
+      linear-gradient(225deg, var(--pat) 25%, transparent 25%) -10px 0 / 20px 20px;
+  }
+  .sp__head--p-grid::before {
+    background:
+      linear-gradient(var(--pat) 1.5px, transparent 1.5px) 0 0 / 18px 18px,
+      linear-gradient(90deg, var(--pat) 1.5px, transparent 1.5px) 0 0 / 18px 18px;
+  }
+  .sp__head--p-waves::before { background: radial-gradient(circle at 50% 100%, transparent 9px, var(--pat) 10px 12px, transparent 13px) 0 0 / 24px 14px; }
+  .sp__head--p-stars::before {
+    background:
+      radial-gradient(var(--pat) 2.2px, transparent 2.5px) 0 0 / 26px 26px,
+      radial-gradient(var(--pat) 1.2px, transparent 1.5px) 13px 13px / 26px 26px;
+  }
+  .sp__mark {
+    position: absolute;
+    left: -30px;
+    bottom: -40px;
+    z-index: -1;
+    width: 260px;
+    height: 260px;
+    opacity: 0.1;
+    transform: rotate(-14deg);
+    pointer-events: none;
+  }
+  .sp__info {
+    min-width: 0;
+  }
+  .sp__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  .sp__badge {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #15130f;
+  }
+  .sp__badge::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    background: var(--bg);
+    -webkit-mask: var(--emblem) center / contain no-repeat;
+    mask: var(--emblem) center / contain no-repeat;
+  }
+  /* заголовок подстраивается под ширину шапки и не рвётся посреди слова */
   .sp__title {
-    margin: 0.4rem 0 0.3rem;
+    margin: 0.4rem 0 0.5rem;
+    font-size: clamp(2rem, 7cqi, 4.2rem);
+    line-height: 0.98;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .sp__genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 0.8rem;
+  }
+  .sp__genres span {
+    padding: 2px 9px;
+    background: #15130f;
+    color: var(--paper);
+    border-radius: 3px;
+    font: 700 0.75rem var(--f-mono);
+    text-transform: uppercase;
   }
   .sp__tag {
     font-weight: 700;
-    margin: 0 0 0.8rem;
+    margin: 0 0 0.6rem;
   }
   .sp__desc {
-    max-width: 62ch;
+    max-width: 56ch;
   }
   .sp__desc :global(a) {
     color: inherit;
+  }
+  .sp__main {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding: 8px 14px;
+    background: #15130f;
+    color: var(--yellow);
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: var(--r-btn);
+  }
+  .sp__main:hover {
+    background: var(--paper);
+    color: #15130f;
+  }
+  /* веер: главная игра в потоке задаёт высоту, две другие выглядывают из-за неё */
+  .sp__fan {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 10px 0;
+  }
+  .sp__fan img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: auto;
+    height: auto;
+    max-height: 82%;
+    max-width: 50%;
+    border: var(--bw) solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-2);
+    box-shadow: 6px 6px 0 rgba(21, 19, 15, 0.9);
+    transform: translate(calc(-50% + var(--d) * 58%), -50%) rotate(calc(var(--d) * 9deg));
+  }
+  .sp__fan img.is-main {
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: 2;
+    max-width: 60%;
+    max-height: 340px;
+    transform: rotate(-2deg);
+  }
+  @media (max-width: 760px) {
+    .sp__head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp__fan {
+      order: -1;
+    }
+    .sp__fan img.is-main {
+      max-height: 240px;
+    }
   }
 </style>

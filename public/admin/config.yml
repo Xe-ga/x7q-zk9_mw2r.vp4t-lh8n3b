@@ -255,6 +255,15 @@ collections:
         display_fields: [title]
         multiple: true
         hint: 'По порядку — так они и покажутся на странице подборки'
+      - name: featured
+        label: Главная игра серии
+        widget: relation
+        collection: games
+        value_field: '{{slug}}'
+        search_fields: [title]
+        display_fields: [title]
+        required: false
+        hint: 'Её обложка будет на переднем плане карточки'
       - { name: draft, label: Черновик, widget: boolean, default: false, required: false }
       - { name: body, label: Пара слов о серии, widget: markdown }
 

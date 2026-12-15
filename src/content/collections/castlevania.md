@@ -4,6 +4,7 @@ tagline: "Охота на Дракулу"
 color: orange
 icon: castlevania
 pattern: stripes
+featured: castlevania-aria-of-sorrow
 order: 4
 games:
   - castlevania-ii-simons-quest

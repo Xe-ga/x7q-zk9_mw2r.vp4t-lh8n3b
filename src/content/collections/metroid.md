@@ -4,6 +4,7 @@ tagline: "Самус Аран и одиночество космоса"
 color: teal
 icon: metroid
 pattern: waves
+featured: super-metroid
 order: 6
 games:
   - super-metroid

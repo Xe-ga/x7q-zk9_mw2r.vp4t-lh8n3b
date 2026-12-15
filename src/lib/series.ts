@@ -1,0 +1,23 @@
+// Общие данные для оформления подборки: игры, главные жанры, эмблема и веер обложек
+// (главная игра серии — в центре, две другие — по бокам).
+import { getImage } from 'astro:assets';
+import { getEntry, type CollectionEntry } from 'astro:content';
+import { u } from './util';
+
+export async function seriesLook(s: CollectionEntry<'series'>, width = 320) {
+  const games = (await Promise.all(s.data.games.map((g) => getEntry(g)))).filter((g): g is CollectionEntry<'games'> => !!g && !g.data.draft);
+  const withCovers = games.filter((g) => g.data.cover);
+  const main = (s.data.featured && withCovers.find((g) => g.id === s.data.featured!.id)) || withCovers[Math.floor(withCovers.length / 2)];
+  const rest = withCovers.filter((g) => g !== main);
+  const sides = rest.length <= 2 ? rest : [rest[0], rest[rest.length - 1]];
+  const src = async (g: CollectionEntry<'games'>) => (await getImage({ src: g.data.cover!, width, format: 'webp' })).src;
+  // порядок в веере: левая, главная, правая
+  const fan = await Promise.all(
+    (main ? [sides[0], main, sides[1]] : sides).filter(Boolean).map(async (g) => ({ src: await src(g!), main: g === main, title: g!.data.title })),
+  );
+  const freq = new Map<string, number>();
+  for (const g of games) for (const x of g.data.genres) freq.set(x, (freq.get(x) ?? 0) + 1);
+  const genres = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
+  const emblem = s.data.icon ? u(`/icons/series/${s.data.icon}.svg`) : null;
+  return { games, fan, genres, emblem, mainTitle: main?.data.title ?? null };
+}
