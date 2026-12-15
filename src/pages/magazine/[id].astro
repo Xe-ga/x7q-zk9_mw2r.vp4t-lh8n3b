@@ -1,0 +1,484 @@
+---
+// Читалка выпуска: журнал листается мышкой (страница загибается за курсором), стрелками и кнопками.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { buildIssue } from '../../lib/magazine';
+import { SITE } from '../../config';
+import { u } from '../../lib/util';
+
+export async function getStaticPaths() {
+  // черновики тоже собираются — их можно посмотреть по прямой ссылке, но в списках их нет
+  return (await getCollection('issues')).map((issue) => ({ params: { id: issue.id }, props: { issue } }));
+}
+const { issue } = Astro.props;
+const d = issue.data;
+const { pages, coverSrc } = await buildIssue(issue);
+const dateStr = d.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+const no = String(d.number).padStart(3, '0');
+---
+<Base title={`Журнал №${d.number}: ${d.title}`} description={`Выпуск №${d.number} журнала РУСПАТЧ: ${d.headlines.join(', ') || d.title}`} image={coverSrc ?? undefined} noindex={d.draft}>
+  <div class="mz-wrap">
+    <nav class="crumbs label wrap" aria-label="Навигация"><a href={u('/magazine/')}>Журнал</a> / <span aria-current="page">Выпуск №{d.number}</span>{d.draft && <span class="mz-draft">черновик — виден только по ссылке</span>}</nav>
+
+    <div class="mz-stage">
+      <div class="mz-book" id="mz-book">
+        <!-- обложка -->
+        <div class="mz-page mz-page--cover" data-density="hard">
+          <div class:list={['mz-cover', `mz-cover--${d.color}`]}>
+            <div class="mz-cover__mast">
+              <span class="mz-cover__logo"><span>РУС</span>ПАТЧ</span>
+              <span class="mz-cover__sub">журнал фанатских переводов</span>
+            </div>
+            <span class="mz-cover__no">№{no}</span>
+            <div class="mz-cover__art">{coverSrc && <img src={coverSrc} alt="" />}</div>
+            <h1 class="mz-cover__title">{d.title}</h1>
+            {d.headlines.length > 0 && (
+              <ul class="mz-cover__lines">{d.headlines.map((h) => <li>{h}</li>)}</ul>
+            )}
+            <span class="mz-cover__date">{dateStr} · бесплатно</span>
+          </div>
+        </div>
+
+        {pages.map((html, i) => (
+          <div class="mz-page">
+            <div class="mz-paper">
+              <div class="mz-paper__in" set:html={html} />
+              <span class="mz-paper__num">{i + 2}</span>
+            </div>
+          </div>
+        ))}
+
+        <!-- задняя обложка -->
+        <div class="mz-page mz-page--cover" data-density="hard">
+          <div class:list={['mz-back', `mz-cover--${d.color}`]}>
+            <span class="mz-cover__logo"><span>РУС</span>ПАТЧ</span>
+            <p>Это был выпуск №{d.number}. Следующий — уже скоро.</p>
+            <a class="mz-back__btn" href={u('/search/')}>Все переводы архива →</a>
+            <a class="mz-back__btn" href={u('/submit/')}>Прислать свой перевод →</a>
+            <a class="mz-back__btn" href={SITE.telegram} target="_blank" rel="noopener">Наш Telegram →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mz-ctrl">
+      <button type="button" class="btn btn--sm" id="mz-prev" aria-label="Назад"><Icon name="angle-left" /></button>
+      <span class="mz-ctrl__n mono" id="mz-n">1 / {pages.length + 2}</span>
+      <button type="button" class="btn btn--sm" id="mz-next" aria-label="Вперёд"><Icon name="angle-right" /></button>
+    </div>
+    <p class="mz-hint muted">Тяните за уголок страницы мышкой или листайте стрелками ← →. Всё на страницах кликабельно.</p>
+  </div>
+</Base>
+
+<script>
+  import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
+  const el = document.getElementById('mz-book')!;
+  const n = document.getElementById('mz-n')!;
+  const pages = el.querySelectorAll<HTMLElement>('.mz-page');
+  const book = new PageFlip(el, {
+    width: 460,
+    height: 640,
+    size: 'stretch',
+    minWidth: 260,
+    maxWidth: 620,
+    minHeight: 360,
+    maxHeight: 860,
+    showCover: true,
+    usePortrait: true,
+    maxShadowOpacity: 0.45,
+    mobileScrollSupport: false,
+    clickEventForward: true, // ссылки и кнопки на страницах нажимаются
+    flippingTime: 700,
+  });
+  book.loadFromHTML(pages);
+  const total = pages.length;
+  const show = () => (n.textContent = `${book.getCurrentPageIndex() + 1} / ${total}`);
+  book.on('flip', show);
+  document.getElementById('mz-prev')!.addEventListener('click', () => book.flipPrev());
+  document.getElementById('mz-next')!.addEventListener('click', () => book.flipNext());
+  addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).matches('input, textarea')) return;
+    if (e.key === 'ArrowRight') book.flipNext();
+    if (e.key === 'ArrowLeft') book.flipPrev();
+  });
+  el.classList.add('is-ready');
+</script>
+
+<style>
+  .mz-wrap {
+    padding: clamp(16px, 2.5vw, 28px) 0 clamp(32px, 5vw, 64px);
+  }
+  .crumbs {
+    color: var(--ink-2);
+    margin-bottom: 1rem;
+  }
+  .mz-draft {
+    margin-left: 12px;
+    padding: 0.1em 0.5em;
+    background: var(--yellow);
+    color: #15130f;
+  }
+  /* разворот целиком в окне: высота страницы = окно минус шапка и кнопки, страница 460×640 */
+  .mz-stage {
+    width: 100%;
+    max-width: min(1240px, calc((100vh - 230px) * 460 / 640 * 2 + 24px));
+    margin: 0 auto;
+    padding: 0 12px;
+  }
+  .mz-book {
+    width: 100%;
+    max-width: 1240px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .mz-book:global(.is-ready) {
+    opacity: 1;
+  }
+  .mz-ctrl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .mz-ctrl__n {
+    min-width: 5em;
+    text-align: center;
+    font-weight: 700;
+  }
+  .mz-hint {
+    text-align: center;
+    font-size: 0.85rem;
+    margin: 0.6rem 0 0;
+  }
+
+  /* ---------- бумага ---------- */
+  .mz-page {
+    overflow: hidden;
+  }
+  .mz-paper {
+    position: relative;
+    height: 100%;
+    color: #2a2218;
+    background-color: #f1e7d0;
+    /* зерно старой бумаги и лёгкое потемнение к краям */
+    background-image:
+      radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120, 84, 40, 0.18) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    font-family: var(--f-body);
+  }
+  .mz-paper__in {
+    height: 100%;
+    padding: 26px 26px 36px;
+    overflow: hidden;
+    font-size: clamp(0.72rem, min(1.05vw, 1.6vh), 0.95rem);
+    line-height: 1.45;
+  }
+  .mz-paper__num {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font: 700 0.75rem var(--f-mono);
+    color: rgba(42, 34, 24, 0.6);
+  }
+  .mz-paper__in :global(h1),
+  .mz-paper__in :global(h2),
+  .mz-paper__in :global(h3) {
+    font-family: var(--f-display);
+    color: #2a2218;
+    line-height: 1.05;
+    margin: 0 0 0.6em;
+  }
+  .mz-paper__in :global(h1) {
+    font-size: 2.1em;
+  }
+  .mz-paper__in :global(h2) {
+    font-size: 1.5em;
+  }
+  .mz-paper__in :global(h3) {
+    font-size: 1.15em;
+  }
+  .mz-paper__in :global(p) {
+    margin: 0 0 0.75em;
+  }
+  .mz-paper__in :global(a) {
+    color: #8b2c1a;
+    text-decoration-thickness: 2px;
+  }
+  .mz-paper__in :global(img) {
+    display: block;
+    max-width: 100%;
+    max-height: 42%;
+    margin: 0.4em auto 0.8em;
+    border: 6px solid #fffaf0;
+    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.25);
+    transform: rotate(-1.2deg);
+  }
+  .mz-paper__in :global(blockquote) {
+    margin: 0.6em 0;
+    padding: 0.6em 0.9em;
+    background: rgba(255, 250, 240, 0.7);
+    border-left: 4px solid #8b2c1a;
+    font-style: italic;
+  }
+  .mz-paper__in :global(ul) {
+    padding-left: 1.2em;
+  }
+  /* лента-заголовок рубрики: шахматка, как на старых журналах */
+  .mz-paper__in :global(.mz-band) {
+    margin: -26px -26px 18px;
+    padding: 10px 26px;
+    background: repeating-conic-gradient(#c8432b 0 25%, #f1e7d0 0 50%) 0 0 / 18px 18px;
+    border-bottom: 3px solid #2a2218;
+  }
+  .mz-paper__in :global(.mz-band span) {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #2a2218;
+    color: #f1e7d0;
+    font: 800 1.05em var(--f-display);
+    transform: rotate(-1.5deg);
+    box-shadow: 3px 3px 0 #c8432b;
+  }
+  .mz-paper__in :global(.mz-stamp) {
+    position: absolute;
+    top: 46px;
+    right: 18px;
+    padding: 6px 10px;
+    border: 3px solid #c8432b;
+    color: #c8432b;
+    font: 800 0.95em var(--f-mono);
+    text-transform: uppercase;
+    transform: rotate(8deg);
+    opacity: 0.85;
+    background: rgba(241, 231, 208, 0.6);
+  }
+  /* «досье» игры — как карточка персонажа из журнала */
+  .mz-paper__in :global(.mz-dossier) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 6px 14px;
+    margin: 0.6em 0 1em;
+    padding: 12px;
+    color: #2a2218;
+    text-decoration: none;
+    background: #fffaf0;
+    border: 2px solid #2a2218;
+    box-shadow: 4px 4px 0 rgba(42, 34, 24, 0.85);
+  }
+  .mz-paper__in :global(.mz-dossier:hover) {
+    background: #fff3c8;
+  }
+  .mz-paper__in :global(.mz-dossier__photo) {
+    grid-row: 1 / span 3;
+    position: relative;
+    padding: 6px;
+    background: #f7f0de;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    transform: rotate(-2deg);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+  }
+  .mz-paper__in :global(.mz-dossier__photo img) {
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+  }
+  .mz-paper__in :global(.mz-pin) {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f08a6a, #c8432b 60%, #7a1f10);
+    box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.4);
+  }
+  .mz-paper__in :global(.mz-dossier__no) {
+    justify-self: end;
+    padding: 2px 8px;
+    background: #2a2218;
+    color: #f1e7d0;
+    font: 700 0.8em var(--f-mono);
+    transform: rotate(3deg);
+  }
+  .mz-paper__in :global(.mz-dossier__name) {
+    display: inline-block;
+    justify-self: start;
+    padding: 2px 8px;
+    border: 3px solid #c8432b;
+    color: #c8432b;
+    font: 800 1.15em var(--f-display);
+    line-height: 1.1;
+  }
+  .mz-paper__in :global(.mz-dossier__rows) {
+    display: grid;
+    gap: 2px;
+  }
+  .mz-paper__in :global(.mz-dossier__rows span) {
+    display: grid;
+    padding-bottom: 2px;
+    border-bottom: 1px dashed rgba(42, 34, 24, 0.35);
+    font-size: 0.92em;
+  }
+  .mz-paper__in :global(.mz-dossier__rows b) {
+    font: 700 0.75em var(--f-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  /* полоска обложек */
+  .mz-paper__in :global(.mz-strip) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 10px;
+    margin: 0.6em 0 1em;
+  }
+  .mz-paper__in :global(.mz-strip__item) {
+    display: grid;
+    gap: 4px;
+    color: #2a2218;
+    text-decoration: none;
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .mz-paper__in :global(.mz-strip__item img) {
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    border: 3px solid #fffaf0;
+    transform: rotate(-2deg);
+  }
+  .mz-paper__in :global(.mz-strip__item:nth-child(even) img) {
+    transform: rotate(2deg);
+  }
+
+  /* ---------- обложки ---------- */
+  .mz-cover,
+  .mz-back {
+    --bg: var(--magenta);
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    color: #15130f;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(rgba(21, 19, 15, 0.18) 1.3px, transparent 1.4px),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.28), transparent 40%, rgba(0, 0, 0, 0.12));
+    background-size: 9px 9px, 100% 100%;
+    border: 3px solid #15130f;
+  }
+  .mz-cover--teal { --bg: var(--teal); }
+  .mz-cover--yellow { --bg: var(--yellow); }
+  .mz-cover--magenta { --bg: var(--magenta); }
+  .mz-cover--orange { --bg: var(--orange); }
+  .mz-cover--sky { --bg: var(--sky); }
+  .mz-cover--green { --bg: var(--green); }
+  .mz-cover__mast {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mz-cover__logo {
+    font: 900 clamp(1.8rem, 4.4vw, 3.2rem) var(--f-display);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    color: #15130f;
+  }
+  .mz-cover__logo span {
+    display: inline-block;
+    padding: 0 0.1em;
+    background: #15130f;
+    color: var(--yellow);
+    transform: rotate(-3deg);
+    margin-right: 0.08em;
+  }
+  .mz-cover__sub {
+    font: 700 0.7rem var(--f-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 6px;
+  }
+  .mz-cover__no {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 10px 10px;
+    border-radius: 50%;
+    background: var(--yellow);
+    border: 3px solid #15130f;
+    font: 900 1.05rem var(--f-display);
+    transform: rotate(12deg);
+    box-shadow: 3px 3px 0 #15130f;
+  }
+  .mz-cover__art {
+    flex: 1;
+    min-height: 0;
+    margin: 14px 0 10px;
+    display: grid;
+    place-items: center;
+  }
+  .mz-cover__art img {
+    max-width: 82%;
+    max-height: 100%;
+    object-fit: contain;
+    border: 5px solid #fffaf0;
+    box-shadow: 6px 6px 0 #15130f;
+    transform: rotate(-2.5deg);
+  }
+  .mz-cover__title {
+    margin: 0;
+    font: 900 clamp(1.2rem, 2.6vw, 2rem) var(--f-display);
+    line-height: 1.02;
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+  }
+  .mz-cover__lines {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mz-cover__lines li {
+    padding: 2px 8px;
+    background: #15130f;
+    color: var(--paper);
+    font: 700 0.72rem var(--f-mono);
+    text-transform: uppercase;
+  }
+  .mz-cover__date {
+    margin-top: 8px;
+    font: 700 0.72rem var(--f-mono);
+    text-transform: uppercase;
+  }
+  .mz-back {
+    justify-content: center;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .mz-back p {
+    font-weight: 700;
+    margin: 0;
+  }
+  .mz-back__btn {
+    padding: 8px 14px;
+    background: #15130f;
+    color: var(--yellow);
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.5);
+  }
+  .mz-back__btn:hover {
+    background: var(--yellow);
+    color: #15130f;
+  }
+</style>

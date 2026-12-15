@@ -1,0 +1,15 @@
+---
+title: "Ace Attorney"
+tagline: "Возражаю! Суд на русском"
+color: sky
+order: 5
+games:
+  - phoenix-wright-ace-attorney
+  - apollo-justice-ace-attorney
+  - phoenix-wright-ace-attorney-justice-for-all
+  - phoenix-wright-ace-attorney-trials-and-tribulations
+  - ace-attorney-investigations-miles-edgeworth
+  - phoenix-wright-ace-attorney-trilogy
+  - apollo-justice-ace-attorney-3ds
+---
+Судебные детективы Capcom: Феникс Райт, Аполло Джастис и Майлз Эджворт.

@@ -1,0 +1,147 @@
+---
+// Карточка подборки: цветной фон с растром, название и веер из трёх обложек.
+// Используется в карусели на главной и в списке всех подборок.
+import { getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { u, plural } from '../lib/util';
+
+interface Props { s: CollectionEntry<'series'>; big?: boolean }
+const { s, big = false } = Astro.props;
+const games = (await Promise.all(s.data.games.map((g) => getEntry(g)))).filter((g) => g && !g.data.draft);
+// для веера — три игры с обложками, по возможности из разных мест списка
+const withCovers = games.filter((g) => g!.data.cover);
+const pick = withCovers.length <= 3 ? withCovers : [withCovers[0], withCovers[Math.floor(withCovers.length / 2)], withCovers[withCovers.length - 1]];
+const covers = await Promise.all(pick.map(async (g) => (await getImage({ src: g!.data.cover!, width: 220, format: 'webp' })).src));
+const n = games.length;
+// главные жанры серии: три самых частых среди её игр
+const freq = new Map<string, number>();
+for (const g of games) for (const x of g!.data.genres) freq.set(x, (freq.get(x) ?? 0) + 1);
+const genres = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
+---
+<a class:list={['scard', `scard--${s.data.color}`, { 'scard--big': big }]} href={u(`/collections/${s.id}/`)}>
+  <span class="scard__kicker label">Подборка · {n} {plural(n, ['игра', 'игры', 'игр'])}</span>
+  <span class="scard__title">{s.data.title}</span>
+  {genres.length > 0 && <span class="scard__genres">{genres.map((x) => <span>{x}</span>)}</span>}
+  {s.data.tagline && <span class="scard__tag">{s.data.tagline}</span>}
+  <span class="scard__fan" aria-hidden="true">
+    {covers.map((src, i) => <img src={src} alt="" loading="lazy" style={`--i:${i};--n:${covers.length}`} />)}
+  </span>
+  <span class="scard__go" aria-hidden="true">→</span>
+</a>
+
+<style>
+  .scard {
+    --bg: var(--yellow);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 6px 10px;
+    min-height: 168px;
+    padding: 14px 16px;
+    color: #15130f;
+    text-decoration: none;
+    background-color: var(--bg);
+    /* растр, как на старых коробках */
+    background-image: radial-gradient(rgba(21, 19, 15, 0.16) 1.2px, transparent 1.3px);
+    background-size: 9px 9px;
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-card);
+    box-shadow: var(--sh);
+    overflow: hidden;
+    transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease);
+  }
+  .scard:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--sh-lg);
+  }
+  .scard--teal { --bg: var(--teal); }
+  .scard--yellow { --bg: var(--yellow); }
+  .scard--magenta { --bg: var(--magenta); }
+  .scard--orange { --bg: var(--orange); }
+  .scard--sky { --bg: var(--sky); }
+  .scard--green { --bg: var(--green); }
+  .scard__kicker {
+    grid-column: 1;
+    opacity: 0.8;
+  }
+  .scard__title {
+    grid-column: 1;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.3rem;
+    line-height: 1.05;
+    max-width: 12ch;
+    overflow-wrap: anywhere;
+  }
+  .scard--big .scard__title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+  }
+  /* жанры серии — маленькие тёмные бирки */
+  .scard__genres {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .scard__genres span {
+    padding: 1px 7px;
+    background: #15130f;
+    color: var(--paper);
+    border-radius: 3px;
+    font: 700 0.68rem var(--f-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .scard__tag {
+    grid-column: 1;
+    align-self: end;
+    max-width: 22ch;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  /* веер обложек справа */
+  .scard__fan {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    position: relative;
+    width: 124px;
+    align-self: center;
+    height: 132px;
+  }
+  .scard__fan img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 78px;
+    height: 100px;
+    object-fit: cover;
+    border: var(--bw) solid var(--line);
+    border-radius: 6px;
+    background: var(--paper-2);
+    box-shadow: 3px 3px 0 rgba(21, 19, 15, 0.9);
+    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 24px), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 9deg));
+  }
+  .scard:hover .scard__fan img {
+    transform: translate(calc(-50% + (var(--i) - (var(--n) - 1) / 2) * 30px), -50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 12deg));
+    transition: transform 0.2s var(--ease);
+  }
+  .scard__go {
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1.3rem;
+  }
+  @media (max-width: 420px) {
+    .scard__fan {
+      width: 110px;
+    }
+    .scard__fan img {
+      width: 70px;
+      height: 90px;
+    }
+  }
+</style>

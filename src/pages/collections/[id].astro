@@ -1,0 +1,68 @@
+---
+import { render, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import GameCard from '../../components/GameCard.astro';
+import { getSeries, getLookups, u, plural } from '../../lib/util';
+
+export async function getStaticPaths() {
+  return (await getSeries()).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props;
+const { Content } = await render(s);
+const { publishers } = await getLookups();
+const games = (await Promise.all(s.data.games.map((g) => getEntry(g)))).filter((g) => g && !g.data.draft) as NonNullable<Awaited<ReturnType<typeof getEntry<'games', string>>>>[];
+const n = games.length;
+---
+<Base title={`Подборка: ${s.data.title}`} description={s.data.tagline ?? `Все игры серии ${s.data.title} с русским переводом.`}>
+  <div class="wrap sp">
+    <nav class="crumbs label" aria-label="Навигация"><a href={u('/collections/')}>Подборки</a> / <span aria-current="page">{s.data.title}</span></nav>
+    <header class:list={['sp__head', `sp__head--${s.data.color}`]}>
+      <p class="label">Подборка · {n} {plural(n, ['игра', 'игры', 'игр'])}</p>
+      <h1 class="sp__title">{s.data.title}</h1>
+      {s.data.tagline && <p class="sp__tag">{s.data.tagline}</p>}
+      <div class="prose sp__desc"><Content /></div>
+    </header>
+    <div class="grid-cards sp__grid">
+      {games.map((g) => <GameCard game={g} publisherName={g.data.publisher ? publishers[g.data.publisher.id]?.name : undefined} />)}
+    </div>
+  </div>
+</Base>
+<style>
+  .sp {
+    padding-top: clamp(20px, 3vw, 36px);
+  }
+  .crumbs {
+    color: var(--ink-2);
+    margin-bottom: 1.2rem;
+  }
+  .sp__head {
+    --bg: var(--yellow);
+    padding: clamp(20px, 3vw, 32px);
+    color: #15130f;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(21, 19, 15, 0.16) 1.2px, transparent 1.3px);
+    background-size: 9px 9px;
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-panel);
+    box-shadow: var(--sh-lg);
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+  .sp__head--teal { --bg: var(--teal); }
+  .sp__head--magenta { --bg: var(--magenta); }
+  .sp__head--orange { --bg: var(--orange); }
+  .sp__head--sky { --bg: var(--sky); }
+  .sp__head--green { --bg: var(--green); }
+  .sp__title {
+    margin: 0.4rem 0 0.3rem;
+  }
+  .sp__tag {
+    font-weight: 700;
+    margin: 0 0 0.8rem;
+  }
+  .sp__desc {
+    max-width: 62ch;
+  }
+  .sp__desc :global(a) {
+    color: inherit;
+  }
+</style>

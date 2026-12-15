@@ -48,6 +48,12 @@ export const ORIGINS = {
   port: { label: 'Порт игры', hint: 'Неофициальный перенос игры на другую платформу' },
 } as const;
 
+/** Подборки по сериям: опубликованные, по порядку. */
+export async function getSeries() {
+  const all = await getCollection('series', (s) => !s.data.draft);
+  return all.sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'ru'));
+}
+
 export async function getPosts() {
   const all = await getCollection('blog', (p) => !p.data.draft);
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());

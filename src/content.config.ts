@@ -95,4 +95,34 @@ const moderators = defineCollection({
     }),
 });
 
-export const collections = { games, blog, translators, publishers, moderators };
+// Подборка — серия или тема: «The Legend of Zelda», «Покемоны». Файл src/content/collections/<id>.md,
+// в шапке название, цвет и список игр по порядку, ниже — пара абзацев о серии.
+const series = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/collections' }),
+  schema: z.object({
+    title: z.string(),
+    tagline: optText, // одна строка под названием
+    color: z.enum(['teal', 'yellow', 'magenta', 'orange', 'sky', 'green']).default('yellow'),
+    games: z.array(reference('games')).min(1),
+    order: z.number().default(100), // меньше — раньше в списке и на главной
+    draft: z.boolean().default(false),
+  }),
+});
+
+// Выпуск журнала: папка src/content/issues/<номер>/index.md (+ картинки рядом).
+// Текст делится на страницы строкой из трёх дефисов (---). Обложку журнал рисует сам.
+const issues = defineCollection({
+  loader: glob({ pattern: '*/index.md', base: './src/content/issues', generateId: ({ entry }) => entry.split('/')[0] }),
+  schema: ({ image }) =>
+    z.object({
+      number: z.number().int().min(1),
+      title: z.string(), // главная тема номера — крупно на обложке
+      date: z.coerce.date(),
+      cover: image().optional().nullable(), // картинка на обложку; нет — возьмём обложку первой игры из ::game
+      color: z.enum(['teal', 'yellow', 'magenta', 'orange', 'sky', 'green']).default('magenta'),
+      headlines: z.array(z.string()).default([]), // анонсы на обложке
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { games, blog, translators, publishers, moderators, series, issues };

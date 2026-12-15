@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { buildIssue } from '../../lib/magazine';
+import { u } from '../../lib/util';
+const issues = (await getCollection('issues', (i) => !i.data.draft)).sort((a, b) => b.data.number - a.data.number);
+const covers = await Promise.all(issues.map(async (i) => (await buildIssue(i)).coverSrc));
+---
+<Base title="Журнал" description="Журнал РУСПАТЧ: выпуски о новых фанатских переводах, переводчиках и сериях игр.">
+  <div class="wrap mzl">
+    <h1>Журнал</h1>
+    <p class="mzl__lead">Выпуски о новых переводах, людях, которые их делают, и сериях игр. Листается как настоящий.</p>
+    {issues.length === 0 && <p class="muted">Первый выпуск уже готовится.</p>}
+    <div class="mzl__grid">
+      {issues.map((i, k) => (
+        <a class:list={['mzl__item', `mzl__item--${i.data.color}`]} href={u(`/magazine/${i.id}/`)}>
+          <span class="mzl__no">№{i.data.number}</span>
+          {covers[k] && <img src={covers[k]!} alt="" loading="lazy" />}
+          <b class="mzl__title">{i.data.title}</b>
+          <span class="mzl__date mono">{i.data.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .mzl {
+    padding-top: clamp(28px, 4vw, 52px);
+  }
+  .mzl__lead {
+    max-width: 56ch;
+    margin: 1rem 0 2rem;
+    font-size: var(--s1);
+  }
+  .mzl__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 26px;
+  }
+  .mzl__item {
+    --bg: var(--magenta);
+    position: relative;
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    color: #15130f;
+    text-decoration: none;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(21, 19, 15, 0.18) 1.3px, transparent 1.4px);
+    background-size: 9px 9px;
+    border: var(--bw) solid var(--line);
+    box-shadow: var(--sh);
+    transform: rotate(-1deg);
+    transition: transform 0.15s var(--ease);
+  }
+  .mzl__item:nth-child(even) {
+    transform: rotate(1deg);
+  }
+  .mzl__item:hover {
+    transform: rotate(0) translate(-2px, -2px);
+  }
+  .mzl__item--teal { --bg: var(--teal); }
+  .mzl__item--yellow { --bg: var(--yellow); }
+  .mzl__item--orange { --bg: var(--orange); }
+  .mzl__item--sky { --bg: var(--sky); }
+  .mzl__item--green { --bg: var(--green); }
+  .mzl__item img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: 4px solid #fffaf0;
+  }
+  .mzl__no {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 1;
+    padding: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+    border: var(--bw) solid var(--line);
+    font: 900 0.9rem var(--f-display);
+    transform: rotate(12deg);
+  }
+  .mzl__title {
+    font-family: var(--f-display);
+    line-height: 1.1;
+  }
+  .mzl__date {
+    font-size: 0.8rem;
+  }
+</style>

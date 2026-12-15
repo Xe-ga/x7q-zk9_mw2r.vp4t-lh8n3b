@@ -12,7 +12,7 @@ import Comments from '../../components/Comments.astro';
 import { frameRatio } from '../../lib/cover';
 import { PLATFORM_BY_SLUG } from '../../data/platforms';
 import { TRANSLATION_TYPES, VERDICTS } from '../../data/taxonomy';
-import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural, gamePlatforms, ORIGINS, noteHtml, gamePublisherIds, gameDevelopers } from '../../lib/util';
+import { getGames, getLookups, u, fmtDate, excerpt, rankedTranslations, verdictOf, host, plural, gamePlatforms, ORIGINS, noteHtml, gamePublisherIds, gameDevelopers, getSeries } from '../../lib/util';
 
 export async function getStaticPaths() {
   const games = await getGames();
@@ -27,6 +27,8 @@ const platform = PLATFORM_BY_SLUG[d.platform];
 const allPlatforms = gamePlatforms(game).map((s) => PLATFORM_BY_SLUG[s]);
 const pubs = gamePublisherIds(game).map((id) => ({ id, name: publishers[id]?.name ?? id }));
 const devs = gameDevelopers(game);
+// подборки, в которые входит игра
+const inSeries = (await getSeries()).filter((s) => s.data.games.some((g) => g.id === game.id));
 const many = d.translations.length > 1;
 
 // Переводы — от лучшей рекомендации к худшей
@@ -82,6 +84,11 @@ const one = trs[0];
         </div>
         <h1 class="game__title">{d.title}</h1>
         {d.altTitles.length > 0 && <p class="game__alt mono">{d.altTitles.join(' · ')}</p>}
+        {inSeries.length > 0 && (
+          <p class="game__series">
+            {inSeries.map((s) => <a class="tag" href={u(`/collections/${s.id}/`)}>Подборка: {s.data.title}</a>)}
+          </p>
+        )}
 
         <dl class="passport">
           <div><dt class="label">{allPlatforms.length > 1 ? 'Платформы' : 'Платформа'}</dt><dd class="passport__plats">{allPlatforms.map((pl) => <a href={u(`/platforms/${pl.slug}/`)} class="passport__plat"><Icon name={pl.slug} platform />{pl.name}</a>)}</dd></div>
@@ -254,6 +261,12 @@ const one = trs[0];
     font-size: clamp(var(--s3), 4.6vw, var(--s5));
     max-width: 18ch;
     overflow-wrap: anywhere;
+  }
+  .game__series {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0.8rem 0 0;
   }
   .game__alt {
     margin: 0.7rem 0 0;

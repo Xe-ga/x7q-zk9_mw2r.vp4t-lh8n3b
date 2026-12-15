@@ -24,6 +24,7 @@ export const PLATFORMS: Platform[] = [
   { slug: 'psp', name: 'PlayStation Portable', short: 'PSP', maker: 'Sony', year: 2004 },
   { slug: 'vita', name: 'PlayStation Vita', short: 'Vita', maker: 'Sony', year: 2011 },
   { slug: 'ps1', name: 'PlayStation', short: 'PS1', maker: 'Sony', year: 1994 },
+  { slug: 'ps2', name: 'PlayStation 2', short: 'PS2', maker: 'Sony', year: 2000 },
   { slug: 'megadrive', name: 'Sega Mega Drive / Genesis', short: 'MD', maker: 'Sega', year: 1988 },
   { slug: 'segacd', name: 'Sega CD / Mega-CD', short: 'SCD', maker: 'Sega', year: 1991 },
   { slug: 'dreamcast', name: 'Sega Dreamcast', short: 'DC', maker: 'Sega', year: 1998 },

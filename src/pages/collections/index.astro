@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import SeriesCard from '../../components/SeriesCard.astro';
+import { getSeries } from '../../lib/util';
+const list = await getSeries();
+---
+<Base title="Подборки" description="Подборки игр с русскими переводами по сериям: Zelda, Pokémon, Castlevania и другие.">
+  <div class="wrap coll">
+    <h1>Подборки</h1>
+    <p class="coll__lead">Серии и темы, собранные в одном месте: все части с русским переводом — по порядку выхода.</p>
+    <div class="coll__grid">
+      {list.map((s) => <SeriesCard s={s} big />)}
+    </div>
+  </div>
+</Base>
+<style>
+  .coll {
+    padding-top: clamp(28px, 4vw, 52px);
+  }
+  .coll__lead {
+    max-width: 56ch;
+    margin: 1rem 0 2rem;
+    font-size: var(--s1);
+  }
+  .coll__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 22px;
+  }
+</style>

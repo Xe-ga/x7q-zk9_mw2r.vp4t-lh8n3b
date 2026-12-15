@@ -53,6 +53,7 @@ collections:
           - { label: 'PlayStation Portable', value: psp }
           - { label: 'PlayStation Vita', value: vita }
           - { label: 'PlayStation', value: ps1 }
+          - { label: 'PlayStation 2', value: ps2 }
           - { label: 'Sega Mega Drive / Genesis', value: megadrive }
           - { label: 'Sega CD / Mega-CD', value: segacd }
           - { label: 'Sega Dreamcast', value: dreamcast }
@@ -65,7 +66,7 @@ collections:
         multiple: true
         required: false
         hint: 'Где ещё выходила игра с этим переводом'
-        options: [gb, gba, nds, 3ds, nes, snes, n64, psp, vita, ps1, megadrive, segacd, dreamcast, pce, pc98, win95]
+        options: [gb, gba, nds, 3ds, nes, snes, n64, psp, vita, ps1, ps2, megadrive, segacd, dreamcast, pce, pc98, win95]
       - name: origin
         label: Что за игра
         widget: select
@@ -191,6 +192,66 @@ collections:
       - { name: body, label: Описание игры, widget: markdown }
 
   # ───────────── Блог ─────────────
+  - name: issues
+    label: Журнал
+    label_singular: выпуск
+    folder: src/content/issues
+    path: '{{number}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    identifier_field: title
+    fields:
+      - { name: number, label: Номер выпуска, widget: number, value_type: int }
+      - { name: title, label: Тема номера (крупно на обложке), widget: string }
+      - { name: date, label: Дата, widget: datetime }
+      - { name: cover, label: Картинка на обложку, widget: image, required: false, hint: 'Нет — возьмём обложку первой игры из ::game' }
+      - name: color
+        label: Цвет обложки
+        widget: select
+        default: magenta
+        options: [teal, yellow, magenta, orange, sky, green]
+      - { name: headlines, label: Анонсы на обложке, widget: list, required: false }
+      - { name: draft, label: 'Черновик (виден только по прямой ссылке)', widget: boolean, default: true, required: false }
+      - name: body
+        label: Страницы
+        widget: markdown
+        hint: |
+          Новая страница — строка из трёх дефисов: ---
+          Особые строки, каждая отдельным абзацем:
+          ::band Рубрика — шахматная лента-заголовок
+          ::game id-игры — «досье» игры (id — из адреса страницы игры)
+          ::games id id id — полоска обложек
+          ::stamp Текст — штамп
+
+  - name: series
+    label: Подборки
+    label_singular: подборку
+    folder: src/content/collections
+    create: true
+    slug: '{{slug}}'
+    identifier_field: title
+    fields:
+      - { name: title, label: Название, widget: string }
+      - { name: tagline, label: Строка под названием, widget: string, required: false }
+      - name: color
+        label: Цвет
+        widget: select
+        default: yellow
+        options: [teal, yellow, magenta, orange, sky, green]
+      - { name: order, label: 'Порядок (меньше — раньше)', widget: number, default: 100, value_type: int }
+      - name: games
+        label: Игры
+        widget: relation
+        collection: games
+        value_field: '{{slug}}'
+        search_fields: [title]
+        display_fields: [title]
+        multiple: true
+        hint: 'По порядку — так они и покажутся на странице подборки'
+      - { name: draft, label: Черновик, widget: boolean, default: false, required: false }
+      - { name: body, label: Пара слов о серии, widget: markdown }
+
   - name: blog
     label: Блог
     label_singular: запись
