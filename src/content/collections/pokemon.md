@@ -1,6 +1,6 @@
 ---
-title: "Pokémon"
-tagline: "Поймай их всех — уже по-русски"
+title: Pokémon
+tagline: Поймай их всех — уже по-русски
 color: yellow
 icon: pokemon
 pattern: stars
@@ -17,5 +17,6 @@ games:
   - pokemon-black-2-white-2
   - pokemon-omega-ruby-alpha-sapphire
   - pokemon-ultra-sun-ultra-moon
+  - detective-pikachu
 ---
 Основные части покемонов с фанатскими переводами: от красной и синей версий до Ultra Sun и Ultra Moon.
