@@ -5,6 +5,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Avatar from '../../components/Avatar.astro';
 import Cover from '../../components/Cover.astro';
+import { frameRatio } from '../../lib/cover';
 import TypeTag from '../../components/TypeTag.astro';
 import VerdictTag from '../../components/VerdictTag.astro';
 import Icon from '../../components/Icon.astro';
@@ -59,11 +60,11 @@ const n = checked.length;
     {n > 0 && (
       <section class="modp__works" aria-labelledby="checked-h">
         <div class="sec-head"><h2 id="checked-h">Проверенные переводы</h2></div>
-        <ul class="works">
+        <ul class="works grid-cards">
           {checked.map(({ game, t }) => (
             <li>
               <a class="work" href={u(`/games/${game.id}/#translations`)}>
-                <span class="work__cover"><Cover cover={game.data.cover} title={game.data.title} platform={game.data.platform} widths={[120, 200]} sizes="84px" /></span>
+                <span class="work__cover" style={`aspect-ratio:${(game.data.cover ? frameRatio(game.data.cover.width, game.data.cover.height) : 1).toFixed(3)}`}><Cover cover={game.data.cover} title={game.data.title} platform={game.data.platform} widths={[120, 200]} sizes="84px" natural /></span>
                 <span class="work__body">
                   <span class="work__title">{game.data.title}</span>
                   <span class="work__meta mono">{gamePlatforms(game).map((s) => PLATFORM_BY_SLUG[s].short).join(' · ')}{game.data.year && ` · ${game.data.year}`}</span>
@@ -149,12 +150,17 @@ const n = checked.length;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-    gap: 16px;
+    column-gap: 16px; /* между рядами отступ даёт «кирпичная» раскладка */
+    row-gap: 16px;
+    align-items: start;
+  }
+  .works:global(.is-masonry) {
+    row-gap: 0;
   }
   .work {
     display: flex;
+    align-items: flex-start;
     gap: 14px;
-    height: 100%;
     padding: 10px;
     background: var(--surface);
     border: var(--bw) solid var(--line);
@@ -172,8 +178,7 @@ const n = checked.length;
   .work__cover {
     flex: none;
     width: 84px;
-    aspect-ratio: 1;
-    border: var(--bw-thin) solid var(--line);
+    border: var(--bw-thin) solid var(--line); /* пропорции — от самой обложки */
     border-radius: var(--r-tag);
     overflow: hidden;
   }
