@@ -95,7 +95,7 @@ def make_post(src: dict, *, pid: str, url: str, date: str | None, text: str,
         "author": author or src.get("author", ""),
         "title": title.strip(),
         "text": text.strip(),
-        "links": sorted(set(links or [])),
+        "links": clean_links(links or []),
         "forwarded_from": forwarded_from,
         "has_media": has_media,
         "text_hidden": text_hidden,
@@ -105,6 +105,23 @@ def make_post(src: dict, *, pid: str, url: str, date: str | None, text: str,
     if extra:
         post.update(extra)
     return post
+
+
+def clean_links(links: list[str]) -> list[str]:
+    """Только полные http(s)-ссылки; редиректы ВК (away.php) разворачиваются в настоящий адрес."""
+    out = []
+    for l in links:
+        l = html.unescape(html.unescape(l.strip())).rstrip(".,);»")
+        if not l.startswith(("http://", "https://")):
+            continue  # ссылки на хэштеги и прочие относительные
+        u = urllib.parse.urlparse(l)
+        if u.netloc.endswith(("vk.com", "vk.ru")) and u.path == "/away.php":
+            to = urllib.parse.parse_qs(u.query).get("to")
+            if to:
+                l = to[0]
+        if l not in out:
+            out.append(l)
+    return out
 
 
 # ---------------------------------------------------------------- метки платформ
@@ -135,7 +152,7 @@ KIND_PATTERNS = {
 
 
 def tag_platforms(text: str) -> list[str]:
-    t = text.lower()
+    t = re.sub(r"[_#]", " ", text.lower())  # «#перевод_3ds» → «перевод 3ds»
     tags = [k for k, p in PLATFORM_PATTERNS.items() if re.search(p, t)]
     tags += [f"kind:{k}" for k, p in KIND_PATTERNS.items() if re.search(p, t)]
     return tags

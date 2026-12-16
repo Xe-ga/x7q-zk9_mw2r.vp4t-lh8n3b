@@ -42,6 +42,20 @@ class Tags(unittest.TestCase):
         self.assertIn("nds", collect.tag_platforms("Перевод для Nintendo DS"))
 
 
+class Links(unittest.TestCase):
+    def test_clean(self):
+        got = collect.clean_links([
+            "?q=%23перевод_3ds",
+            "https://vk.ru/away.php?to=https%3A%2F%2Fdisk.yandex.ru%2Fd%2FFqfX&amp;utf=1",
+            "https://github.com/a/b",
+            "https://github.com/a/b",
+        ])
+        self.assertEqual(got, ["https://disk.yandex.ru/d/FqfX", "https://github.com/a/b"])
+
+    def test_hashtag_tag(self):
+        self.assertIn("3ds", collect.tag_platforms("Обновление #перевод_3ds"))
+
+
 class Feed(unittest.TestCase):
     def test_atom(self):
         raw = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>tag:github.com,2008:Repository/1/v1.0.2</id>
