@@ -59,6 +59,10 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # В проверке PR только показываем результат, в ветку данных не пишем.
+      - name: Собранные посты в журнале (для PR)
+        if: github.event_name == 'pull_request'
+        run: cat news-data/posts/*.jsonl || true
+
       - name: Пример данных (для PR)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
