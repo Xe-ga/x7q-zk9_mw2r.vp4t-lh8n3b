@@ -1,6 +1,8 @@
 ---
 title: "THE URBZ: SIMS IN THE CITY"
 platform: nds
+platforms:
+  - gba
 publisher: electronic-arts
 developer: Griptonite Games
 year: 2004
@@ -13,7 +15,7 @@ translations:
     translators:
       - ezkirysha
     sourceUrl: https://t.me/ezkirysharoms/22
-date: 2026-12-18T10:19:27.707Z
+date: 2026-12-18T10:19:40.656Z
 ---
 По мнению многих поклонников сообщества, The Urbz: Sims in the City — лучшая часть франшизы The Sims на Nintendo DS.
 
