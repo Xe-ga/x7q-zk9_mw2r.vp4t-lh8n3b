@@ -1,6 +1,8 @@
 ---
 title: "The Urbz: Sims in the City"
 platform: gba
+platforms:
+  - nds
 publisher: electronic-arts
 developer: Griptonite Games
 year: 2004
@@ -22,7 +24,7 @@ translations:
       ✅ Переведён эксклюзивный контент версии GBA.
       ✅ Реализован 24-часовой формат времени и русифицированы таймеры мини-игр.
       ✅ Встроен Trash Fix (исправление бага с исчезновением мусора).
-date: 2026-12-18T11:22:37.319Z
+date: 2026-12-18T11:22:50.454Z
 ---
 The Urbz: Sims in the City — продолжение The Sims: Bustin' Out, сочетающее симулятор жизни, сюжетные приключения и исследование большого города.
 
