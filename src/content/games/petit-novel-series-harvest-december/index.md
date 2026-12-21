@@ -6,13 +6,16 @@ developer: Talestune
 year: 2013
 genres:
   - Визуальная новелла
-  - Симулятор свиданий
 cover: ./cover.jpg
 translations:
   - type: ai-edited
+    verdict: untested
     translators:
       - inspektor-gadzhet
     sourceUrl: https://t.me/igm0d/64
+    download: https://t.me/T_T_PuchDruch/4/1331
+    archiveUrl: https://vndb.org/r44156
+    archiveLabel: VNDB
 date: 2026-12-18T11:26:14.251Z
 ---
 Зимняя визуальная новелла.
