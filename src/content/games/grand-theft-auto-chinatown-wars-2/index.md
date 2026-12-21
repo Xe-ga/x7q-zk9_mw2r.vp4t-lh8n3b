@@ -15,6 +15,7 @@ cover: ./cover.jpg
 translations:
   - type: manual
     verdict: great
+    statusNote: "Временные неполадки на сайт не добавляется новый переводчик: nokiaX2man"
     sourceUrl: https://vk.ru/nokiax2man
     authorArchiveUrl: https://drive.google.com/file/d/1e4cEk2yGaQxEjPGW8RT707UskvI0_ZWf/view?usp=sharing
     moderator: puchevachi
