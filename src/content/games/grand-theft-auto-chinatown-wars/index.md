@@ -15,6 +15,7 @@ cover: ./cover.jpg
 translations:
   - type: manual
     verdict: great
+    statusNote: "Временные неполадки на сайт не добавляется новый переводчик: nokiaX2man"
     port: true
     porters:
       - metlob
