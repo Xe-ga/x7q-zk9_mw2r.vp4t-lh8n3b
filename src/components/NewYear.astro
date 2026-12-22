@@ -13,22 +13,35 @@ const bulbs = (odd: number) =>
   }).join('');
 const wire = (c: string) => BULBS.map((_, i) => `<path d="M${i * STEP} 1q${STEP / 2} 22 ${STEP} 0" fill="none" stroke="${c}" stroke-width="2.5"/>`).join('');
 const svg = (body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="32" viewBox="0 0 ${W} 32">${body}</svg>`)}")`;
-// снежинки — квадратики, как в старых играх
-const flakes = (seed: number, n: number, size: number, color: string) => {
+// Снежинки из пикселей: крупная, средняя и мелкая. Три слоя падают с разной скоростью.
+const FLAKES = {
+  big: ['....#....', '.#..#..#.', '..#.#.#..', '...###...', '#########', '...###...', '..#.#.#..', '.#..#..#.', '....#....'],
+  mid: ['...#...', '.#.#.#.', '..#.#..', '##.#.##', '..#.#..', '.#.#.#.', '...#...'],
+  small: ['.#.', '###', '.#.'],
+};
+const snow = (seed: number, art: string[], px: number, tile: number, n: number, color: string) => {
   let s = seed;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const body = Array.from({ length: n }, () => `<rect x="${Math.round(rnd() * 390)}" y="${Math.round(rnd() * 390)}" width="${size}" height="${size}" fill="${color}"/>`).join('');
-  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">${body}</svg>`)}")`;
+  const size = art.length * px;
+  const shape = art.flatMap((r, y) => [...r].map((c, x) => (c === '#' ? `M${x * px} ${y * px}h${px}v${px}h-${px}z` : ''))).join('');
+  // по одной снежинке на ряд, чтобы не слипались
+  const body = Array.from({ length: n }, (_, i) => {
+    const row = tile / n;
+    return `<path transform="translate(${Math.round(rnd() * (tile - size))} ${Math.round(i * row + rnd() * Math.max(0, row - size))})" d="${shape}"/>`;
+  }).join('');
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${tile}" height="${tile}" fill="${color}" shape-rendering="crispEdges">${body}</svg>`)}")`;
 };
+const layers = (c: [string, string, string]) => [snow(11, FLAKES.small, 3, 310, 5, c[0]), snow(77, FLAKES.mid, 3, 430, 4, c[1]), snow(2026, FLAKES.big, 3, 590, 4, c[2])];
+const day = layers(['#b3d9ea', '#9ccfe6', '#7fbfdc']);
+const night = layers(['#4c555a', '#657077', '#87949b']);
 const vars = [
   `--ny-wire:${svg(wire('#15130f'))}`, `--ny-wire-d:${svg(wire('#7d7566'))}`, `--ny-a:${svg(bulbs(0))}`, `--ny-b:${svg(bulbs(1))}`, `--ny-w:${W}px`,
-  `--ny-far:${flakes(11, 12, 4, '#9ccfe6')}`, `--ny-near:${flakes(77, 7, 7, '#9ccfe6')}`,
-  `--ny-far-d:${flakes(11, 12, 4, '#5d666b')}`, `--ny-near-d:${flakes(77, 7, 7, '#87949b')}`,
+  ...day.map((x, i) => `--ny-s${i + 1}:${x}`), ...night.map((x, i) => `--ny-n${i + 1}:${x}`),
 ].join(';');
 ---
 <div class="ny" style={vars} aria-hidden="true">
   <div class="ny__garland"><i></i><i></i></div>
-  <div class="ny__snow"><i></i><i></i></div>
+  <div class="ny__snow"><b><i></i></b><b><i></i></b><b><i></i></b></div>
 </div>
 
 <style is:global>
@@ -66,26 +79,37 @@ const vars = [
     overflow: hidden;
     pointer-events: none;
   }
+  /* b покачивает слой, i роняет его ровно на одну плитку — поэтому шва не видно */
+  .ny__snow b {
+    position: absolute;
+    inset: 0 -30px;
+    animation: ny-sway 7s ease-in-out infinite alternate;
+  }
   .ny__snow i {
     position: absolute;
-    inset: -400px 0 0;
-    background: var(--ny-far) 0 0 / 400px 400px;
-    animation: ny-fall 34s linear infinite;
+    inset: calc(var(--t) * -1) 0 0;
+    background: var(--f) 0 0 / var(--t) var(--t);
+    animation: ny-fall var(--d) linear infinite;
   }
-  .ny__snow i + i {
-    background-image: var(--ny-near);
-    animation-duration: 20s;
-  }
+  .ny__snow b:nth-child(1) { --f: var(--ny-s1); --t: 310px; --d: 11s; }
+  .ny__snow b:nth-child(2) { --f: var(--ny-s2); --t: 430px; --d: 10s; animation-duration: 5.5s; }
+  .ny__snow b:nth-child(3) { --f: var(--ny-s3); --t: 590px; --d: 9.5s; animation-duration: 4.5s; }
   @keyframes ny-fall {
-    to { transform: translateY(400px); }
+    to { transform: translateY(var(--t)); }
+  }
+  @keyframes ny-sway {
+    from { transform: translateX(-12px); }
+    to { transform: translateX(12px); }
   }
   :root[data-theme='dark'] .ny__garland { background-image: var(--ny-wire-d); }
-  :root[data-theme='dark'] .ny__snow i { background-image: var(--ny-far-d); }
-  :root[data-theme='dark'] .ny__snow i + i { background-image: var(--ny-near-d); }
+  :root[data-theme='dark'] .ny__snow b:nth-child(1) { --f: var(--ny-n1); }
+  :root[data-theme='dark'] .ny__snow b:nth-child(2) { --f: var(--ny-n2); }
+  :root[data-theme='dark'] .ny__snow b:nth-child(3) { --f: var(--ny-n3); }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) .ny__garland { background-image: var(--ny-wire-d); }
-    :root:not([data-theme='light']) .ny__snow i { background-image: var(--ny-far-d); }
-    :root:not([data-theme='light']) .ny__snow i + i { background-image: var(--ny-near-d); }
+    :root:not([data-theme='light']) .ny__snow b:nth-child(1) { --f: var(--ny-n1); }
+    :root:not([data-theme='light']) .ny__snow b:nth-child(2) { --f: var(--ny-n2); }
+    :root:not([data-theme='light']) .ny__snow b:nth-child(3) { --f: var(--ny-n3); }
   }
 
   /* колпак на логотипе в шапке */
@@ -115,6 +139,7 @@ const vars = [
   }
   @media (prefers-reduced-motion: reduce) {
     .ny__garland i,
+    .ny__snow b,
     .ny__snow i {
       animation: none;
     }
