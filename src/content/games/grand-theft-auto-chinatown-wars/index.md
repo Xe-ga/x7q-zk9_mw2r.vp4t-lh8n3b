@@ -15,6 +15,8 @@ cover: ./cover.jpg
 translations:
   - type: manual
     verdict: great
+    translators:
+      - nokiax2man
     port: true
     porters:
       - metlob
@@ -22,9 +24,8 @@ translations:
     sourceUrl: http://coreline.su/metlob-ft-friends/#projects/
     download: https://t.me/T_T_PuchDruch/2/1123
     authorArchiveUrl: https://mega.nz/file/B0IwlBYB#24vsiPxWkDQKMI56lLYxwSOmtFQ2KkTHfcpml-MWCLU
-    moderator: puchevachi
-    translators:
-      - nokiax2man
+    moderator: pamfit
+    moderatorNote: Отличный качественный перевод
   - type: ai-edited
     verdict: untested
     translators:
