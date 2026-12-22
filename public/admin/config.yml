@@ -108,6 +108,7 @@ collections:
               - { label: '🟩 Ручной', value: manual }
               - { label: '🟨 Нейросеть + правки', value: ai-edited }
               - { label: '🟧 Нейросетевой', value: ai }
+              - { label: '🟦 Порт игры (без перевода)', value: game-port }
           - name: status
             label: Состояние перевода
             widget: select
@@ -188,6 +189,9 @@ collections:
           - { name: translatorNote, label: Комментарий переводчика, widget: text, required: false, hint: 'Пусто — блок не появится. У порта подписывается именем первого портировщика' }
           - { name: date, label: Дата добавления перевода, widget: datetime, required: false }
       - { name: date, label: Дата публикации / обновления, widget: datetime, hint: 'По ней игра попадает в «Свежие переводы» — обновите при добавлении нового перевода' }
+      - { name: ours, label: Наш проект — первой полосой на главной, widget: boolean, default: false, required: false }
+      - { name: oursTitle, label: Заголовок на первой полосе, widget: string, required: false }
+      - { name: oursText, label: Пара фраз под заголовком, widget: text, required: false }
       - { name: draft, label: Черновик (не показывать на сайте), widget: boolean, default: false, required: false }
       - { name: body, label: Описание игры, widget: markdown }
 

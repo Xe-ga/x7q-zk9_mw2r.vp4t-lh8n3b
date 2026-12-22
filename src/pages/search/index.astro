@@ -21,7 +21,7 @@ const pubIds = used(games.flatMap((g) => [...(g.data.publisher ? [g.data.publish
 const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.data.publisher.id]?.name : undefined);
 
 const groups = [
-  { key: 'type', title: 'Перевод', opts: TRANSLATION_TYPE_KEYS.map((k) => ({ v: k, label: TRANSLATION_TYPES[k].label, cls: `tag--${k}` })) },
+  { key: 'type', title: 'Перевод', opts: TRANSLATION_TYPE_KEYS.filter((k) => k !== 'game-port').map((k) => ({ v: k, label: TRANSLATION_TYPES[k].label, cls: `tag--${k}` })) },
   { key: 'verdict', title: 'Рекомендация', opts: VERDICT_KEYS.map((k) => ({ v: k, label: VERDICTS[k].label, meter: VERDICTS[k].level })) },
   { key: 'status', title: 'Состояние', opts: [...STATUS_KEYS.map((k) => ({ v: k, label: STATUSES[k].label, ui: STATUSES[k].icon })), { v: 'updating', label: 'Обновляется', ui: 'refresh' }, { v: 'port', label: 'Порт' }, { v: 'homebrew', label: 'Хоумбрю' }, { v: 'gameport', label: 'Порт игры' }] },
   { key: 'platform', title: 'Платформа', opts: platforms.map((p) => ({ v: p.slug, label: p.short, icon: p.slug, title: p.name })) },
@@ -132,7 +132,7 @@ const groups = [
   let names = { translators: {} as Record<string, string>, publishers: {} as Record<string, string> };
 
   const value = (it: Item, g: G): string[] =>
-    g === 'type' ? it.ty : g === 'status' ? [...it.st, ...(it.o ? [it.o === 'port' ? 'gameport' : it.o] : [])] : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? it.ps ?? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pus ?? (it.pu ? [it.pu] : []);
+    g === 'type' ? it.ty : g === 'status' ? [...it.st, ...(it.o === 'homebrew' ? ['homebrew'] : []), ...(it.o === 'port' || it.ty.includes('game-port') ? ['gameport'] : [])] : g === 'verdict' ? (it.v.filter(Boolean) as string[]) : g === 'platform' ? it.ps ?? [it.p] : g === 'genre' ? it.g : g === 'translator' ? it.tr : it.pus ?? (it.pu ? [it.pu] : []);
 
   function selected(): Record<G, Set<string>> {
     const s = {} as Record<G, Set<string>>;
@@ -159,7 +159,7 @@ const groups = [
     return `<article class="gcard"><a class="gcard__link" href="${base}/games/${it.id}/">
       <div class="gcard__cover" style="aspect-ratio:${it.ar || 1}">${cover}<span class="tag tag--plat gcard__plat">${icon('platforms', it.p)}${esc((it.ps ?? [it.p]).map((x) => PLAT[x] ?? x).join(' · '))}</span></div>
       <div class="gcard__body"><h3 class="gcard__title">${esc(it.t)}</h3>${meta ? `<p class="gcard__meta">${esc(String(meta))}</p>` : ''}
-      <div class="gcard__foot">${it.o ? `<span class="tag tag--origin">${it.o === 'homebrew' ? 'Хоумбрю' : 'Порт игры'}</span>` : ''}${it.pt ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${ty}">${TYPES[ty]}</span>${meter}${stat}${upd}${more}</div></div></a></article>`;
+      <div class="gcard__foot">${it.o && !(it.o === 'port' && ty === 'game-port') ? `<span class="tag tag--origin">${it.o === 'homebrew' ? 'Хоумбрю' : 'Порт игры'}</span>` : ''}${it.pt ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${ty}">${TYPES[ty]}</span>${meter}${stat}${upd}${more}</div></div></a></article>`;
   }
 
   function score(d: Doc, variants: { n: string; tri: Set<string> }[]) {

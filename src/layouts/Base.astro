@@ -5,6 +5,7 @@ import { SITE } from '../config';
 import { u } from '../lib/util';
 import Icon from '../components/Icon.astro';
 import Decor from '../components/Decor.astro';
+import NewYear from '../components/NewYear.astro';
 
 interface Props {
   title?: string;
@@ -57,6 +58,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const t = localStorage.getItem('theme');
         if (t) document.documentElement.dataset.theme = t;
       } catch (e) {}
+      // новогоднее оформление: с 15 декабря по 14 января, каждый год само
+      const now = new Date(), nyM = now.getMonth(), nyD = now.getDate();
+      if ((nyM === 11 && nyD >= 15) || (nyM === 0 && nyD <= 14)) document.documentElement.classList.add('is-ny');
     </script>
   </head>
   <body>
@@ -64,6 +68,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <header class="site-head" id="site-head">
       <div class="wrap site-head__row">
         <a class="logo" href={u('/')} aria-label={`${SITE.name} — на главную`}>
+          <svg class="logo__hat" viewBox="0 0 34 27" aria-hidden="true"><path d="M6 19C8 9 15 3 25 5l4 7-5-1 4 8z" fill="#e1352b" /><path d="M3 18h27v7H3z" fill="#fffdf7" /><path d="M26 9h6v6h-6z" fill="#fffdf7" /></svg>
           <span class="logo__ru">РУС</span>ПАТЧ
         </a>
         <nav class="nav" aria-label="Разделы">
@@ -84,6 +89,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </div>
     </header>
 
+    <NewYear />
     <Decor />
 
     <main id="main">

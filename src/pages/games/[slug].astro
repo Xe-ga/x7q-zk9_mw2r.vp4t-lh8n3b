@@ -55,8 +55,12 @@ const commentTargets = many
     }))
   : [];
 const one = trs[0];
+// просто порт игры, без перевода: у него своя подача
+const isGP = (t: { type: string }) => t.type === 'game-port';
+const onlyPorts = trs.every(isGP);
+const plainFull = (t: (typeof trs)[number]) => isGP(t) && t.status === 'full' && !t.updating && !t.statusNote && !t.gaps.length && !t.gapsCustom.length;
 ---
-<Base edit={`games/entries/${game.id}`} title={d.title} description={`${d.title} (${platform.short}) — русский перевод. ${excerpt(game.body, 140)}`} image={og}>
+<Base edit={`games/entries/${game.id}`} title={d.title} description={`${d.title} (${platform.short}) — ${onlyPorts ? 'порт игры' : 'русский перевод'}. ${excerpt(game.body, 140)}`} image={og}>
   <div class="wrap game">
     <nav class="crumbs label" aria-label="Навигация">
       <a href={u('/search/')}>Каталог</a><span aria-hidden="true">/</span>
@@ -78,7 +82,7 @@ const one = trs[0];
 
       <div class="game__main">
         <div class="game__tags">
-          {d.origin && <span class="tag tag--origin tag--big" title={ORIGINS[d.origin].hint}>{ORIGINS[d.origin].label}</span>}
+          {d.origin && !(d.origin === 'port' && !many && isGP(one)) && <span class="tag tag--origin tag--big" title={ORIGINS[d.origin].hint}>{ORIGINS[d.origin].label}</span>}
           {many ? (
             <a class="game__count label" href="#translations">{trs.length} {plural(trs.length, ['перевод', 'перевода', 'переводов'])} — сравнить ↓</a>
           ) : (
@@ -86,7 +90,7 @@ const one = trs[0];
               {one.port && <span class="tag tag--port tag--big" title="Перенос готового перевода на другую версию игры">Порт</span>}
               <TypeTag type={one.type} big link />
               <VerdictTag verdict={one.verdict} label={one.verdictLabel} note={one.verdictNote} by={one.mod?.name} big link />
-              <StatusTag status={one.status} updating={one.updating} note={one.statusNote} big link />
+              {!plainFull(one) && <StatusTag status={one.status} updating={one.updating} note={one.statusNote} big link />}
             </>
           )}
         </div>
@@ -114,7 +118,7 @@ const one = trs[0];
     <!-- Главное на странице — переводы. Скачивание живёт внутри каждого перевода. -->
     <section class="trs" id="translations" aria-labelledby="trs-h">
       <div class="sec-head">
-        <h2 id="trs-h">{many ? <>Переводы <span class="trs__n mono">{trs.length}</span></> : 'Перевод'}</h2>
+        <h2 id="trs-h">{many ? <>Переводы <span class="trs__n mono">{trs.length}</span></> : onlyPorts ? 'Порт' : 'Перевод'}</h2>
       </div>
       {trs.map((t) => (
         <article class="tcard" id={`t-${t.idx}`}>
@@ -131,16 +135,18 @@ const one = trs[0];
                 </span>
                 {t.date && <span class="label muted tcard__date">добавлен {fmtDate(t.date)}</span>}
               </header>
-              <div class="tcard__state">
-                <StatusTag status={t.status} updating={t.updating} gaps={t.gaps} custom={t.gapsCustom} note={t.statusNote} showNote big link />
-              </div>
+              {!plainFull(t) && (
+                <div class="tcard__state">
+                  <StatusTag status={t.status} updating={t.updating} gaps={t.gaps} custom={t.gapsCustom} note={t.statusNote} showNote big link />
+                </div>
+              )}
               {t.port && t.originalUrl && (
                 <p class="tcard__port">
                   <a href={t.originalUrl} rel="noopener" target="_blank">Оригинальный перевод <Icon name="external-link" /></a>
                 </p>
               )}
               <p class="tcard__who">
-                <span class="label muted">{t.port ? 'Перевод оригинала' : t.people.length > 1 ? 'Переводчики' : 'Переводчик'}</span>
+                <span class="label muted">{isGP(t) ? (t.people.length > 1 ? 'Авторы порта' : 'Автор порта') : t.port ? 'Перевод оригинала' : t.people.length > 1 ? 'Переводчики' : 'Переводчик'}</span>
                 {t.people.length === 0 && <span class="muted">не указан</span>}
                 {t.people.map((p) => (
                   <span class="tcard__person">
@@ -169,7 +175,7 @@ const one = trs[0];
                   )}
                   {t.translatorNote && (
                     <section class="note note--tr">
-                      <span class="note__tab label">{t.port && t.porters[0] ? `От портировщика: ${t.porters[0].name}` : `От переводчика${t.people[0] ? `: ${t.people[0].name}` : ''}`}</span>
+                      <span class="note__tab label">{t.port && t.porters[0] ? `От портировщика: ${t.porters[0].name}` : `${isGP(t) ? 'От автора порта' : 'От переводчика'}${t.people[0] ? `: ${t.people[0].name}` : ''}`}</span>
                       <p class="note__text" set:html={noteHtml(t.translatorNote)} />
                     </section>
                   )}
@@ -180,7 +186,7 @@ const one = trs[0];
               <div class="dl">
                 {t.sourceUrl && (
                   <a class="btn btn--primary dl__main" href={t.sourceUrl} rel="noopener" target="_blank">
-                    <Icon name="download" />Скачать у переводчика
+                    <Icon name="download" />{isGP(t) ? 'Скачать у автора' : 'Скачать у переводчика'}
                   </a>
                 )}
                 {t.sourceUrl && t.src && <p class="dl__src mono">{t.src}</p>}
@@ -200,7 +206,7 @@ const one = trs[0];
                   </a>
                 )}
               </div>
-              <Rating gameId={game.id} tkey={t.key} allKeys={keys} />
+              <Rating gameId={game.id} tkey={t.key} allKeys={keys} {...(isGP(t) ? { title: 'Оценка порта', ask: 'Оценивайте качество <b>порта</b>, а не саму игру.' } : {})} />
             </div>
           </div>
         </article>

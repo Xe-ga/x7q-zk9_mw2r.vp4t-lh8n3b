@@ -27,7 +27,7 @@ const ar = d.cover ? frameRatio(d.cover.width, d.cover.height) : 1;
       <h3 class="gcard__title">{d.title}</h3>
       {meta && <p class="gcard__meta">{meta}</p>}
       <div class="gcard__foot">
-        {d.origin && <span class="tag tag--origin" title={ORIGINS[d.origin].hint}>{ORIGINS[d.origin].label}</span>}
+        {d.origin && !(d.origin === 'port' && best.type === 'game-port') && <span class="tag tag--origin" title={ORIGINS[d.origin].hint}>{ORIGINS[d.origin].label}</span>}
         {best.port && <span class="tag tag--port">Порт</span>}
         <TypeTag type={best.type} />
         <VerdictTag verdict={best.verdict} label={best.verdictLabel} note={best.verdictNote} mini />

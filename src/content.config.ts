@@ -57,6 +57,9 @@ const games = defineCollection({
       cover: image().optional().nullable(),
       translations: z.array(translation).min(1),
       date: z.coerce.date(),
+      ours: z.boolean().default(false), // наш проект: первая полоса на главной
+      oursTitle: optText, // заголовок на первой полосе; пусто — название игры
+      oursText: optText, // пара фраз под ним; пусто — начало описания
       draft: z.boolean().default(false),
     }),
 });

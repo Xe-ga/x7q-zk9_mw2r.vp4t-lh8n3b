@@ -6,6 +6,6 @@ const { type, big = false, link = false } = Astro.props;
 const t = TRANSLATION_TYPES[type];
 const Tag = link ? 'a' : 'span';
 ---
-<Tag class:list={['tag', `tag--${type}`, { 'tag--big': big }]} title={t.hint} href={link ? u(`/search/?type=${type}`) : undefined}>
+<Tag class:list={['tag', `tag--${type}`, { 'tag--big': big }]} title={t.hint} href={link ? u(type === 'game-port' ? '/search/?status=gameport' : `/search/?type=${type}`) : undefined}>
   {t.label}
 </Tag>

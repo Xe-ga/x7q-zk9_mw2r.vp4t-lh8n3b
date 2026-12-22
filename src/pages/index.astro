@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import GameCard from '../components/GameCard.astro';
 import Cover from '../components/Cover.astro';
+import Lead from '../components/Lead.astro';
 import SeriesCard from '../components/SeriesCard.astro';
 import { getCollection } from 'astro:content';
 import { buildIssue } from '../lib/magazine';
@@ -20,6 +21,9 @@ const series = await getSeries();
 const issue = (await getCollection('issues', (i) => !i.data.draft)).sort((a, b) => b.data.number - a.data.number)[0];
 const issueCover = issue ? (await buildIssue(issue)).coverSrc : null;
 const { publishers, translators } = await getLookups();
+
+// «Наши проекты» — первая полоса: свежие сверху
+const ours = games.filter((g) => g.data.ours);
 
 const counts: Record<string, number> = {};
 for (const g of games) for (const p of gamePlatforms(g)) counts[p] = (counts[p] ?? 0) + 1;
@@ -45,9 +49,10 @@ const actNames = JSON.stringify({
 const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.data.publisher.id]?.name : undefined);
 ---
 <Base>
+  {ours.length > 0 && <Lead games={ours} />}
   <section class="hero wrap">
     <div class="hero__main">
-      {updated && <p class="label muted hero__kicker">Обновлено {fmtDate(updated)}</p>}
+      {updated && <p class="label muted hero__kicker">Обновлено {fmtDate(updated)}<span class="ny-hi"> С наступающим!</span></p>}
       <h1>Русские переводы<br /><span class="hero__hl">ретро-игр</span></h1>
       <p class="hero__lead">Архив русских переводов ретро-игр.</p>
       <form class="hero__search" action={u('/search/')} method="get" role="search">
@@ -57,7 +62,7 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
       </form>
       <div class="hero__types">
         <span class="label muted">Перевод:</span>
-        {TRANSLATION_TYPE_KEYS.map((t) => <TypeTag type={t} link />)}
+        {TRANSLATION_TYPE_KEYS.filter((t) => t !== 'game-port').map((t) => <TypeTag type={t} link />)}
       </div>
       <a class="send" href={u('/submit/')}>
         <span class="send__ico"><Icon name="upload" /></span>
@@ -213,10 +218,13 @@ const pubName = (g: (typeof games)[number]) => (g.data.publisher ? publishers[g.
     dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.go)); start(); }));
     srot.addEventListener('mouseenter', () => clearInterval(timer));
     srot.addEventListener('mouseleave', start);
-    // каждый раз — с новой подборки
-    show(Math.floor(Math.random() * slides.length));
+    // каждый раз — с новой подборки, а в праздники первой идёт новогодняя
+    show(document.documentElement.classList.contains('is-ny') ? 0 : Math.floor(Math.random() * slides.length));
     start();
   }
+
+  // после боя курантов поздравляем иначе
+  if (new Date().getMonth() === 0) document.querySelectorAll('.ny-hi').forEach((x) => (x.textContent = ' С Новым годом!'));
 
   // «Свежий перевод»: ширина обложки = высота карточки × пропорция картинки,
   // чтобы обложка любой формы вставала целиком, без размытых полос

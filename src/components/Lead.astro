@@ -1,0 +1,170 @@
+---
+// Первая полоса: «Наши проекты» — самый свежий крупно, как главная новость газеты, прошлые рядом.
+// Проект попадает сюда галочкой «Наш проект» в редакторе игры.
+import type { Game } from '../lib/util';
+import { u, fmtDate, excerpt, rankedTranslations, gamePlatforms, getLookups } from '../lib/util';
+import { PLATFORM_BY_SLUG } from '../data/platforms';
+import { TRANSLATION_TYPES } from '../data/taxonomy';
+import Cover from './Cover.astro';
+interface Props { games: Game[] }
+const [main, ...rest] = Astro.props.games;
+const { translators } = await getLookups();
+const kind = (g: Game) => {
+  const t = rankedTranslations(g.data.translations)[0];
+  return t.type === 'game-port' || t.port ? 'Порт' : `Перевод: ${TRANSLATION_TYPES[t.type].label.toLowerCase()}`;
+};
+const plats = (g: Game) => gamePlatforms(g).map((s) => PLATFORM_BY_SLUG[s].short).join(', ');
+const authors = (g: Game) =>
+  [...new Set(g.data.translations.flatMap((t) => (t.port ? t.porters : t.translators).map((x) => translators[x.id]?.name ?? x.id)))].join(', ');
+const text = (g: Game) => g.data.oursText?.trim() || excerpt(g.body, 220);
+const old = rest.slice(0, 3);
+---
+<section class="lead" aria-labelledby="lead-h">
+  <div class="wrap">
+    <div class="lead__mast">
+      <span class="lead__name">Наши проекты</span>
+      <time datetime={main.data.date.toISOString()}>{fmtDate(main.data.date)}</time>
+    </div>
+    <div class:list={['lead__row', { 'has-old': old.length > 0 }]}>
+      <article class="lead__main">
+        <div class="lead__cover">
+          <Cover cover={main.data.cover} title={main.data.title} platform={main.data.platform} widths={[280, 480]} sizes="240px" eager natural />
+        </div>
+        <div class="lead__text">
+          <h2 class="lead__title" id="lead-h"><a href={u(`/games/${main.id}/`)}>{main.data.oursTitle?.trim() || main.data.title}</a></h2>
+          <p class="lead__sum">{text(main)}</p>
+          <p class="lead__by">{kind(main)} на {plats(main)}. Автор: {authors(main) || 'не указан'}</p>
+        </div>
+      </article>
+      {old.length > 0 && (
+        <ul class="lead__old">
+          {old.map((g) => (
+            <li>
+              <a href={u(`/games/${g.id}/`)}>{g.data.oursTitle?.trim() || g.data.title}</a>
+              <span>{kind(g)} на {plats(g)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .lead {
+    padding: 18px 0 22px;
+    background: var(--paper-2);
+    border-bottom: var(--bw) solid var(--line);
+  }
+  /* шапка полосы: двойная линейка, как под названием газеты */
+  .lead__mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 20px;
+    padding-bottom: 8px;
+    border-bottom: 5px double var(--ink);
+  }
+  .lead__name {
+    font: 800 1.05rem/1.2 var(--f-display);
+  }
+  .lead__mast time {
+    font-size: 0.94rem;
+    color: var(--ink-2);
+  }
+  .lead__row {
+    display: grid;
+    gap: 20px 36px;
+    padding-top: 18px;
+  }
+  .lead__row.has-old {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+  .lead__main {
+    position: relative;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 28px;
+    align-items: center;
+  }
+  .lead__cover {
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-tag);
+    overflow: hidden;
+    box-shadow: var(--sh);
+  }
+  .lead__title {
+    font-size: clamp(1.5rem, 3.4vw, 2.7rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .lead__title a {
+    text-decoration: none;
+  }
+  /* вся новость нажимается */
+  .lead__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .lead__main:hover .lead__title a {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 5px;
+  }
+  .lead__sum {
+    max-width: 58ch;
+    margin: 0.75rem 0 0;
+    font-size: 1.12rem;
+    line-height: 1.45;
+  }
+  .lead__by {
+    margin: 0.6rem 0 0;
+    font-size: 0.94rem;
+    color: var(--ink-2);
+  }
+  .lead__old {
+    margin: 0;
+    padding: 0 0 0 24px;
+    list-style: none;
+    border-left: var(--bw-thin) solid var(--ink);
+  }
+  .lead__old li + li {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ink-2);
+  }
+  .lead__old a {
+    display: block;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .lead__old span {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 900px) {
+    .lead__row.has-old {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lead__old {
+      padding: 14px 0 0;
+      border-left: 0;
+      border-top: var(--bw-thin) solid var(--ink);
+    }
+  }
+  @media (max-width: 560px) {
+    .lead__main {
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .lead__title {
+      font-size: 1.2rem;
+    }
+    .lead__sum {
+      font-size: 1rem;
+    }
+  }
+</style>

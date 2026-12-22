@@ -91,7 +91,7 @@ const names = JSON.stringify({ tr: Object.fromEntries(translators.map((t) => [t.
   let filter: 'new' | 'all' = 'new';
 
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-  const KIND: Record<string, string> = { manual: 'Ручной', 'ai-edited': 'Нейросеть + правки', ai: 'Нейросетевой', port: 'Порт' };
+  const KIND: Record<string, string> = { manual: 'Ручной', 'ai-edited': 'Нейросеть + правки', ai: 'Нейросетевой', port: 'Порт перевода', 'game-port': 'Порт игры' };
   const STATE: Record<string, string> = { new: 'Новая', accepted: 'Принята', rejected: 'Отклонена' };
   const PLAT: Record<string, string> = JSON.parse(inbox.dataset.plats || '{}');
   const dtf = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });

@@ -15,11 +15,11 @@ cover: ./cover.jpg
 translations:
   - type: manual
     verdict: great
-    statusNote: "Временные неполадки на сайт не добавляется новый переводчик: nokiaX2man"
     sourceUrl: https://vk.ru/nokiax2man
     authorArchiveUrl: https://drive.google.com/file/d/1e4cEk2yGaQxEjPGW8RT707UskvI0_ZWf/view?usp=sharing
     moderator: puchevachi
-    translators: []
+    translators:
+      - nokiax2man
 date: 2026-12-21T09:40:12.201Z
 ---
 Те же жёсткие улицы Либерти-Сити, но шире обзор, глубже свет и больше поводов задержаться в криминальном подполье.

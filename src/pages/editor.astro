@@ -111,14 +111,14 @@ const DATA = {
               <span class="label">Издатели</span>
               <div class="people" data-people="publishers" data-src="publishers" id="f-pubs">
                 <ol class="people__list" data-people-list></ol>
-                <input class="field" data-suggest="publishers" data-people-input autocomplete="off" placeholder="Название — Enter, чтобы добавить" />
+                <input class="field" data-suggest="publishers" data-people-input enterkeyhint="done" autocomplete="off" placeholder="Название — Enter, чтобы добавить" />
               </div>
             </div>
             <div class="f">
               <span class="label">Разработчики</span>
               <div class="people" data-people="developers" data-src="developers" id="f-devs">
                 <ol class="people__list" data-people-list></ol>
-                <input class="field" data-suggest="developers" data-people-input autocomplete="off" placeholder="Название — Enter, чтобы добавить" />
+                <input class="field" data-suggest="developers" data-people-input enterkeyhint="done" autocomplete="off" placeholder="Название — Enter, чтобы добавить" />
               </div>
             </div>
           </div>
@@ -161,15 +161,27 @@ const DATA = {
         <!-- ───────── Переводы ───────── -->
         <section class="ed__sec">
           <div class="ed__sec-head">
-            <h2 class="ed__h">Переводы</h2>
+            <h2 class="ed__h">Переводы и порты</h2>
             <span class="hint">На сайте сами отсортируются от лучшей рекомендации к худшей</span>
           </div>
           <div id="trs"></div>
-          <button type="button" class="btn ed__add" id="tr-add"><Icon name="tag" />Добавить перевод</button>
+          <button type="button" class="btn ed__add" id="tr-add"><Icon name="tag" />Добавить перевод или порт</button>
         </section>
 
         <!-- ───────── Публикация ───────── -->
         <section class="ed__sec panel ed__pub">
+          <label class="check"><input type="checkbox" name="ours" id="f-ours" />Наш проект — первой полосой на главной</label>
+          <div class="ed__ours" id="ours-box" hidden>
+            <div class="f">
+              <label class="label" for="f-ours-t">Заголовок на первой полосе</label>
+              <input class="field" id="f-ours-t" name="oursTitle" maxlength="90" placeholder="Например: Slay the Spire теперь на 3DS" />
+            </div>
+            <div class="f">
+              <label class="label" for="f-ours-x">Пара фраз под ним</label>
+              <textarea class="field f--short" id="f-ours-x" name="oursText" maxlength="320" placeholder="Что сделали и чем это интересно"></textarea>
+            </div>
+            <p class="hint">Крупно стоит самый свежий проект, рядом — до трёх прошлых. Оставите пустым — возьмём название и начало описания.</p>
+          </div>
           <label class="check"><input type="checkbox" name="draft" />Черновик — не показывать на сайте</label>
           <label class="check" id="f-bump-wrap" hidden><input type="checkbox" name="bump" />Поднять в «Свежие переводы» (обновить дату)</label>
           <div class="ed__actions">
@@ -201,7 +213,7 @@ const DATA = {
         </div>
 
         <div class="f">
-          <span class="label">Тип перевода</span>
+          <span class="label">Что это</span>
           <div class="chips">
             {TRANSLATION_TYPE_KEYS.map((k) => (
               <label class={`chip chip--r tag--${k}`}><input type="radio" data-f="type" value={k} />{TRANSLATION_TYPES[k].label}</label>
@@ -264,10 +276,10 @@ const DATA = {
             <input type="checkbox" data-f="port" hidden />
           </div>
           <div class="f">
-            <span class="label"><span class="if-own">Переводчики</span><span class="if-port">Авторы оригинального перевода</span></span>
+            <span class="label"><span class="if-own if-tr">Переводчики</span><span class="if-gp">Авторы порта</span><span class="if-port">Авторы оригинального перевода</span></span>
             <div class="people" data-people="translators" data-src="translators">
               <ol class="people__list" data-people-list></ol>
-              <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Ник — выберите подсказку или нажмите Enter" />
+              <input class="field" data-suggest="translators" data-people-input enterkeyhint="done" autocomplete="off" placeholder="Ник — выберите подсказку или нажмите Enter" />
             </div>
           </div>
           <div class="if-port f2">
@@ -275,7 +287,7 @@ const DATA = {
               <span class="label">Кто портировал</span>
               <div class="people" data-people="porters" data-src="translators">
                 <ol class="people__list" data-people-list></ol>
-                <input class="field" data-suggest="translators" data-people-input autocomplete="off" placeholder="Ник — подсказка или Enter" />
+                <input class="field" data-suggest="translators" data-people-input enterkeyhint="done" autocomplete="off" placeholder="Ник — подсказка или Enter" />
               </div>
             </div>
             <div class="f">
@@ -532,6 +544,11 @@ const DATA = {
     const t = e.target as HTMLInputElement;
     if (t.dataset?.suggest) suggShow(t);
   });
+  // имя вписали и ушли из поля без Enter (на телефоне это обычное дело) — всё равно добавляем
+  form.addEventListener('focusout', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.matches?.('[data-people-input]') && !sugg.matches(':hover')) addPersonFromInput(t);
+  });
   form.addEventListener('focusout', () => setTimeout(() => !sugg.matches(':hover') && suggClose(), 120));
   form.addEventListener('keydown', (e) => {
     if (sugg.hidden || e.target !== suggFor) return;
@@ -562,6 +579,7 @@ const DATA = {
     $('#plats-toggle').hidden = true;
   }
   $('#plats-toggle').addEventListener('click', openPlats);
+  $('#f-ours').addEventListener('change', (e) => ($('#ours-box').hidden = !(e.target as HTMLInputElement).checked));
 
   // ── Переводчики и портировщики: упорядоченный список ──
   // элемент списка — id известного переводчика или «new:Ник» для нового
@@ -607,6 +625,8 @@ const DATA = {
       } else if (inp.type === 'checkbox') t[f] = inp.checked;
       else t[f] = inp.value.trim();
     }
+    // у порта игры нет чужого перевода, только автор порта
+    if (t.type === 'game-port') t.port = false;
     for (const box of $$('[data-people]', el)) {
       t[box.dataset.people!] = peopleTokens(box);
       t[box.dataset.people + 'New'] = '';
@@ -632,6 +652,9 @@ const DATA = {
       developers: peopleTokens($('#f-devs')),
       genres: fd.getAll('genres').map(String),
       body: String(fd.get('body') ?? ''),
+      ours: fd.get('ours') === 'on',
+      oursTitle: val('oursTitle'),
+      oursText: val('oursText'),
       draft: fd.get('draft') === 'on',
       bump: fd.get('bump') === 'on',
       translations: $$('.etr', trs).map(readTranslation),
@@ -698,12 +721,12 @@ const DATA = {
           <div class="pv-tr__head">${t.port ? '<span class="tag tag--port">Порт</span>' : ''}<span class="tag tag--${t.type}">${esc(D.types[t.type]?.label ?? '')}</span>${verdictHtml(t)}${mod && t.verdict && t.verdict !== 'untested' ? `<span class="modpill">${icon('ui', 'user')}${esc(mod)}</span>` : ''}</div>
           <div class="pv-tr__state">${statusHtml(t, true)}${t.statusNote ? `<p class="status-note"><b>*</b> ${esc(t.statusNote)}</p>` : ''}</div>
           ${t.port && t.originalUrl ? `<p class="pv-tr__port"><u>Оригинальный перевод</u> ↗</p>` : ''}
-          <p class="pv-tr__who"><span class="label muted">${t.port ? 'Перевод оригинала' : 'Переводчик'}</span> ${people.length ? people.map(chip).join(' ') : '<span class="muted">не указан</span>'}</p>
+          <p class="pv-tr__who"><span class="label muted">${t.type === 'game-port' ? 'Автор порта' : t.port ? 'Перевод оригинала' : 'Переводчик'}</span> ${people.length ? people.map(chip).join(' ') : '<span class="muted">не указан</span>'}</p>
           ${t.port ? `<p class="pv-tr__who"><span class="label muted">Портировщик</span> ${porters.map(chip).join(' ') || '<span class="muted">не указан</span>'}</p>` : ''}
           ${t.moderatorNote ? `<section class="note note--mod"><span class="note__tab label">Модератор${mod ? ': ' + esc(mod) : ''}</span><p class="note__text">${esc(t.moderatorNote)}</p></section>` : ''}
           ${t.translatorNote ? `<section class="note note--tr"><span class="note__tab label">${t.port && porters[0] ? 'От портировщика: ' + esc(porters[0]) : 'От переводчика' + (people[0] ? ': ' + esc(people[0]) : '')}</span><p class="note__text">${esc(t.translatorNote)}</p></section>` : ''}
           <div class="pv-tr__dl">
-            ${t.sourceUrl ? `<span class="btn btn--primary">${icon('ui', 'download')}Скачать у переводчика</span>${sourceHost ? `<span class="mono pv-tr__host">${esc(sourceHost)}</span>` : ''}` : ''}
+            ${t.sourceUrl ? `<span class="btn btn--primary">${icon('ui', 'download')}${t.type === 'game-port' ? 'Скачать у автора' : 'Скачать у переводчика'}</span>${sourceHost ? `<span class="mono pv-tr__host">${esc(sourceHost)}</span>` : ''}` : ''}
             ${t.download ? `<span class="btn btn--ghost">${icon('ui', 'external-link')}Скачать из Telegram-канала</span>` : ''}
             ${t.authorArchiveUrl ? `<span class="btn btn--ghost">${icon('ui', 'download')}Скачать с архива автора</span>` : ''}
             ${t.archiveUrl ? `<span class="btn btn--ghost">${icon('ui', 'download')}${esc(t.archiveLabel || 'Скачать с архива')}</span>` : ''}
@@ -717,7 +740,7 @@ const DATA = {
       : '<p class="muted">Описание игры появится здесь.</p>';
     $('#pv-page').innerHTML = `<h3 class="pv-page__title">${esc(g.title || 'Название игры')}</h3>
       ${g.altTitles.length ? `<p class="mono muted pv-page__alt">${esc(g.altTitles.join(' · '))}</p>` : ''}
-      <p class="label muted pv-page__sec">${g.translations.length > 1 ? `Переводы · ${g.translations.length}` : 'Перевод'}</p>${cards}
+      <p class="label muted pv-page__sec">${g.translations.length > 1 ? `Переводы · ${g.translations.length}` : best.type === 'game-port' ? 'Порт' : 'Перевод'}</p>${cards}
       <p class="label muted pv-page__sec">Об игре</p><div class="pv-page__desc">${desc}</div>`;
     $('#ed-h').textContent = g.title || (editingId ? 'Правка карточки' : 'Новая игра');
   }
@@ -748,6 +771,10 @@ const DATA = {
         .map((x) => (x.startsWith('new:') ? x : SRC(kind).find((p) => p.id === x || p.name.toLowerCase() === x.toLowerCase())?.id ?? `new:${x}`));
     renderPeople($('#f-pubs'), [...new Set(toks('publishers', fm.publisher, fm.publishers))]);
     renderPeople($('#f-devs'), [...new Set(toks('developers', fm.developer, fm.developers))]);
+    (form.elements.namedItem('ours') as HTMLInputElement).checked = !!fm.ours;
+    set('oursTitle', fm.oursTitle);
+    set('oursText', fm.oursText);
+    $('#ours-box').hidden = !fm.ours;
     set('body', body.trim());
     for (const g of fm.genres ?? []) ensureGenreChip(g);
     $$<HTMLInputElement>('input[name=genres]').forEach((i) => (i.checked = (fm.genres ?? []).includes(i.value)));
@@ -895,6 +922,8 @@ const DATA = {
     return existing ? existing.id : slugify(name);
   }
   function build() {
+    // недобавленные имена не теряем: «Сохранить» могли нажать прямо из поля
+    $$<HTMLInputElement>('[data-people-input]', form).forEach(addPersonFromInput);
     const g = readForm();
     const errors: string[] = [];
     if (!g.title) errors.push('Не заполнено название игры.');
@@ -903,7 +932,7 @@ const DATA = {
     const newTranslators = new Map<string, string>();
     const translations = g.translations.map((t, i) => {
       const n = i + 1;
-      if (!t.type) errors.push(`Перевод ${n}: не выбран тип.`);
+      if (!t.type) errors.push(`Перевод ${n}: не выбрано, что это — перевод или порт.`);
       if (!t.sourceUrl && !t.download && !t.archiveUrl && !t.authorArchiveUrl) errors.push(`Перевод ${n}: нужна хотя бы одна ссылка на скачивание.`);
       for (const k of ['sourceUrl', 'download', 'archiveUrl', 'authorArchiveUrl', 'originalUrl']) if (t[k] && !/^https?:\/\//i.test(t[k])) errors.push(`Перевод ${n}: ссылка должна начинаться с https://`);
       const people = (ids: string[], extra: string) => [
@@ -964,7 +993,8 @@ const DATA = {
       altTitles: g.altTitles,
       platform: g.platform,
       platforms: g.platforms,
-      origin: g.origin,
+      // «Порт игры» без перевода сам отмечает карточку как неофициальный порт
+      origin: g.origin || (translations.some((t) => t.type === 'game-port') ? 'port' : ''),
       publisher: pubIds[0] ?? '',
       publishers: pubIds.slice(1),
       developer: devNames[0] ?? '',
@@ -974,6 +1004,9 @@ const DATA = {
       cover,
       translations,
       date,
+      ours: g.ours,
+      oursTitle: g.ours ? g.oursTitle : '',
+      oursText: g.ours ? g.oursText : '',
       draft: g.draft,
     });
     const text = `---\n${toYaml(fm, { lineWidth: 0 })}---\n${g.body.trim()}\n`;
@@ -1546,6 +1579,21 @@ name: ${JSON.stringify(out.newModerator.name)}
   .chip.tag--manual { background: var(--t-manual); }
   .chip.tag--ai-edited { background: var(--t-ai-edited); }
   .chip.tag--ai { background: var(--t-ai); }
+  .chip.tag--game-port { background: var(--sky); }
+  .ed__ours {
+    display: grid;
+    gap: 12px;
+  }
+  .ed__ours[hidden] {
+    display: none;
+  }
+  /* «Порт игры»: переводчика нет, есть автор порта */
+  :global(.etr:not(:has([value='game-port']:checked)) .if-gp),
+  :global(.etr:has([value='game-port']:checked) .if-tr),
+  :global(.etr:has([value='game-port']:checked) .if-port),
+  :global(.etr:has([value='game-port']:checked) .seg) {
+    display: none !important;
+  }
   .chip[class*='tag--']:has(input:checked) {
     opacity: 1;
     box-shadow: 3px 3px 0 var(--shadow-c);

@@ -15,7 +15,6 @@ cover: ./cover.jpg
 translations:
   - type: manual
     verdict: great
-    statusNote: "Временные неполадки на сайт не добавляется новый переводчик: nokiaX2man"
     port: true
     porters:
       - metlob
@@ -24,7 +23,8 @@ translations:
     download: https://t.me/T_T_PuchDruch/2/1123
     authorArchiveUrl: https://mega.nz/file/B0IwlBYB#24vsiPxWkDQKMI56lLYxwSOmtFQ2KkTHfcpml-MWCLU
     moderator: puchevachi
-    translators: []
+    translators:
+      - nokiax2man
   - type: ai-edited
     verdict: untested
     translators:
