@@ -28,7 +28,7 @@ const ours = games.filter((g) => g.data.ours);
 const counts: Record<string, number> = {};
 for (const g of games) for (const p of gamePlatforms(g)) counts[p] = (counts[p] ?? 0) + 1;
 // порядок по компаниям задан в src/data/platforms.ts; Windows 95 на главной не показываем — она есть на странице «Платформы»
-const shelf = PLATFORMS.filter((p) => p.slug !== 'win95');
+const shelf = PLATFORMS.filter((p) => !['win95', 'saturn'].includes(p.slug));
 const usedPlatforms = PLATFORMS.filter((p) => counts[p.slug]).length;
 
 const [featured, ...rest] = games;

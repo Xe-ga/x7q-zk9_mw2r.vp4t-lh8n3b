@@ -9,10 +9,11 @@ genres:
   - RPG
   - Экшен
 translations:
-  - type: manual
+  - type: ai-edited
     translators:
       - nostalgik
     sourceUrl: "https://t.me/nostalgik_arhiv"
+    download: https://t.me/T_T_PuchDruch/119/1391
 date: 2026-11-01T12:00:00+05:00
 ---
 

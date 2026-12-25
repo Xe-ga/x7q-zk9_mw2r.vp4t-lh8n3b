@@ -10,12 +10,20 @@ genres:
   - Симулятор
 cover: ./cover.jpg
 translations:
-  - type: manual
+  - type: ai
     translators:
       - inspektor-gadzhet
     sourceUrl: https://t.me/igm0d/58
     translatorNote: Вместо рукописного ввода имени иероглифами вшил клавиатуру на кириллице.
-date: 2026-12-18T11:23:52.301Z
+    download: https://t.me/T_T_PuchDruch/2/1419
+  - type: ai
+    updating: true
+    statusNote: версия 0.7
+    translators:
+      - svagacore
+    sourceUrl: https://t.me/svagacore/248
+    download: https://t.me/T_T_PuchDruch/2/1419
+date: 2026-12-23T03:30:40.000Z
 ---
 Игра представляет собой симулятор свиданий/тамагочи.
 В игре есть сюжет и викторина. 

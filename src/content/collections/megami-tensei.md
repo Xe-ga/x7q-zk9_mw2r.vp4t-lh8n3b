@@ -11,7 +11,11 @@ games:
   - digital-devil-story-megami-tensei-ii
   - megami-tensei-gaiden-last-bible
   - shin-megami-tensei-strange-journey
+  - persona-2-innocent-sin
+  - persona-2-eternal-punishment
+  - shin-megami-tensei-devil-survivor
   - shin-megami-tensei-devil-survivor-overclocked-2
+  - shin-megami-tensei-devil-survivor-2-record-breaker
   - shin-megami-tensei-devil-summoner-soul-hackers
   - shin-megami-tensei-iv
   - persona-q-shadow-of-the-labyrinth

@@ -15,7 +15,12 @@ translations:
     sourceUrl: "https://stormgamesworld.ru/"
     download: "https://t.me/T_T_PuchDruch/2/442"
     moderator: "puchevachi"
-date: 2026-11-27T14:41:57+05:00
+  - type: ai
+    translators:
+      - ezkirysha
+    sourceUrl: https://t.me/ezkirysharoms
+    download: https://t.me/T_T_PuchDruch/2/1397
+date: 2026-12-21T10:39:50.000Z
 ---
 Сражения на двух экранах DS сразу. Армия Black Hole истощает землю, и союзники снова дают отпор.
 

@@ -27,6 +27,7 @@ export const PLATFORMS: Platform[] = [
   { slug: 'ps2', name: 'PlayStation 2', short: 'PS2', maker: 'Sony', year: 2000 },
   { slug: 'megadrive', name: 'Sega Mega Drive / Genesis', short: 'MD', maker: 'Sega', year: 1988 },
   { slug: 'segacd', name: 'Sega CD / Mega-CD', short: 'SCD', maker: 'Sega', year: 1991 },
+  { slug: 'saturn', name: 'Sega Saturn', short: 'Saturn', maker: 'Sega', year: 1994 },
   { slug: 'dreamcast', name: 'Sega Dreamcast', short: 'DC', maker: 'Sega', year: 1998 },
   { slug: 'pce', name: 'PC Engine / TurboGrafx-16', short: 'PCE', maker: 'NEC', year: 1987 },
   { slug: 'pc98', name: 'NEC PC-98', short: 'PC-98', maker: 'NEC', year: 1982 },

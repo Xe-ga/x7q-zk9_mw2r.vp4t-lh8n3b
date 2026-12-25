@@ -56,6 +56,7 @@ collections:
           - { label: 'PlayStation 2', value: ps2 }
           - { label: 'Sega Mega Drive / Genesis', value: megadrive }
           - { label: 'Sega CD / Mega-CD', value: segacd }
+          - { label: 'Sega Saturn', value: saturn }
           - { label: 'Sega Dreamcast', value: dreamcast }
           - { label: 'PC Engine / TurboGrafx-16', value: pce }
           - { label: 'NEC PC-98', value: pc98 }
@@ -66,7 +67,7 @@ collections:
         multiple: true
         required: false
         hint: 'Где ещё выходила игра с этим переводом'
-        options: [gb, gba, nds, 3ds, nes, snes, n64, psp, vita, ps1, ps2, megadrive, segacd, dreamcast, pce, pc98, win95]
+        options: [gb, gba, nds, 3ds, nes, snes, n64, psp, vita, ps1, ps2, megadrive, segacd, saturn, dreamcast, pce, pc98, win95]
       - name: origin
         label: Что за игра
         widget: select
