@@ -7,7 +7,7 @@ publisher: king-records
 developer: Studio Saizensen
 year: 2000
 genres:
-  - Карточная игра
+  - Настольная игра
 cover: ./cover.jpg
 translations:
   - type: ai
