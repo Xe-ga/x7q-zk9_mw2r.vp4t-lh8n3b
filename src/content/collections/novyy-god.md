@@ -8,6 +8,7 @@ featured: christmas-wonderland-4
 order: 0
 games:
   - christmas-wonderland-4
+  - disneys-a-christmas-carol
   - petit-novel-series-harvest-december
   - snow-portable
   - kanon

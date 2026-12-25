@@ -10,6 +10,19 @@ games:
   - digital-devil-story-megami-tensei
   - digital-devil-story-megami-tensei-ii
   - megami-tensei-gaiden-last-bible
+  - shin-megami-tensei-snes
+  - shin-megami-tensei-ii
+  - jack-bros
+  - shin-megami-tensei-persona
+  - persona-2-innocent-sin-ps1
+  - persona-2-eternal-punishment-ps1
+  - shin-megami-tensei-ps1
+  - shin-megami-tensei-devil-children-shiro-no-sho
+  - shin-megami-tensei-iii-nocturne
+  - persona-3-fes
+  - persona-3-portable
+  - persona-4
+  - persona-4-golden
   - shin-megami-tensei-strange-journey
   - persona-2-innocent-sin
   - persona-2-eternal-punishment

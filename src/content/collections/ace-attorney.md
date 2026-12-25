@@ -12,6 +12,7 @@ games:
   - phoenix-wright-ace-attorney-justice-for-all
   - phoenix-wright-ace-attorney-trials-and-tribulations
   - ace-attorney-investigations-miles-edgeworth
+  - ace-attorney-investigations-2-prosecutors-gambit
   - phoenix-wright-ace-attorney-trilogy
   - apollo-justice-ace-attorney-3ds
 ---

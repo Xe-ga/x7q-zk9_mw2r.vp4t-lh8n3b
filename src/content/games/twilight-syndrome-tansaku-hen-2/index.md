@@ -1,5 +1,5 @@
 ---
-title: "Twilight Syndrome: Tansaku-hen"
+title: "Twilight Syndrome: Kyuumei-hen"
 platform: ps1
 publisher: human-entertainment
 developer: Human Entertainment

@@ -14,7 +14,7 @@ translations:
     translators:
       - "vyacheslav-botnya"
     sourceUrl: "https://vk.ru/club242657985"
-    download: "https://t.me/T_T_PuchDruch/140/345"
+    download: "https://t.me/T_T_PuchDruch/140/1041"
     moderator: "puchevachi"
 date: 2026-11-23T14:34:37+05:00
 ---

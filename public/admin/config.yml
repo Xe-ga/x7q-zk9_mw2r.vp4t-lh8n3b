@@ -50,6 +50,9 @@ collections:
           - { label: 'NES / Famicom', value: nes }
           - { label: 'Super Nintendo / Super Famicom', value: snes }
           - { label: 'Nintendo 64', value: n64 }
+          - { label: 'Nintendo GameCube', value: gamecube }
+          - { label: 'Nintendo Wii', value: wii }
+          - { label: 'Nintendo Virtual Boy', value: virtualboy }
           - { label: 'PlayStation Portable', value: psp }
           - { label: 'PlayStation Vita', value: vita }
           - { label: 'PlayStation', value: ps1 }
@@ -60,6 +63,9 @@ collections:
           - { label: 'Sega Dreamcast', value: dreamcast }
           - { label: 'PC Engine / TurboGrafx-16', value: pce }
           - { label: 'NEC PC-98', value: pc98 }
+          - { label: 'WonderSwan', value: wonderswan }
+          - { label: 'Nokia N-Gage', value: ngage }
+          - { label: 'Xbox', value: xbox }
           - { label: 'Windows 95', value: win95 }
       - name: platforms
         label: Ещё платформы
@@ -67,7 +73,7 @@ collections:
         multiple: true
         required: false
         hint: 'Где ещё выходила игра с этим переводом'
-        options: [gb, gba, nds, 3ds, nes, snes, n64, psp, vita, ps1, ps2, megadrive, segacd, saturn, dreamcast, pce, pc98, win95]
+        options: [gb, gba, nds, 3ds, nes, snes, n64, gamecube, wii, virtualboy, psp, vita, ps1, ps2, megadrive, segacd, saturn, dreamcast, pce, pc98, wonderswan, ngage, xbox, win95]
       - name: origin
         label: Что за игра
         widget: select
