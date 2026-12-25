@@ -8,11 +8,12 @@ publisher: nintendo
 developer: Intelligent Systems
 year: 2003
 genres:
-  - Тактика
   - JRPG
+  - Тактика
 cover: ./cover.jpg
 translations:
   - type: manual
+    status: partial
     translators:
       - yarussss
     sourceUrl: https://gbaroms.ru/fire-emblem/
