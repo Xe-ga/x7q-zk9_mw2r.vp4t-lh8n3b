@@ -2,19 +2,20 @@
 title: "Advance Wars: Dual Strike"
 platform: nds
 publisher: nintendo
-developer: "Intelligent Systems"
+developer: Intelligent Systems
 year: 2005
 genres:
-  - "Тактика"
+  - Тактика
 cover: ./cover.jpg
 translations:
-  - type: "ai-edited"
-    verdict: "untested"
+  - type: ai-edited
+    verdict: untested
     translators:
-      - "storm-team"
-    sourceUrl: "https://stormgamesworld.ru/"
-    download: "https://t.me/T_T_PuchDruch/2/442"
-    moderator: "puchevachi"
+      - storm-team
+    sourceUrl: https://stormgamesworld.ru/
+    download: https://t.me/T_T_PuchDruch/2/442
+    moderator: puchevachi
+    translatorNote: "⚙ Особенности локализации: ✅ Переведены сюжет, диалоги, задания, меню и обучающие подсказки. ✅ Адаптированы игровые текстуры и графические надписи. ✅ Терминология соответствует переводу Росмэн и русскому дубляжу фильмов. 🏆 Поддержка RetroAchievements."
   - type: ai
     translators:
       - ezkirysha
