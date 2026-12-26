@@ -1,0 +1,83 @@
+# Сбор новостей для дайджеста. На сайт не влияет: код в папке aggregator/,
+# собранные посты уходят в отдельную ветку news-data (пуш туда не запускает публикацию сайта).
+name: Сбор новостей
+
+on:
+  schedule:
+    - cron: "0 3,15 * * *"   # 08:00 и 20:00 по Кызылорде
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "aggregator/**"
+      - ".github/workflows/news-collector.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Проверки
+        run: python3 aggregator/tests/test_collect.py
+
+      - name: Ветка с данными
+        run: |
+          git config user.name "news-collector"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin news-data:news-data 2>/dev/null; then
+            git worktree add news-data news-data
+          else
+            git worktree add --orphan -b news-data news-data
+          fi
+
+      - name: Сбор
+        env:
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+        run: python3 aggregator/collect.py --config aggregator/sources.toml --data news-data
+
+      - name: Сводка
+        if: always()
+        run: |
+          {
+            echo "## Состояние источников"
+            echo '```json'
+            cat news-data/status.json 2>/dev/null || echo "{}"
+            echo '```'
+            echo "## Сырьё за 7 дней"
+            python3 aggregator/digest_input.py --data news-data --days 7 || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # В проверке PR только показываем результат, в ветку данных не пишем.
+      - name: Собранные посты в журнале (для PR)
+        if: github.event_name == 'pull_request'
+        run: cat news-data/posts/*.jsonl || true
+
+      - name: Пример данных (для PR)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-data-sample
+          path: news-data/
+
+      - name: Сохранить в news-data
+        if: github.event_name != 'pull_request'
+        run: |
+          cd news-data
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Новых постов нет"
+          else
+            git commit -m "Сбор новостей $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push origin news-data
+          fi
