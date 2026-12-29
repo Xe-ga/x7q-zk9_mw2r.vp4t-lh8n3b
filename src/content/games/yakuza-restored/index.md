@@ -16,7 +16,7 @@ translations:
     translators:
       - kovrolin
     sourceUrl: https://t.me/whatsappgang123/26
-    download: https://t.me/T_T_PuchDruch/614/1561
+    download: https://t.me/T_T_PuchDruch/614/1597
 date: 2026-12-24T08:03:02.000Z
 ---
 Первая Yakuza для PlayStation 2. Кадзума Кирю отсидел десять лет за чужое убийство и возвращается в Камуротё, где из клана пропали десять миллиардов иен, а искать их почему-то приводит к девочке Харуке.
