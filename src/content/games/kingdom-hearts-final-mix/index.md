@@ -13,7 +13,7 @@ translations:
     translators:
       - byuro-perevodov-konato
     sourceUrl: https://t.me/vibecuckolding/129
-    download: https://t.me/T_T_PuchDruch/614/1558
+    download: https://t.me/T_T_PuchDruch/614/1594
 date: 2026-12-24T08:03:59.000Z
 ---
 Остров мальчика Соры поглощает тьма, друзья пропадают, а сам он получает Ключ-клинок. Вместе с Дональдом и Гуфи Сора отправляется по мирам Disney искать Рику и Каири.
