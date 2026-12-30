@@ -10,6 +10,7 @@ genres:
   - Экшен
   - Платформер
   - Приключения
+cover: ./cover.jpg
 translations:
   - type: ai-edited
     translators:
