@@ -1,0 +1,95 @@
+# Источники для сборщика новостей Руспача.
+# Как добавить источник: скопируй подходящий пример ниже, поменяй id и адрес,
+# убери решётки (#) в начале строк. Подробнее в README.md.
+#
+# Поля, общие для всех:
+#   id      короткое уникальное имя латиницей, по нему ведётся учёт
+#   type    telegram | telegram_bot | vk | vk_topic | boosty | github_releases | github_commits | rss
+#   name    как называть источник в дайджесте
+#   role    "author" — пишет сам переводчик или команда;
+#           "news"   — новостной канал или репостер: его посты только подсказки,
+#                      в дайджест идёт ссылка на пост самого автора
+#   enabled = false  временно выключить источник, не удаляя
+
+[settings]
+first_run_days = 30   # при первом запуске брать посты за последние N дней
+recheck_days = 3      # при каждом запуске перепроверять последние N дней (на случай правок и задержек)
+
+# ---------------------------------------------------------------- Telegram-каналы
+
+[[source]]
+id = "igm0d"
+type = "telegram"
+channel = "igm0d"
+name = "ИГ | mod"
+role = "author"
+note = "Переводы, порты, хоумбрю. Файлы патчей часто лежат в комментариях к постам, их превью не показывает."
+
+[[source]]
+id = "ppnewws"
+type = "telegram"
+channel = "ppnewws"
+name = "ПП | Портативные Переводы"
+role = "news"
+note = "Новостной канал о переводах, много пересылок от авторов."
+
+# ---------------------------------------------------------------- Telegram-группы
+# Группы не показывают сообщения без входа. Читать их можно только ботом,
+# которого добавят в группу (см. README.md, раздел «Группы Telegram»).
+
+[[source]]
+id = "clubnds"
+type = "telegram_bot"
+chats = ["clubnds"]
+name = "Nintendo DS club"
+role = "news"
+enabled = false
+note = "Публичная группа, около 3 тысяч участников. Нужен бот и согласие админов."
+
+[[source]]
+id = "ruspatch-archive-chat"
+type = "telegram_bot"
+chats = ["T_T_PuchDruch"]
+name = "Архив RusPatch"
+role = "news"
+enabled = false
+note = "Группа без публичного превью. Нужен бот."
+
+# ---------------------------------------------------------------- Примеры (выключены)
+
+# [[source]]
+# id = "example-vk"
+# type = "vk"
+# domain = "short_name_of_group"   # или owner_id = -123456789 (минус для групп)
+# name = "Имя паблика"
+# role = "author"
+# comments = true                  # заодно собирать комментарии к новым постам
+
+# [[source]]
+# id = "example-vk-topic"
+# type = "vk_topic"
+# group_id = 154318892
+# topic_id = 39653870
+# name = "Обсуждение в группе"
+# role = "author"
+
+# [[source]]
+# id = "example-boosty"
+# type = "boosty"
+# blog = "имя_блога"               # из адреса boosty.to/имя_блога
+# name = "Автор на Boosty"
+# role = "author"
+
+# [[source]]
+# id = "example-github"
+# type = "github_releases"         # или github_commits (тогда можно branch = "main")
+# repo = "owner/repo"
+# name = "Порт такой-то игры"
+# role = "author"
+
+# [[source]]
+# id = "example-rss"
+# type = "rss"
+# url = "https://example.org/feed.xml"
+# name = "Новостной сайт"
+# role = "news"
